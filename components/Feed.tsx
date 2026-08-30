@@ -9,6 +9,9 @@ export function Feed({ initialComparisons }: { initialComparisons: ComparisonCar
   const [, startTransition] = useTransition();
 
   const handleVote = (comparisonId: string, optionId: string) => {
+    const alreadyVoted = comparisons.find((c) => c.id === comparisonId)?.votedOptionId;
+    if (alreadyVoted) return;
+
     setComparisons((prev) =>
       prev.map((c) => {
         if (c.id !== comparisonId || c.votedOptionId) return c;
@@ -21,7 +24,20 @@ export function Feed({ initialComparisons }: { initialComparisons: ComparisonCar
     );
 
     startTransition(async () => {
-      await voteAction(comparisonId, optionId);
+      try {
+        await voteAction(comparisonId, optionId);
+      } catch {
+        setComparisons((prev) =>
+          prev.map((c) => {
+            if (c.id !== comparisonId || c.votedOptionId !== optionId) return c;
+            return {
+              ...c,
+              votedOptionId: null,
+              options: c.options.map((o) => (o.id === optionId ? { ...o, voteCount: o.voteCount - 1 } : o)),
+            };
+          })
+        );
+      }
     });
   };
 
