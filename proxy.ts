@@ -31,7 +31,10 @@ export async function proxy(request: NextRequest) {
   // /login/mfa is deliberately excluded from isAuthRoute — an aal1 user
   // mid-challenge must be able to stay on it, not get bounced back to
   // /home by the isAuthRoute redirect below.
-  const isAuthRoute = (pathname.startsWith("/login") && pathname !== "/login/mfa") || pathname.startsWith("/signup");
+  const isAuthRoute =
+    (pathname.startsWith("/login") && pathname !== "/login/mfa") ||
+    pathname.startsWith("/signup") ||
+    pathname.startsWith("/forgot-password");
   const isOnboardingRoute = pathname.startsWith("/onboarding");
   const isPublicRoute =
     pathname.startsWith("/card/") ||
@@ -40,7 +43,8 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith("/hashtag/") ||
     pathname.startsWith("/auth/") ||
     pathname.startsWith("/d/") ||
-    pathname.startsWith("/explore");
+    pathname.startsWith("/explore") ||
+    pathname.startsWith("/reset-password");
 
   if (!user && !isAuthRoute && !isPublicRoute) {
     return NextResponse.redirect(new URL("/login", request.url));

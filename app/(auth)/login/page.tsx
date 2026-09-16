@@ -49,6 +49,9 @@ function LoginForm() {
           {state.error}
         </motion.p>
       )}
+      <Link href="/forgot-password" className="text-right text-sm font-medium text-accent">
+        Forgot password?
+      </Link>
       <Button type="submit" disabled={isPending}>
         {isPending ? "Signing in…" : "Sign in"}
       </Button>
