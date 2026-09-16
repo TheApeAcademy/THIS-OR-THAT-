@@ -1,11 +1,17 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 
 export interface AuthActionState {
   error?: string;
   needsConfirmation?: boolean;
+}
+
+export interface ResetActionState {
+  error?: string;
+  sent?: boolean;
 }
 
 // Only ever redirect to a path already inside this app - formData is
@@ -16,6 +22,13 @@ function safeNextPath(value: FormDataEntryValue | null): string | null {
   const path = typeof value === "string" ? value : null;
   if (!path || !path.startsWith("/") || path.startsWith("//")) return null;
   return path;
+}
+
+async function getOrigin() {
+  const hdrs = await headers();
+  const host = hdrs.get("host");
+  const protocol = host?.startsWith("localhost") || host?.startsWith("127.0.0.1") ? "http" : "https";
+  return `${protocol}://${host}`;
 }
 
 export async function signInAction(
@@ -53,6 +66,15 @@ export async function signUpAction(
     options: { data: { username } },
   });
   if (error) return { error: error.message };
+
+  // Supabase returns a "success" response with no error and an empty identities
+  // array when the email is already registered (to avoid leaking which emails
+  // exist). Without this check the user just sees "check your email" forever
+  // for an email that will never get a fresh confirmation link.
+  if (data.user && data.user.identities && data.user.identities.length === 0) {
+    return { error: "An account with this email already exists. Try signing in instead." };
+  }
+
   if (!data.session) return { needsConfirmation: true };
 
   redirect(next ? `/onboarding?next=${encodeURIComponent(next)}` : "/onboarding");
@@ -62,4 +84,33 @@ export async function signOutAction() {
   const supabase = await createClient();
   await supabase.auth.signOut();
   redirect("/login");
+}
+
+export async function requestPasswordResetAction(
+  _prevState: ResetActionState,
+  formData: FormData
+): Promise<ResetActionState> {
+  const email = String(formData.get("email") ?? "");
+  const origin = await getOrigin();
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${origin}/auth/callback?next=/reset-password`,
+  });
+  if (error) return { error: error.message };
+
+  return { sent: true };
+}
+
+export async function updatePasswordAction(
+  _prevState: AuthActionState,
+  formData: FormData
+): Promise<AuthActionState> {
+  const password = String(formData.get("password") ?? "");
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { error: error.message };
+
+  redirect("/home");
 }
