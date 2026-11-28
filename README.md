@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# This or That
 
-## Getting Started
+A preference app for Gen Z. You vote between two (or more) options, and every vote builds your **Preference DNA**: a profile of what you actually choose, not what you say you like.
 
-First, run the development server:
+**Status:** built, pre-launch. Live preview: https://this-or-that-fawn-rho.vercel.app
+
+## What it does
+
+- **Vote** on comparisons (text or images, two or more options), with live percentage results, a mixed feed, topics, hashtags, search and an explore page.
+- **Preference DNA profile**, shareable cards (`/card/[slug]`), side-by-side compatibility (`/compare/[userA]/[userB]`) and per-subject rankings.
+- **Create** comparisons, with stock-image search (Pexels, Unsplash), AI help to improve a question, and duplicate detection.
+- **Duels and rivalries**, **groups**, **play mode** with trivia and scoring, streaks and leaderboards.
+- **Social:** follows, likes, saves, captions, comments, notifications, and owner controls to pin a comparison or lock its comments.
+- **AI features (Gemini, server-side):** "Tell me about me", profile Q&A, answer summaries and an AI opinion in debates.
+- **3D avatars** via Avaturn and React Three Fiber, plus DiceBear styles.
+- **Pro plan** paid through Flutterwave, confirmed by a verified webhook.
+- **Account security:** passkeys (WebAuthn), multi-factor sign-in with backup codes, password reset, and self-service account deletion.
+- **Safety:** reporting, admin moderation, suspension, blocks and mutes, content-length guards, and rate limits on creation, comments and votes, enforced in the database.
+- **Installable PWA.**
+
+## Stack
+
+| Layer | Tech |
+|---|---|
+| App | Next.js (App Router), React, TypeScript, Tailwind CSS, Framer Motion, Recharts |
+| 3D | Three.js, React Three Fiber, Avaturn SDK |
+| Backend | Supabase: Postgres with Row-Level Security, Auth, Storage, Edge Functions (Deno) |
+| AI | Gemini API, called only from Edge Functions |
+| Payments | Flutterwave |
+| Hosting | Vercel |
+
+The schema lives in `supabase/migrations/` (93 migrations). RLS is on for every table. Abuse limits are restrictive RLS policies, so they can only narrow access, never widen it. Locks such as "comments locked" are enforced server-side, not just in the UI.
+
+## Run locally
+
+Needs Node 22.
 
 ```bash
+npm install
+# create .env.local with the values below
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`.env.local`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+NEXT_PUBLIC_FLUTTERWAVE_PUBLIC_KEY=
+NEXT_PUBLIC_AVATURN_SUBDOMAIN=
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Edge Function secrets (set with `supabase secrets set`): `GEMINI_API_KEY`, `PEXELS_API_KEY`, `UNSPLASH_ACCESS_KEY`, `FLUTTERWAVE_SECRET_KEY`, `FLUTTERWAVE_SECRET_HASH`, `WEBAUTHN_RP_ID`, `WEBAUTHN_ORIGIN`.
 
-## Learn More
+## Before launch
 
-To learn more about Next.js, take a look at the following resources:
+- NSFW filtering on uploaded images.
+- A full QA pass: vote integrity under concurrent requests, rate-limit behaviour, moderation flows, payments, passkey and MFA flows, load and PWA testing. No automated tests exist yet; that work is tracked as a separate QA project.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Built by Banks · Zebraish Studio
