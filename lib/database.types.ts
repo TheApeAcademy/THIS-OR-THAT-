@@ -2991,6 +2991,12 @@ export type Database = {
           is_anonymous: boolean
         }[]
       }
+      get_onboarding_deck: {
+        Args: { p_category_ids: string[]; p_per_category?: number }
+        Returns: {
+          comparison_id: string
+        }[]
+      }
       get_onboarding_stats: {
         Args: { p_user_id: string }
         Returns: {

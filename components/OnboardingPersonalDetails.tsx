@@ -14,7 +14,8 @@ export function OnboardingPersonalDetails({ onContinue }: { onContinue: () => vo
   const submit = () => {
     startTransition(async () => {
       if (answeredCount > 0) {
-        await saveProfileAnswersAction(answers);
+        // Nice-to-have (feeds the AI bio) - never block sign-up on it.
+        await saveProfileAnswersAction(answers).catch(() => {});
       }
       onContinue();
     });

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { motion } from "framer-motion";
+import { useRouter } from "next/navigation";
 import { castVote } from "@/lib/castVote";
 import { buildOnboardingDeckAction, completeOnboardingAction, type OnboardingComparison } from "@/lib/actions/onboarding";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -25,6 +26,7 @@ export function OnboardingFlow({
   next?: string;
   ageVerified: boolean;
 }) {
+  const router = useRouter();
   const [phase, setPhase] = useState<Phase>(ageVerified ? "details" : "age");
   const [deck, setDeck] = useState<OnboardingComparison[] | null>(null);
   const [index, setIndex] = useState(0);
@@ -60,20 +62,36 @@ export function OnboardingFlow({
   }
 
   if (phase === "review") {
-    return <OnboardingReview onFinish={() => startTransition(() => completeOnboardingAction(next))} />;
+    return (
+      <OnboardingReview
+        onFinish={() =>
+          new Promise<string | null>((resolve) =>
+            startTransition(async () => {
+              const res = await completeOnboardingAction(next).catch(() => ({ error: "Couldn't finish - check your connection and try again." }));
+              if (res && "redirectTo" in res && res.redirectTo) {
+                router.replace(res.redirectTo);
+                router.refresh();
+              }
+              resolve(res?.error ?? null);
+            })
+          )
+        }
+      />
+    );
   }
 
   const current = deck[index];
 
+  // Advance straight away and save the vote in the background: waiting on
+  // the server made every swipe lag, and one failed vote shouldn't stop
+  // someone finishing sign-up.
   const handleVote = (comparisonId: string, optionId: string) => {
-    startTransition(async () => {
-      await castVote(comparisonId, optionId);
-      if (index + 1 >= deck.length) {
-        setPhase("review");
-      } else {
-        setIndex((i) => i + 1);
-      }
-    });
+    castVote(comparisonId, optionId).catch(() => {});
+    if (index + 1 >= deck.length) {
+      setPhase("review");
+    } else {
+      setIndex((i) => i + 1);
+    }
   };
 
   if (!current) {

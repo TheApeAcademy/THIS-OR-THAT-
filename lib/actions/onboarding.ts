@@ -28,30 +28,27 @@ export async function buildOnboardingDeckAction(
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
+  // Picked in SQL: a row fetch is capped at 1000, so once there are
+  // thousands of debates a client-side pick would only ever see the first page.
+  const { data: ids } = await supabase.rpc("get_onboarding_deck", {
+    p_category_ids: categoryIds,
+    p_per_category: PER_CATEGORY,
+  });
+  const deckIds = (ids ?? []).map((r) => r.comparison_id);
+  if (deckIds.length === 0) return [];
+
   const { data } = await supabase
     .from("comparisons")
-    .select("id, prompt, category_id, comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url)")
-    .eq("status", "active")
-    .in("category_id", categoryIds);
-
-  const byCategory = new Map<string, OnboardingComparison[]>();
-  for (const row of data ?? []) {
-    if (row.comparison_options.length !== 2 || !row.category_id) continue;
-    const list = byCategory.get(row.category_id) ?? [];
-    list.push(row);
-    byCategory.set(row.category_id, list);
-  }
-
-  const picks: OnboardingComparison[] = [];
-  for (const categoryId of categoryIds) {
-    const candidates = byCategory.get(categoryId) ?? [];
-    picks.push(...shuffle(candidates).slice(0, PER_CATEGORY));
-  }
+    .select("id, prompt, comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url)")
+    .in("id", deckIds);
+  const picks: OnboardingComparison[] = (data ?? []).filter((row) => row.comparison_options.length === 2);
 
   return shuffle(picks);
 }
 
-export async function completeOnboardingAction(next?: string) {
+// Returns { error } rather than throwing so the message reaches the screen
+// in production; on success the client navigates to redirectTo.
+export async function completeOnboardingAction(next?: string): Promise<{ error?: string; redirectTo?: string }> {
   const supabase = await createClient();
   const {
     data: { user },
@@ -62,12 +59,18 @@ export async function completeOnboardingAction(next?: string) {
     .from("profiles")
     .update({ onboarding_completed_at: new Date().toISOString() })
     .eq("id", user.id);
-  if (error) throw error;
+  if (error) {
+    return {
+      error: error.message?.includes("age")
+        ? "Please confirm your age first - reload the page."
+        : "Couldn't finish setting up - try again.",
+    };
+  }
 
   // A visitor who signed up from a shared debate/card lands back on it
   // instead of the generic home feed - only ever a same-origin relative
   // path (the value is round-tripped through a query param the visitor
   // controls, so it's validated the same way signIn/signUpAction do).
   const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : null;
-  redirect(safeNext ?? "/home");
+  return { redirectTo: safeNext ?? "/home" };
 }

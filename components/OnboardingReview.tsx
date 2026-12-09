@@ -36,7 +36,19 @@ interface AiBioResult {
   error?: string;
 }
 
-export function OnboardingReview({ onFinish }: { onFinish: () => void }) {
+export function OnboardingReview({ onFinish }: { onFinish: () => Promise<string | null> }) {
+  const [completing, setCompleting] = useState(false);
+  const [completeError, setCompleteError] = useState<string | null>(null);
+  const complete = async () => {
+    setCompleting(true);
+    setCompleteError(null);
+    const err = await onFinish();
+    // On success the server redirects away; only an error lands here.
+    if (err) {
+      setCompleteError(err);
+      setCompleting(false);
+    }
+  };
   const [aiBio, setAiBio] = useState<string | null>(null);
   const [generating, setGenerating] = useState(true);
   const [bio, setBio] = useState("");
@@ -101,7 +113,7 @@ export function OnboardingReview({ onFinish }: { onFinish: () => void }) {
           data: { user },
         } = await supabase.auth.getUser();
         if (!user) {
-          onFinish();
+          await complete();
           return;
         }
 
@@ -161,9 +173,10 @@ export function OnboardingReview({ onFinish }: { onFinish: () => void }) {
           topRows={revealData.topRows}
           onRevealComplete={() => setRevealDone(true)}
         />
+        {completeError && <p className="text-sm text-danger">{completeError}</p>}
         {revealDone && (
-          <Button className="w-full max-w-sm" onClick={onFinish}>
-            Continue
+          <Button className="w-full max-w-sm" onClick={complete} disabled={completing}>
+            {completing ? "Opening your feed…" : "Continue"}
           </Button>
         )}
       </div>

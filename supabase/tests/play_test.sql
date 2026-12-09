@@ -98,4 +98,16 @@ begin
 end $$;
 reset role;
 
+-- The onboarding deck picks two-option debates per chosen category.
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', false);
+set role authenticated;
+do $$
+declare v_n int;
+begin
+  select count(*) into v_n from public.get_onboarding_deck(
+    array(select distinct category_id from public.comparisons where category_id is not null), 2);
+  assert v_n >= 1, 'onboarding deck came back empty';
+end $$;
+reset role;
+
 \echo 'play_test: all assertions passed'
