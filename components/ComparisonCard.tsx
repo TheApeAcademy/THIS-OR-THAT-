@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { OptionMedia } from "@/components/OptionMedia";
 import Image from "next/image";
 import Link from "next/link";
 import { clsx } from "clsx";
@@ -21,6 +22,8 @@ export interface ComparisonOptionData {
   id: string;
   label: string;
   imageUrl?: string | null;
+  mediaUrl?: string | null;
+  mediaType?: "video" | "audio" | null;
   voteCount: number;
   /** Set on Duel Mode options - the debater's own point, shown on their tile. */
   statement?: string | null;
@@ -199,7 +202,7 @@ function OptionTile({
         className={clsx(
           "tap-scale relative w-full overflow-hidden rounded-[28px]",
           spanClass ? "min-h-0 flex-1" : "aspect-square",
-          !option.imageUrl && "text-tile",
+          !option.imageUrl && option.mediaType !== "video" && "text-tile",
           voted && "ring-4 ring-accent"
         )}
         onClick={() => {
@@ -207,7 +210,10 @@ function OptionTile({
           onVote(option.id);
         }}
       >
-        {option.imageUrl ? (
+        {option.mediaUrl && option.mediaType === "audio" && <OptionMedia url={option.mediaUrl} type="audio" />}
+        {option.mediaUrl && option.mediaType === "video" ? (
+          <OptionMedia url={option.mediaUrl} type="video" poster={option.imageUrl} />
+        ) : option.imageUrl ? (
           <Image src={option.imageUrl} alt={option.label} fill className="object-cover" />
         ) : (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 p-3 text-center">

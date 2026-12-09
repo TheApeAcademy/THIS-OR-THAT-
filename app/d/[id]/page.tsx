@@ -1,3 +1,4 @@
+import { toMediaType } from "@/lib/comparisons";
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { headers } from "next/headers";
@@ -19,7 +20,15 @@ interface PublicComparisonRow {
   created_at: string;
   creator_id: string | null;
   comparison_hashtags: { hashtags: { tag: string } | null }[];
-  comparison_options: { id: string; side: string; label: string; image_url: string | null; vote_count: number }[];
+  comparison_options: {
+    id: string;
+    side: string;
+    label: string;
+    image_url: string | null;
+    media_url: string | null;
+    media_type: string | null;
+    vote_count: number;
+  }[];
   profiles: { username: string; avatar_url: string | null; profile_photo_url: string | null; verification_type: string } | null;
 }
 
@@ -28,7 +37,7 @@ const getComparison = cache(async (id: string) => {
   const { data } = await supabase
     .from("comparisons")
     .select(
-      "id, prompt, view_count, comment_count, comments_locked, verified_at, created_at, creator_id, comparison_hashtags(hashtags(tag)), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, vote_count), profiles!comparisons_creator_id_fkey(username, avatar_url, profile_photo_url, verification_type)"
+      "id, prompt, view_count, comment_count, comments_locked, verified_at, created_at, creator_id, comparison_hashtags(hashtags(tag)), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, media_url, media_type, vote_count), profiles!comparisons_creator_id_fkey(username, avatar_url, profile_photo_url, verification_type)"
     )
     .eq("id", id)
     .eq("status", "active")
@@ -107,7 +116,14 @@ export default async function PublicComparisonPage({
 
   const options = [...comparison.comparison_options]
     .sort((a, b) => a.side.localeCompare(b.side))
-    .map((o) => ({ id: o.id, label: o.label, imageUrl: o.image_url, voteCount: o.vote_count }));
+    .map((o) => ({
+      id: o.id,
+      label: o.label,
+      imageUrl: o.image_url,
+      mediaUrl: o.media_url,
+      mediaType: toMediaType(o.media_type),
+      voteCount: o.vote_count,
+    }));
 
   return (
     <PublicComparisonView

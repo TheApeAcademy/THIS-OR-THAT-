@@ -11,7 +11,7 @@ export type PostType = "this_or_that" | "multi_choice" | "ranked_choice" | "hot_
 export interface CreateComparisonInput {
   categoryId: string | null;
   prompt: string | null;
-  options: { label: string; imageUrl: string | null }[];
+  options: { label: string; imageUrl: string | null; mediaUrl?: string | null; mediaType?: "video" | "audio" | null }[];
   funFact?: string | null;
   subject?: string | null;
   correctOptionIndex?: number | null;
@@ -32,6 +32,20 @@ const MAX_OPTIONS = 8;
 const SIDES = ["a", "b", "c", "d", "e", "f", "g", "h"];
 const MIN_EXPIRY_MINUTES = 10;
 const MAX_EXPIRY_DAYS = 30;
+
+function assertOwnMedia(url: string | null, type: string | null, userId: string): void {
+  if (!url && !type) return;
+  if (!url || (type !== "video" && type !== "audio")) throw new Error("Invalid clip.");
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new Error("Invalid clip URL");
+  }
+  if (!parsed.hostname.endsWith(".supabase.co") || !parsed.pathname.includes(`/storage/v1/object/public/comparison-media/${userId}/`)) {
+    throw new Error("Clip doesn't belong to this user");
+  }
+}
 
 function assertOwnComparisonImageUrl(url: string | null, userId: string): void {
   if (url === null) return;
@@ -96,6 +110,7 @@ async function createComparison(input: CreateComparisonInput): Promise<string> {
 
   for (const option of input.options) {
     assertOwnComparisonImageUrl(option.imageUrl, user.id);
+    assertOwnMedia(option.mediaUrl ?? null, option.mediaType ?? null, user.id);
   }
 
   const labels = input.options.map((o) => o.label.trim());
@@ -177,6 +192,8 @@ async function createComparison(input: CreateComparisonInput): Promise<string> {
       side: SIDES[i],
       label: labels[i],
       image_url: option.imageUrl,
+      media_url: option.mediaUrl ?? null,
+      media_type: option.mediaUrl ? (option.mediaType ?? null) : null,
     }))
   );
 

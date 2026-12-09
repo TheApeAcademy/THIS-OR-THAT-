@@ -8,11 +8,14 @@ import { VerdictBadge, type VerdictState } from "@/components/VerdictBadge";
 import { Avatar } from "@/components/ui/Avatar";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { HeartIcon, ExpandIcon } from "@/components/ui/icons";
+import { OptionMedia } from "@/components/OptionMedia";
 
 export interface SquircleTileOption {
   id: string;
   label: string;
   imageUrl: string | null;
+  mediaUrl?: string | null;
+  mediaType?: "video" | "audio" | null;
   /** Set on Duel Mode options - the debater's own point, shown on their tile. */
   statement?: string | null;
   claimant?: { username: string; avatarUrl: string | null } | null;
@@ -132,11 +135,13 @@ export function SquircleTile({
       className={clsx(
         "relative w-full overflow-hidden rounded-xl",
         fill ? "h-full" : "aspect-square",
-        !option.imageUrl && "text-tile",
+        !option.imageUrl && option.mediaType !== "video" && "text-tile",
         className
       )}
     >
-      {option.imageUrl ? (
+      {option.mediaUrl && option.mediaType === "video" ? (
+        <OptionMedia url={option.mediaUrl} type="video" poster={option.imageUrl} />
+      ) : option.imageUrl ? (
         <Image src={option.imageUrl} alt={option.label} fill className="object-cover" />
       ) : (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-3 text-center">
@@ -156,6 +161,12 @@ export function SquircleTile({
             </span>
           )}
         </div>
+      )}
+      {option.mediaUrl && option.mediaType === "audio" && <OptionMedia url={option.mediaUrl} type="audio" />}
+      {option.mediaType === "video" && (
+        <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-3 pb-8 pt-6 text-sm font-extrabold text-white">
+          {option.label}
+        </span>
       )}
       {glow && (
         <motion.div style={{ opacity: glow }} className="pointer-events-none absolute inset-0 bg-accent mix-blend-overlay" />

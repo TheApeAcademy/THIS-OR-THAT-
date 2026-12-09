@@ -1,7 +1,10 @@
+import { toMediaType } from "@/lib/comparisons";
 export interface FeedOptionData {
   id: string;
   label: string;
   imageUrl: string | null;
+  mediaUrl?: string | null;
+  mediaType?: "video" | "audio" | null;
   voteCount: number;
   /** Set on Duel Mode options - the debater's own point, shown on their tile. */
   statement?: string | null;
@@ -89,6 +92,8 @@ export interface RawFeedComparison {
     side: string;
     label: string;
     image_url: string | null;
+    media_url?: string | null;
+    media_type?: string | null;
     vote_count: number;
     statement?: string | null;
     claimant?: { username: string; avatar_url: string | null; profile_photo_url: string | null } | null;
@@ -111,6 +116,8 @@ export function toFeedComparisonData(
       id: o.id,
       label: o.label,
       imageUrl: o.image_url,
+      mediaUrl: o.media_url ?? null,
+      mediaType: toMediaType(o.media_type),
       voteCount: o.vote_count,
       statement: o.statement ?? null,
       claimant: o.claimant

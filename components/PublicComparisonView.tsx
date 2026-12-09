@@ -22,6 +22,8 @@ export interface PublicComparisonOption {
   id: string;
   label: string;
   imageUrl: string | null;
+  mediaUrl?: string | null;
+  mediaType?: "video" | "audio" | null;
   voteCount: number;
 }
 
@@ -69,7 +71,13 @@ export function PublicComparisonView({
   const goToSignup = () => router.push(`/signup?next=${encodeURIComponent(nextPath)}`);
   const goToLogin = () => router.push(`/login?next=${encodeURIComponent(nextPath)}`);
 
-  const asTiles: SquircleTileOption[] = options.map((o) => ({ id: o.id, label: o.label, imageUrl: o.imageUrl }));
+  const asTiles: SquircleTileOption[] = options.map((o) => ({
+    id: o.id,
+    label: o.label,
+    imageUrl: o.imageUrl,
+    mediaUrl: o.mediaUrl,
+    mediaType: o.mediaType,
+  }));
 
   return (
     <div className="mx-auto flex min-h-[100dvh] max-w-lg flex-col gap-4 px-4 pb-10" style={{ paddingTop: "var(--safe-top)" }}>

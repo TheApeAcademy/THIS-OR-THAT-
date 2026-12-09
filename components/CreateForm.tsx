@@ -32,6 +32,47 @@ interface OptionDraft {
   file: File | null;
   /** Set when a stock photo (Unsplash/Pexels) was picked instead of an upload - already re-hosted under this user's own storage path. */
   stockImageUrl: string | null;
+  /** Optional short video or audio clip (≤30s, ≤20MB). */
+  mediaFile?: File | null;
+}
+
+const MAX_CLIP_SECONDS = 30;
+const MAX_CLIP_BYTES = 20 * 1024 * 1024;
+
+function clipKind(file: File): "video" | "audio" | null {
+  if (file.type.startsWith("video/")) return "video";
+  if (file.type.startsWith("audio/")) return "audio";
+  return null;
+}
+
+function clipDuration(file: File): Promise<number> {
+  return new Promise((resolve) => {
+    const el = document.createElement(file.type.startsWith("video/") ? "video" : "audio");
+    const url = URL.createObjectURL(file);
+    el.preload = "metadata";
+    el.onloadedmetadata = () => {
+      URL.revokeObjectURL(url);
+      resolve(el.duration);
+    };
+    el.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve(Number.NaN);
+    };
+    el.src = url;
+  });
+}
+
+async function uploadClip(file: File): Promise<string> {
+  const supabase = createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error("Not authenticated");
+  const ext = file.name.split(".").pop() || (file.type.startsWith("video/") ? "mp4" : "m4a");
+  const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage.from("comparison-media").upload(path, file, { contentType: file.type });
+  if (error) throw new Error("Couldn't upload your clip - try a shorter or smaller one.");
+  return supabase.storage.from("comparison-media").getPublicUrl(path).data.publicUrl;
 }
 
 const MIN_OPTIONS = 2;
@@ -186,6 +227,8 @@ export function CreateForm({ categories, anonymousMode = false }: { categories: 
             options.map(async (o, i) => ({
               label: trimmedLabels[i],
               imageUrl: o.stockImageUrl ?? (o.file ? await uploadImage(o.file) : null),
+              mediaUrl: o.mediaFile ? await uploadClip(o.mediaFile) : null,
+              mediaType: o.mediaFile ? clipKind(o.mediaFile) : null,
             }))
           );
 
@@ -376,6 +419,8 @@ export function CreateForm({ categories, anonymousMode = false }: { categories: 
               onFile={(f) => updateOption(option.key, { file: f, stockImageUrl: f ? null : option.stockImageUrl })}
               stockImageUrl={option.stockImageUrl}
               onStockImageUrl={(url) => updateOption(option.key, { stockImageUrl: url, file: null })}
+              mediaFile={option.mediaFile ?? null}
+              onMediaFile={(f) => updateOption(option.key, { mediaFile: f })}
               onRemove={options.length > MIN_OPTIONS ? () => removeOption(option.key) : undefined}
             />
           ))}
@@ -575,6 +620,8 @@ function OptionField({
   onFile,
   stockImageUrl,
   onStockImageUrl,
+  mediaFile,
+  onMediaFile,
   onRemove,
 }: {
   label: string;
@@ -584,9 +631,27 @@ function OptionField({
   onFile: (f: File | null) => void;
   stockImageUrl: string | null;
   onStockImageUrl: (url: string | null) => void;
+  mediaFile: File | null;
+  onMediaFile: (f: File | null) => void;
   onRemove?: () => void;
 }) {
   const inputId = useId();
+  const clipInputId = useId();
+  const [clipError, setClipError] = useState<string | null>(null);
+  const [clipSeconds, setClipSeconds] = useState<number | null>(null);
+
+  const pickClip = async (f: File | null) => {
+    setClipError(null);
+    if (!f) return;
+    if (!clipKind(f)) return setClipError("That's not a video or audio file.");
+    if (f.size > MAX_CLIP_BYTES) return setClipError("Clips can be up to 20 MB.");
+    const secs = await clipDuration(f);
+    if (Number.isFinite(secs) && secs > MAX_CLIP_SECONDS + 0.5) {
+      return setClipError(`Keep it to ${MAX_CLIP_SECONDS} seconds (that one's ${Math.round(secs)}s).`);
+    }
+    setClipSeconds(Number.isFinite(secs) ? Math.round(secs) : null);
+    onMediaFile(f);
+  };
   const [pickerOpen, setPickerOpen] = useState(false);
   const uploadPreviewUrl = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
   useEffect(() => {
@@ -657,13 +722,48 @@ function OptionField({
           maxLength={60}
           className="w-full rounded-md border border-border bg-surface px-3 py-2.5 text-text-primary outline-none focus:border-accent"
         />
-        <button
-          type="button"
-          onClick={() => setPickerOpen(true)}
-          className="tap-scale self-start text-xs font-semibold text-accent"
-        >
-          Find a photo
-        </button>
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setPickerOpen(true)}
+            className="tap-scale text-xs font-semibold text-accent"
+          >
+            Find a photo
+          </button>
+          {mediaFile ? (
+            <span className="flex items-center gap-1.5 rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent">
+              {clipKind(mediaFile) === "video" ? "🎬" : "🎵"}
+              <span className="max-w-[110px] truncate">{mediaFile.name}</span>
+              {clipSeconds !== null && <span>· {clipSeconds}s</span>}
+              <button
+                type="button"
+                aria-label="Remove clip"
+                onClick={() => {
+                  onMediaFile(null);
+                  setClipSeconds(null);
+                }}
+                className="tap-scale font-bold"
+              >
+                ×
+              </button>
+            </span>
+          ) : (
+            <label htmlFor={clipInputId} className="tap-scale cursor-pointer text-xs font-semibold text-accent">
+              Add video / sound
+            </label>
+          )}
+          <input
+            id={clipInputId}
+            type="file"
+            accept="video/mp4,video/webm,video/quicktime,audio/*"
+            onChange={(e) => {
+              void pickClip(e.target.files?.[0] ?? null);
+              e.target.value = "";
+            }}
+            className="sr-only"
+          />
+        </div>
+        {clipError && <p className="text-xs text-danger">{clipError}</p>}
       </div>
 
       <StockPhotoPicker

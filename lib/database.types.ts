@@ -772,6 +772,8 @@ export type Database = {
           id: string
           image_url: string | null
           label: string
+          media_type: string | null
+          media_url: string | null
           side: string
           statement: string | null
           vote_count: number
@@ -784,6 +786,8 @@ export type Database = {
           id?: string
           image_url?: string | null
           label: string
+          media_type?: string | null
+          media_url?: string | null
           side: string
           statement?: string | null
           vote_count?: number
@@ -795,6 +799,8 @@ export type Database = {
           id?: string
           image_url?: string | null
           label?: string
+          media_type?: string | null
+          media_url?: string | null
           side?: string
           statement?: string | null
           vote_count?: number
@@ -916,6 +922,7 @@ export type Database = {
           sponsor_label: string | null
           status: string
           subject: string | null
+          verified_at: string | null
           view_count: number
           visibility: string
           vote_count: number
@@ -948,6 +955,7 @@ export type Database = {
           sponsor_label?: string | null
           status?: string
           subject?: string | null
+          verified_at?: string | null
           view_count?: number
           visibility?: string
           vote_count?: number
@@ -979,6 +987,7 @@ export type Database = {
           sponsor_label?: string | null
           status?: string
           subject?: string | null
+          verified_at?: string | null
           view_count?: number
           visibility?: string
           vote_count?: number
