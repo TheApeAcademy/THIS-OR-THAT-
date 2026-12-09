@@ -167,6 +167,7 @@ export function ComparisonDetail({
         initialRepostCount={repostCount}
         loggedIn
         onRequireLogin={() => setShareOpen(false)}
+        pickOptionId={votePrivate || anonymousMode ? null : cardData.votedOptionId}
       />
     </div>
   );

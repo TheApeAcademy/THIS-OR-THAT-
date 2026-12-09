@@ -24,6 +24,7 @@ export function ShareSheet({
   onRequireLogin,
   shareUrl,
   caption,
+  pickOptionId,
 }: {
   open: boolean;
   onClose: () => void;
@@ -38,6 +39,8 @@ export function ShareSheet({
   shareUrl?: string;
   /** Overrides the default heading-only caption used for platform share text. */
   caption?: string;
+  /** The sharer's own (non-private) pick - offered as a "MY PICK" badge on the story card. */
+  pickOptionId?: string | null;
 }) {
   const [reposted, setReposted] = useState(initialReposted);
   const [repostCount, setRepostCount] = useState(initialRepostCount);
@@ -45,6 +48,10 @@ export function ShareSheet({
   const [copyLabel, setCopyLabel] = useState("Copy link");
   const [canShare, setCanShare] = useState(false);
   const [igLabel, setIgLabel] = useState("Instagram");
+  const [showPick, setShowPick] = useState(true);
+  const [card, setCard] = useState<{ key: string; file: File; preview: string } | null>(null);
+  const [cardError, setCardError] = useState(false);
+  const [cardLabel, setCardLabel] = useState<string | null>(null);
 
   useEffect(() => {
     const timeout = setTimeout(() => {
@@ -59,6 +66,68 @@ export function ShareSheet({
   const url = shareUrl ?? (typeof window !== "undefined" ? `${window.location.origin}/d/${comparisonId}` : "");
   // A question alone reads like spam in a chat; the hook makes it an invite.
   const text = caption ?? `${heading}\nPick a side 👇`;
+
+  // Story card: a 9:16 image of the post itself (WhatsApp Status, Snapchat,
+  // IG Stories), with the link riding along in the caption / clipboard.
+  // Rendered as soon as the sheet opens so the tap can go straight into
+  // navigator.share while the browser still counts it as a user gesture.
+  const pick = pickOptionId && showPick ? pickOptionId : null;
+  const cardKey = `${comparisonId}:${pick ?? ""}`;
+  useEffect(() => {
+    if (!open || card?.key === cardKey) return;
+    let cancelled = false;
+    const src = `/d/${comparisonId}/card${pick ? `?pick=${pick}` : ""}`;
+    fetch(src)
+      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
+      .then((blob) => {
+        if (cancelled) return;
+        const file = new File([blob], "this-or-that.png", { type: "image/png" });
+        setCard((prev) => {
+          if (prev) URL.revokeObjectURL(prev.preview);
+          return { key: cardKey, file, preview: URL.createObjectURL(blob) };
+        });
+        setCardError(false);
+      })
+      .catch(() => !cancelled && setCardError(true));
+    return () => {
+      cancelled = true;
+    };
+  }, [open, cardKey, comparisonId, pick, card?.key]);
+
+  const flashCardLabel = (label: string) => {
+    setCardLabel(label);
+    setTimeout(() => setCardLabel(null), 2200);
+  };
+
+  const shareCard = async () => {
+    if (!card || card.key !== cardKey) return;
+    const link = withSource(url, "story");
+    const files = [card.file];
+    buzz(HAPTIC.tap);
+    if (typeof navigator !== "undefined" && navigator.canShare?.({ files })) {
+      // Stories apps drop the caption, so the link also goes on the
+      // clipboard - paste it as a link sticker.
+      navigator.clipboard?.writeText(link).catch(() => {});
+      try {
+        await navigator.share({ files, text: `${text}\n${link}` });
+        flashCardLabel("Link copied - add it as a sticker");
+      } catch (err) {
+        if ((err as Error)?.name !== "AbortError") flashCardLabel("Couldn't open share");
+      }
+      return;
+    }
+    // Desktop / no file sharing: save the image, copy the link.
+    const a = document.createElement("a");
+    a.href = card.preview;
+    a.download = "this-or-that.png";
+    a.click();
+    try {
+      await navigator.clipboard.writeText(link);
+      flashCardLabel("Saved image · link copied");
+    } catch {
+      flashCardLabel("Image saved");
+    }
+  };
 
   const toggleRepost = () => {
     if (!loggedIn) {
@@ -170,6 +239,45 @@ export function ShareSheet({
           </div>
           {repostCount > 0 && <span className="text-sm font-bold text-text-secondary">{repostCount}</span>}
         </button>
+
+        <div className="flex items-center gap-3 rounded-xl px-3 py-3">
+          <button
+            type="button"
+            onClick={shareCard}
+            disabled={!card || card.key !== cardKey}
+            className="tap-scale flex min-w-0 flex-1 items-center gap-3 text-left disabled:opacity-60"
+          >
+            <span className="relative flex h-16 w-9 shrink-0 items-center justify-center overflow-hidden rounded-md bg-surface-raised">
+              {card ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={card.preview} alt="" className="h-full w-full object-cover" />
+              ) : (
+                <span className="text-lg">{cardError ? "⚠️" : "🖼️"}</span>
+              )}
+            </span>
+            <span className="min-w-0">
+              <span className="block font-semibold text-text-primary">{cardLabel ?? "Post as story card"}</span>
+              <span className="block text-xs text-text-secondary">
+                {cardError
+                  ? "Couldn't make the card - try again"
+                  : card && card.key === cardKey
+                    ? "WhatsApp Status, Snapchat, IG Stories"
+                    : "Making your card…"}
+              </span>
+            </span>
+          </button>
+          {pickOptionId && (
+            <button
+              type="button"
+              onClick={() => setShowPick((v) => !v)}
+              aria-pressed={showPick}
+              className="tap-scale shrink-0 rounded-full border border-border px-2.5 py-1 text-[11px] font-bold"
+              style={showPick ? { backgroundColor: "var(--accent-soft)", color: "var(--accent)" } : undefined}
+            >
+              {showPick ? "✓ My pick" : "My pick"}
+            </button>
+          )}
+        </div>
 
         {canShare && (
           <button

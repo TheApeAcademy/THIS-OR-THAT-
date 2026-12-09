@@ -30,6 +30,8 @@ export interface FeedComparisonData {
   funFact: string | null;
   options: FeedOptionData[];
   votedOptionId: string | null;
+  /** The viewer's vote is private - never surfaced on a share card. */
+  votePrivate?: boolean;
   likeCount: number;
   likedByMe: boolean;
   savedByMe: boolean;

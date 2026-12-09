@@ -45,7 +45,7 @@ export async function buildFeedCards(
   const [{ data: myVotes }, { data: myLikes }, { data: mySaves }, { data: myReposts }, { data: topComments }, { data: myFollows }] =
     await Promise.all([
       userId
-        ? supabase.from("votes").select("comparison_id, option_id").in("comparison_id", comparisonIds)
+        ? supabase.from("votes").select("comparison_id, option_id, is_private").eq("user_id", userId).in("comparison_id", idsOrEmpty)
         : Promise.resolve({ data: [] }),
       userId
         ? supabase
@@ -79,6 +79,7 @@ export async function buildFeedCards(
     ]);
 
   const votedByComparison = new Map((myVotes ?? []).map((v) => [v.comparison_id, v.option_id]));
+  const privateVotes = new Set((myVotes ?? []).filter((v) => v.is_private).map((v) => v.comparison_id));
   const likedSet = new Set((myLikes ?? []).map((l) => l.comparison_id));
   const savedSet = new Set((mySaves ?? []).map((s) => s.comparison_id));
   const repostedSet = new Set((myReposts ?? []).map((r) => r.comparison_id));
@@ -106,8 +107,8 @@ export async function buildFeedCards(
   }
 
   return orderedComparisons
-    .map((c) =>
-      toFeedComparisonData(
+    .map((c) => {
+      const data = toFeedComparisonData(
         c,
         votedByComparison.get(c.id) ?? null,
         likedSet.has(c.id),
@@ -116,7 +117,8 @@ export async function buildFeedCards(
         c.creator ? followedSet.has(c.creator.id) : false,
         repostedSet.has(c.id),
         repostedByMap.get(c.id) ?? null
-      )
-    )
+      );
+      return data ? { ...data, votePrivate: privateVotes.has(c.id) } : null;
+    })
     .filter((c) => c !== null);
 }

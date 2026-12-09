@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Share-card renderers read Inter from disk at runtime (lib/shareCard.tsx).
+  outputFileTracingIncludes: {
+    "/d/**": ["./assets/fonts/**"],
+  },
   images: {
     remotePatterns: [
       {

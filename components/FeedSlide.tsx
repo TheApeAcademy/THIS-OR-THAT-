@@ -419,6 +419,7 @@ export function FeedSlide({
           setShareOpen(false);
           router.push("/login");
         }}
+        pickOptionId={comparison.votePrivate ? null : votedOptionId}
       />
       {isOwnPost && (
         <PostOptionsMenu
