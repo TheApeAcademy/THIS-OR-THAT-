@@ -903,6 +903,7 @@ export type Database = {
           final_result_notified_at: string | null
           fun_fact: string | null
           id: string
+          is_anonymous: boolean
           is_onboarding: boolean
           is_sponsored: boolean
           like_count: number
@@ -934,6 +935,7 @@ export type Database = {
           final_result_notified_at?: string | null
           fun_fact?: string | null
           id?: string
+          is_anonymous?: boolean
           is_onboarding?: boolean
           is_sponsored?: boolean
           like_count?: number
@@ -964,6 +966,7 @@ export type Database = {
           final_result_notified_at?: string | null
           fun_fact?: string | null
           id?: string
+          is_anonymous?: boolean
           is_onboarding?: boolean
           is_sponsored?: boolean
           like_count?: number
@@ -2755,6 +2758,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_comparison_authors: {
+        Args: { p_ids: string[] }
+        Returns: {
+          author_id: string
+          author_username: string
+          comparison_id: string
+        }[]
+      }
       admin_get_comments: {
         Args: { p_ids: string[] }
         Returns: {
@@ -2912,6 +2923,10 @@ export type Database = {
           comparison_id: string
         }[]
       }
+      get_my_anonymous_comparison_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       get_my_comments: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -2973,7 +2988,13 @@ export type Database = {
         Returns: undefined
       }
       is_blocked: { Args: { p_a: string; p_b: string }; Returns: boolean }
+      my_comparison_ids: { Args: { p_ids: string[] }; Returns: string[] }
+      owns_comparison: { Args: { p_comparison_id: string }; Returns: boolean }
       recent_comment_count: { Args: { p_user_id: string }; Returns: number }
+      recent_comparison_count: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       record_play_answer: {
         Args: { p_comparison_id: string; p_correct: boolean; p_subject: string }
         Returns: undefined

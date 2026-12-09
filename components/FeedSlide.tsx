@@ -64,7 +64,7 @@ export function FeedSlide({
   const [shareOpen, setShareOpen] = useState(false);
   const [optionsMenuOpen, setOptionsMenuOpen] = useState(false);
   const [zoomedImage, setZoomedImage] = useState<string | null>(null);
-  const isOwnPost = !!viewerId && comparison.creator?.id === viewerId;
+  const isOwnPost = !!viewerId && (comparison.isMine || comparison.creator?.id === viewerId);
 
   // Opens the owner menu (Pin/Lock/View voters) on your own posts, or the
   // share sheet on other people's - this is the one discoverable entry
@@ -231,6 +231,14 @@ export function FeedSlide({
           <p className="flex items-center gap-1.5 text-xs font-bold text-text-secondary">
             <span>🔁</span> Reposted by @{comparison.repostedBy}
           </p>
+        )}
+        {!comparison.creator && comparison.isAnonymous && (
+          <div className="flex items-center gap-2">
+            <Avatar name="Anonymous" masked size={30} />
+            <span className="text-sm font-bold text-text-primary">Anonymous</span>
+            {comparison.isMine && <span className="text-xs text-text-secondary">(you)</span>}
+            <span className="text-xs text-text-secondary">· {formatRelativeTime(comparison.createdAt)}</span>
+          </div>
         )}
         {comparison.creator && (
           <AuthorRow

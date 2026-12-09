@@ -40,6 +40,10 @@ export interface FeedComparisonData {
   expiresAt: string | null;
   topComments: FeedCommentPreview[];
   creator: FeedCreator | null;
+  /** Posted anonymously - no creator is ever exposed. */
+  isAnonymous?: boolean;
+  /** The viewer posted this (also true for their own anonymous posts). */
+  isMine?: boolean;
   followedByMe: boolean;
   repostCount: number;
   repostedByMe: boolean;
@@ -69,6 +73,7 @@ export interface RawFeedComparison {
   is_sponsored?: boolean;
   sponsor_label?: string | null;
   comparison_hashtags?: { hashtags: { tag: string } | null }[];
+  is_anonymous?: boolean;
   creator: {
     id: string;
     username: string;
@@ -133,6 +138,7 @@ export function toFeedComparisonData(
           isSeedAccount: raw.creator.is_seed_account,
         }
       : null,
+    isAnonymous: !!raw.is_anonymous,
     followedByMe,
     repostCount: raw.repost_count,
     repostedByMe,

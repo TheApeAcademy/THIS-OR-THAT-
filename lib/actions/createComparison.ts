@@ -19,6 +19,8 @@ export interface CreateComparisonInput {
   visibility?: ComparisonVisibility;
   sensitiveContent?: boolean;
   postType?: PostType;
+  /** Post without your name. The author is stored privately (see 0097). */
+  isAnonymous?: boolean;
 }
 
 const MAX_LABEL_LENGTH = 60;
@@ -122,17 +124,22 @@ export async function createComparisonAction(input: CreateComparisonInput) {
       ? SIDES[input.correctOptionIndex]
       : null;
 
+  // Anonymous mode makes every post anonymous, like it does comments.
+  const { data: me } = await supabase.from("profiles").select("anonymous_mode").eq("id", user.id).single();
+  const isAnonymous = !!(input.isAnonymous || me?.anonymous_mode);
+
   const { data: comparison, error: comparisonError } = await supabase
     .from("comparisons")
     .insert({
       creator_id: user.id,
+      is_anonymous: isAnonymous,
       category_id: input.categoryId,
       prompt,
       fun_fact: funFact,
       subject,
       correct_side: correctSide,
       expires_at: expiresAt,
-      visibility: input.visibility ?? "public",
+      visibility: isAnonymous ? "public" : (input.visibility ?? "public"),
       sensitive_content: input.sensitiveContent ?? false,
       post_type: input.postType ?? "this_or_that",
     })

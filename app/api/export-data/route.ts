@@ -13,7 +13,7 @@ export async function GET() {
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
 
-  const [{ data: profile }, { data: votes }, { data: comments }, { data: comparisons }, { data: preferenceDna }] =
+  const [{ data: profile }, { data: votes }, { data: comments }, { data: comparisons }, { data: preferenceDna }, { data: anonIds }] =
     await Promise.all([
       supabase.from("profiles").select("*").eq("id", user.id).single(),
       supabase.from("votes").select("comparison_id, option_id, created_at").eq("user_id", user.id),
@@ -23,7 +23,13 @@ export async function GET() {
         .select("id, prompt, created_at, status")
         .eq("creator_id", user.id),
       supabase.from("preference_dna").select("breakdown, updated_at").eq("user_id", user.id).maybeSingle(),
+      supabase.rpc("get_my_anonymous_comparison_ids"),
     ]);
+
+  const anonymousIds = (anonIds ?? []) as unknown as string[];
+  const { data: anonymousComparisons } = anonymousIds.length
+    ? await supabase.from("comparisons").select("id, prompt, created_at, status").in("id", anonymousIds)
+    : { data: [] };
 
   const payload = {
     exported_at: new Date().toISOString(),
@@ -31,6 +37,7 @@ export async function GET() {
     votes,
     comments,
     comparisons,
+    anonymous_comparisons: anonymousComparisons,
     preference_dna: preferenceDna,
   };
 

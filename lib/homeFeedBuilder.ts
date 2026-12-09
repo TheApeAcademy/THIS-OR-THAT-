@@ -24,7 +24,7 @@ export async function buildFeedCards(
     ? await supabase
         .from("comparisons")
         .select(
-          "id, prompt, caption, fun_fact, like_count, comment_count, view_count, expires_at, created_at, pinned_at, comments_locked, repost_count, is_sponsored, sponsor_label, sensitive_content, comparison_hashtags(hashtags(tag)), creator:profiles!comparisons_creator_id_fkey(id, username, avatar_url, profile_photo_url, is_seed_account), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, vote_count, statement, claimant:profiles!comparison_options_claimed_by_fkey(username, avatar_url, profile_photo_url))"
+          "id, prompt, caption, fun_fact, is_anonymous, like_count, comment_count, view_count, expires_at, created_at, pinned_at, comments_locked, repost_count, is_sponsored, sponsor_label, sensitive_content, comparison_hashtags(hashtags(tag)), creator:profiles!comparisons_creator_id_fkey(id, username, avatar_url, profile_photo_url, is_seed_account), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, vote_count, statement, claimant:profiles!comparison_options_claimed_by_fkey(username, avatar_url, profile_photo_url))"
         )
         .in("id", orderedIds)
         .returns<(RawFeedComparison & { sensitive_content: boolean })[]>()
@@ -79,6 +79,11 @@ export async function buildFeedCards(
     ]);
 
   const votedByComparison = new Map((myVotes ?? []).map((v) => [v.comparison_id, v.option_id]));
+  // Own anonymous posts have no creator to match on.
+  const anonIds = orderedComparisons.filter((c) => c.is_anonymous).map((c) => c.id);
+  const { data: mineAnon } =
+    userId && anonIds.length ? await supabase.rpc("my_comparison_ids", { p_ids: anonIds }) : { data: [] };
+  const mineAnonSet = new Set((mineAnon ?? []) as unknown as string[]);
   const privateVotes = new Set((myVotes ?? []).filter((v) => v.is_private).map((v) => v.comparison_id));
   const likedSet = new Set((myLikes ?? []).map((l) => l.comparison_id));
   const savedSet = new Set((mySaves ?? []).map((s) => s.comparison_id));
@@ -118,7 +123,13 @@ export async function buildFeedCards(
         repostedSet.has(c.id),
         repostedByMap.get(c.id) ?? null
       );
-      return data ? { ...data, votePrivate: privateVotes.has(c.id) } : null;
+      return data
+        ? {
+            ...data,
+            votePrivate: privateVotes.has(c.id),
+            isMine: (!!userId && c.creator?.id === userId) || mineAnonSet.has(c.id),
+          }
+        : null;
     })
     .filter((c) => c !== null);
 }

@@ -10,13 +10,10 @@ async function assertOwner(comparisonId: string) {
   } = await supabase.auth.getUser();
   if (!user) throw new Error("Not authenticated");
 
-  const { data: comparison, error } = await supabase
-    .from("comparisons")
-    .select("id, creator_id")
-    .eq("id", comparisonId)
-    .single();
+  // owns_comparison also recognises anonymous posts, whose creator_id is null.
+  const { data: owns, error } = await supabase.rpc("owns_comparison", { p_comparison_id: comparisonId });
   if (error) throw error;
-  if (comparison.creator_id !== user.id) throw new Error("Not your debate.");
+  if (!owns) throw new Error("Not your debate.");
 
   return { supabase, user };
 }

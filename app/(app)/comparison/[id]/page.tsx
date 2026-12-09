@@ -14,6 +14,7 @@ const EMPTY_ID = "00000000-0000-0000-0000-000000000000";
 
 interface RawComparisonDetailRow extends RawComparisonWithOptions {
   creator_id: string | null;
+  is_anonymous: boolean;
   comment_count: number;
   repost_count: number;
   ai_opinion: string | null;
@@ -32,7 +33,7 @@ export default async function ComparisonPage({ params }: { params: Promise<{ id:
     supabase
       .from("comparisons")
       .select(
-        "id, prompt, creator_id, view_count, comment_count, repost_count, ai_opinion, post_type, is_sponsored, sponsor_label, comparison_hashtags(hashtags(tag)), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, vote_count, claimed_by, statement, claimant:profiles!comparison_options_claimed_by_fkey(username, avatar_url, profile_photo_url))"
+        "id, prompt, creator_id, is_anonymous, view_count, comment_count, repost_count, ai_opinion, post_type, is_sponsored, sponsor_label, comparison_hashtags(hashtags(tag)), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, vote_count, claimed_by, statement, claimant:profiles!comparison_options_claimed_by_fkey(username, avatar_url, profile_photo_url))"
       )
       .eq("id", id)
       .single<RawComparisonDetailRow>(),
@@ -79,8 +80,12 @@ export default async function ComparisonPage({ params }: { params: Promise<{ id:
   const rankedResults =
     comparison.post_type === "ranked_choice" && hasRanked ? await getRankedChoiceResultAction(id) : [];
 
+  const isOwner =
+    comparison.creator_id === user.id ||
+    (comparison.is_anonymous && !!(await supabase.rpc("owns_comparison", { p_comparison_id: id })).data);
+
   const insights: InsightsData | null =
-    comparison.creator_id === user.id
+    isOwner
       ? {
           viewCount: comparison.view_count ?? 0,
           dailyVotes: ((await supabase.rpc("get_comparison_insights", { p_comparison_id: id })).data ?? []).map(

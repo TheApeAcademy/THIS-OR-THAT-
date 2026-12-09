@@ -69,7 +69,7 @@ async function uploadImage(file: File): Promise<string> {
   return data.publicUrl;
 }
 
-export function CreateForm({ categories }: { categories: Category[] }) {
+export function CreateForm({ categories, anonymousMode = false }: { categories: Category[]; anonymousMode?: boolean }) {
   const router = useRouter();
   const makeKey = useId();
   const [mode, setMode] = useState<"comparison" | "duel">("comparison");
@@ -88,6 +88,7 @@ export function CreateForm({ categories }: { categories: Category[] }) {
   const [hotTakeStatement, setHotTakeStatement] = useState("");
   const [visibility, setVisibility] = useState<ComparisonVisibility>("public");
   const [sensitiveContent, setSensitiveContent] = useState(false);
+  const [isAnonymous, setIsAnonymous] = useState(anonymousMode);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -203,6 +204,7 @@ export function CreateForm({ categories }: { categories: Category[] }) {
         expiresAt,
         visibility,
         sensitiveContent,
+        isAnonymous,
         postType,
       });
 
@@ -393,13 +395,45 @@ export function CreateForm({ categories }: { categories: Category[] }) {
         </>
       )}
 
-      <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-raised p-4">
+      <button
+        type="button"
+        onClick={() => !anonymousMode && setIsAnonymous((v) => !v)}
+        aria-pressed={isAnonymous}
+        className="tap-scale flex w-full items-center justify-between gap-3 rounded-xl border p-4 text-left"
+        style={{
+          borderColor: isAnonymous ? "var(--accent)" : "var(--border)",
+          backgroundColor: isAnonymous ? "var(--accent-soft)" : "var(--surface-raised)",
+        }}
+      >
+        <div>
+          <p className="text-sm font-medium text-text-primary">🎭 Post anonymously</p>
+          <p className="text-xs text-text-secondary">
+            {anonymousMode
+              ? "Anonymous mode is on - all your posts go out without your name."
+              : "Your name won't show anywhere on this debate. You can still edit or delete it."}
+          </p>
+        </div>
+        <span
+          className="flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors"
+          style={{ backgroundColor: isAnonymous ? "var(--accent)" : "var(--border)" }}
+        >
+          <span
+            className="h-5 w-5 rounded-full bg-white shadow transition-transform"
+            style={{ transform: isAnonymous ? "translateX(20px)" : "translateX(0)" }}
+          />
+        </span>
+      </button>
+
+      <div
+        className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-raised p-4"
+        style={isAnonymous ? { opacity: 0.5, pointerEvents: "none" } : undefined}
+      >
         <div>
           <p className="text-sm font-medium text-text-primary">Who can see this</p>
           <p className="text-xs text-text-secondary">Followers-only debates skip Discover and search.</p>
         </div>
         <select
-          value={visibility}
+          value={isAnonymous ? "public" : visibility}
           onChange={(e) => setVisibility(e.target.value as ComparisonVisibility)}
           className="shrink-0 rounded-md border border-border bg-surface px-2 py-1.5 text-sm text-text-primary outline-none focus:border-accent"
         >

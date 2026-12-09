@@ -44,7 +44,7 @@ export default async function AdminPage() {
   const comparisonIds = list.filter((r) => r.target_type === "comparison").map((r) => r.target_id);
   const profileIds = list.filter((r) => r.target_type === "profile").map((r) => r.target_id);
 
-  const [{ data: comments }, { data: comparisons }, { data: profiles }] = await Promise.all([
+  const [{ data: comments }, { data: comparisons }, { data: profiles }, { data: comparisonAuthors }] = await Promise.all([
     commentIds.length
       ? // Moderators see through masks: admin_get_comments returns the real author.
         supabase.rpc("admin_get_comments", { p_ids: commentIds })
@@ -68,7 +68,12 @@ export default async function AdminPage() {
     profileIds.length
       ? supabase.from("profiles").select("id, username, suspended_at").in("id", profileIds)
       : Promise.resolve({ data: [] as { id: string; username: string; suspended_at: string | null }[] }),
+    // Moderators see through anonymous debates too.
+    comparisonIds.length
+      ? supabase.rpc("admin_comparison_authors", { p_ids: comparisonIds })
+      : Promise.resolve({ data: [] as { comparison_id: string; author_id: string; author_username: string }[] }),
   ]);
+  const authorMap = new Map((comparisonAuthors ?? []).map((a) => [a.comparison_id, a]));
 
   const commentMap = new Map((comments ?? []).map((c) => [c.id, c]));
   const comparisonMap = new Map((comparisons ?? []).map((c) => [c.id, c]));
@@ -107,8 +112,8 @@ export default async function AdminPage() {
         targetType: "comparison" as const,
         targetId: r.target_id,
         preview: c ? `${labels}${c.prompt ? ` - ${c.prompt}` : ""}` : "(comparison not found)",
-        authorUsername: null,
-        authorId: c?.creator_id ?? null,
+        authorUsername: authorMap.get(r.target_id)?.author_username ?? null,
+        authorId: authorMap.get(r.target_id)?.author_id ?? c?.creator_id ?? null,
         alreadyRemoved: c?.status === "removed",
       };
     }
