@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
+import { ClientErrorReporter } from "@/components/ClientErrorReporter";
 import { SplashScreen } from "@/components/SplashScreen";
 import "./globals.css";
 import { SITE_URL } from "@/lib/siteUrl";
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <SplashScreen />
           {children}
           <ServiceWorkerRegister />
+          <ClientErrorReporter />
         </ThemeProvider>
       </body>
     </html>

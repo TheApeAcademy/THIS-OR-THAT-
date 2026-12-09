@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { Button } from "@/components/ui/Button";
+import { reportClientError } from "@/lib/reportClientError";
 
 export function ErrorScreen({
   title = "Something went wrong",
@@ -16,7 +17,10 @@ export function ErrorScreen({
   error?: (Error & { digest?: string }) | null;
 }) {
   useEffect(() => {
-    if (error) console.error("[ErrorScreen]", error);
+    if (error) {
+      console.error("[ErrorScreen]", error);
+      reportClientError(error, "error boundary");
+    }
   }, [error]);
 
   return (

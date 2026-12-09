@@ -29,3 +29,25 @@ do $$ begin
   assert (select count(*) from public.notifications where type = 'debate_verified' and entity_id = '70000000-0000-0000-0000-000000000001') = 1, 'notified twice';
 end $$;
 \echo auto_verify_test: ok
+
+-- error log: anyone can write via the RPC, only admins can read.
+set role anon;
+select public.log_error_event('client', 'boom', null, '/home', null, 'test');
+do $$ begin
+  begin
+    perform 1 from public.error_events;
+    assert false, 'anon can read error_events';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000d1', false);
+set role authenticated;
+do $$ begin
+  assert (select count(*) from public.error_events) = 0, 'non-admin reads error_events';
+end $$;
+reset role;
+do $$ begin
+  assert (select count(*) from public.error_events where message = 'boom') = 1, 'error not logged';
+end $$;
+\echo error_log_test: ok

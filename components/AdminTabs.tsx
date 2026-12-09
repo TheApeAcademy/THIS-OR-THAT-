@@ -9,6 +9,7 @@ const OPTIONS = [
   { value: "audit", label: "Audit log" },
   { value: "verify", label: "Verify" },
   { value: "flags", label: "Tools" },
+  { value: "errors", label: "Errors" },
 ];
 
 export function AdminTabs({
@@ -17,12 +18,14 @@ export function AdminTabs({
   audit,
   verify,
   flags,
+  errors,
 }: {
   reports: ReactNode;
   metrics: ReactNode;
   audit: ReactNode;
   verify: ReactNode;
   flags: ReactNode;
+  errors: ReactNode;
 }) {
   const [tab, setTab] = useState("reports");
 
@@ -34,6 +37,7 @@ export function AdminTabs({
       {tab === "audit" && audit}
       {tab === "verify" && verify}
       {tab === "flags" && flags}
+      {tab === "errors" && errors}
     </div>
   );
 }

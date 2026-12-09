@@ -131,10 +131,15 @@ export default async function AdminPage() {
     };
   });
 
-  const [{ daily, summary }, auditActions, featureFlags] = await Promise.all([
+  const [{ daily, summary }, auditActions, featureFlags, { data: errorEvents }] = await Promise.all([
     getAdminMetricsAction(),
     getAdminAuditLogAction(),
     getFeatureFlagsAction(),
+    supabase
+      .from("error_events")
+      .select("id, created_at, source, message, path, context")
+      .order("created_at", { ascending: false })
+      .limit(50),
   ]);
 
   return (
@@ -153,6 +158,24 @@ export default async function AdminPage() {
         audit={<AdminAuditLog actions={auditActions} />}
         verify={<AdminVerifyUser />}
         flags={<AdminFeatureFlags flags={featureFlags} />}
+        errors={
+          <div className="space-y-2">
+            <p className="text-sm text-text-secondary">
+              Last {errorEvents?.length ?? 0} errors (server + client, kept 30 days).
+            </p>
+            {(errorEvents ?? []).map((e) => (
+              <div key={e.id} className="rounded-xl border border-border bg-surface-raised p-3 text-xs">
+                <div className="flex justify-between text-text-secondary">
+                  <span className="font-bold uppercase">{e.source}</span>
+                  <span>{new Date(e.created_at).toLocaleString()}</span>
+                </div>
+                <p className="mt-1 break-words font-mono text-text-primary">{e.message}</p>
+                {e.path && <p className="mt-1 text-text-secondary">{e.path}</p>}
+                {e.context && <p className="mt-0.5 break-words text-text-secondary/80">{e.context}</p>}
+              </div>
+            ))}
+          </div>
+        }
       />
     </div>
   );

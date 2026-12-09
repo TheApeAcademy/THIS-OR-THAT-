@@ -1149,6 +1149,51 @@ export type Database = {
           },
         ]
       }
+      error_events: {
+        Row: {
+          context: string | null
+          created_at: string
+          digest: string | null
+          id: number
+          message: string
+          path: string | null
+          source: string
+          user_agent: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          context?: string | null
+          created_at?: string
+          digest?: string | null
+          id?: never
+          message: string
+          path?: string | null
+          source: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          context?: string | null
+          created_at?: string
+          digest?: string | null
+          id?: never
+          message?: string
+          path?: string | null
+          source?: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "error_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       feature_flags: {
         Row: {
           created_at: string
@@ -2997,6 +3042,17 @@ export type Database = {
         Returns: undefined
       }
       is_blocked: { Args: { p_a: string; p_b: string }; Returns: boolean }
+      log_error_event: {
+        Args: {
+          p_context?: string
+          p_digest?: string
+          p_message: string
+          p_path?: string
+          p_source: string
+          p_user_agent?: string
+        }
+        Returns: undefined
+      }
       my_comparison_ids: { Args: { p_ids: string[] }; Returns: string[] }
       owns_comparison: { Args: { p_comparison_id: string }; Returns: boolean }
       recent_comment_count: { Args: { p_user_id: string }; Returns: number }
