@@ -69,7 +69,7 @@ export default async function ProfilePage() {
     supabase
       .from("profiles")
       .select(
-        "username, display_name, avatar_url, avatar_model_url, avatar_meta, avatar_upgraded_at, avatar_upgrade_prompt_dismissed_at, profile_photo_url, is_admin, bio, social_links, ai_bio, birthdate, current_streak, longest_streak, streak_freezes, last_active_date, show_play_score, show_streak, show_dna, show_avatar_3d, show_zodiac, show_bio, follower_count, following_count, card_requires_follow, muted_notification_types, discoverable_by_email, discoverable_by_phone, suggest_to_others, hide_sensitive_content, verification_type, deactivated_at, data_consent, is_pro, pro_expires_at"
+        "username, display_name, avatar_url, avatar_model_url, avatar_meta, avatar_upgraded_at, avatar_upgrade_prompt_dismissed_at, profile_photo_url, is_admin, bio, social_links, ai_bio, birthdate, current_streak, longest_streak, streak_freezes, last_active_date, show_play_score, show_streak, show_dna, show_avatar_3d, show_zodiac, show_bio, follower_count, following_count, card_requires_follow, muted_notification_types, discoverable_by_email, discoverable_by_phone, suggest_to_others, hide_sensitive_content, verification_type, deactivated_at, data_consent, is_pro, pro_expires_at, anonymous_mode"
       )
       .eq("id", user.id)
       .single(),
@@ -296,7 +296,10 @@ export default async function ProfilePage() {
         <ProfileActionRow
           icon={<ShieldIcon size={18} />}
           label="Privacy"
-          content={<PrivacySettings initialCardRequiresFollow={profile?.card_requires_follow ?? false} />}
+          content={<PrivacySettings
+              initialCardRequiresFollow={profile?.card_requires_follow ?? false}
+              initialAnonymousMode={profile?.anonymous_mode ?? false}
+            />}
         />
         <ProfileActionRow
           icon={<LockIcon size={18} />}

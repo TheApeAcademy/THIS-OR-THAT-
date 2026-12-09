@@ -46,8 +46,11 @@ export default async function AdminPage() {
 
   const [{ data: comments }, { data: comparisons }, { data: profiles }] = await Promise.all([
     commentIds.length
-      ? supabase.from("comments").select("id, body, status, user_id, profiles(username)").in("id", commentIds)
-      : Promise.resolve({ data: [] as { id: string; body: string; status: string; user_id: string; profiles: { username: string } | null }[] }),
+      ? // Moderators see through masks: admin_get_comments returns the real author.
+        supabase.rpc("admin_get_comments", { p_ids: commentIds })
+      : Promise.resolve({
+          data: [] as { id: string; body: string; status: string; user_id: string; username: string | null; is_anonymous: boolean }[],
+        }),
     comparisonIds.length
       ? supabase
           .from("comparisons")
@@ -87,7 +90,7 @@ export default async function AdminPage() {
         targetType: "comment" as const,
         targetId: r.target_id,
         preview: c?.body ?? "(comment not found)",
-        authorUsername: c?.profiles?.username ?? null,
+        authorUsername: c?.username ? `${c.username}${c.is_anonymous ? " (masked)" : ""}` : null,
         authorId: c?.user_id ?? null,
         alreadyRemoved: c?.status === "removed",
       };

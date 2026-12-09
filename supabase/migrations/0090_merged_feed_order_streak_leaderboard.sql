@@ -4,6 +4,23 @@
 -- combined with this branch's own accumulated changes — nothing here is
 -- guessed.
 
+-- feed_dismissals: get_feed_order below excludes comparisons a user has
+-- dismissed ("not interested"), but the table itself was lost in the branch
+-- merge and never created by any migration, so a fresh database failed here.
+-- `if not exists` keeps this a no-op anywhere it was created by hand.
+create table if not exists public.feed_dismissals (
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  comparison_id uuid not null references public.comparisons(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, comparison_id)
+);
+alter table public.feed_dismissals enable row level security;
+drop policy if exists "users manage own feed dismissals" on public.feed_dismissals;
+create policy "users manage own feed dismissals"
+  on public.feed_dismissals for all
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
 -- ============================================================
 -- get_feed_order — main's contribution since the shared base: an
 -- expires_at filter (0061), on the same preference_dna weight formula

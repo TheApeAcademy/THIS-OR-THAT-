@@ -27,7 +27,7 @@ export interface PublicComparisonOption {
 export interface PublicComparisonComment {
   id: string;
   body: string;
-  author: { username: string; avatarUrl: string | null };
+  author: { username: string; avatarUrl: string | null; masked?: boolean };
 }
 
 export function PublicComparisonView({
@@ -142,7 +142,7 @@ export function PublicComparisonView({
             <div className="space-y-3">
               {topComments.map((c) => (
                 <div key={c.id} className="flex items-start gap-2.5">
-                  <Avatar name={c.author.username} src={c.author.avatarUrl} size={28} />
+                  <Avatar name={c.author.username} src={c.author.avatarUrl} masked={c.author.masked} size={28} />
                   <p className="min-w-0 flex-1 truncate text-sm text-text-primary">
                     <span className="font-semibold">{c.author.username}</span>{" "}
                     <span className="text-text-secondary">{c.body}</span>

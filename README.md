@@ -53,9 +53,17 @@ NEXT_PUBLIC_AVATURN_SUBDOMAIN=
 
 Edge Function secrets (set with `supabase secrets set`): `GEMINI_API_KEY`, `PEXELS_API_KEY`, `UNSPLASH_ACCESS_KEY`, `FLUTTERWAVE_SECRET_KEY`, `FLUTTERWAVE_SECRET_HASH`, `WEBAUTHN_RP_ID`, `WEBAUTHN_ORIGIN`.
 
+## Database tests
+
+`supabase/tests/run_tests.sh` builds a throwaway database from every migration on a plain local Postgres (with a small stub for the Supabase pieces: roles, `auth`, `storage`), then runs each `*_test.sql` against it as the real API roles under RLS. `anonymity_test.sql` covers masked comments, private votes, anonymous mode, card-compare leaks, blocks through masks, and comment delete/undo.
+
+```bash
+supabase/tests/run_tests.sh
+```
+
 ## Before launch
 
 - NSFW filtering on uploaded images.
-- A full QA pass: vote integrity under concurrent requests, rate-limit behaviour, moderation flows, payments, passkey and MFA flows, load and PWA testing. No automated tests exist yet; that work is tracked as a separate QA project.
+- A full QA pass: vote integrity under concurrent requests, rate-limit behaviour, moderation flows, payments, passkey and MFA flows, load and PWA testing. Only the database has automated tests so far (see above).
 
 Built by Banks · Zebraish Studio

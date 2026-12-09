@@ -591,7 +591,7 @@ function CommentsPreview({
     <div className="glass flex shrink-0 flex-col rounded-xl px-2.5 py-1.5">
       {topComment ? (
         <button onClick={onOpen} className="tap-scale flex items-center gap-1.5 text-left">
-          <Avatar name={topComment.author.username} src={topComment.author.avatarUrl} size={18} />
+          <Avatar name={topComment.author.username} src={topComment.author.avatarUrl} masked={topComment.author.masked} size={18} />
           <p className="min-w-0 flex-1 truncate text-[11px] text-text-primary">
             <span className="font-semibold">{topComment.author.username}</span>{" "}
             <span className="text-text-secondary">{topComment.body}</span>

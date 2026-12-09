@@ -14,6 +14,7 @@ const EMPTY_ID = "00000000-0000-0000-0000-000000000000";
 
 interface RawComparisonDetailRow extends RawComparisonWithOptions {
   creator_id: string | null;
+  comment_count: number;
   ai_opinion: string | null;
   post_type: string;
 }
@@ -30,15 +31,16 @@ export default async function ComparisonPage({ params }: { params: Promise<{ id:
     supabase
       .from("comparisons")
       .select(
-        "id, prompt, creator_id, view_count, ai_opinion, post_type, is_sponsored, sponsor_label, comparison_hashtags(hashtags(tag)), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, vote_count, claimed_by, statement, claimant:profiles!comparison_options_claimed_by_fkey(username, avatar_url, profile_photo_url))"
+        "id, prompt, creator_id, view_count, comment_count, ai_opinion, post_type, is_sponsored, sponsor_label, comparison_hashtags(hashtags(tag)), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, vote_count, claimed_by, statement, claimant:profiles!comparison_options_claimed_by_fkey(username, avatar_url, profile_photo_url))"
       )
       .eq("id", id)
       .single<RawComparisonDetailRow>(),
-    supabase.from("profiles").select("is_admin").eq("id", user.id).single(),
+    supabase.from("profiles").select("is_admin, anonymous_mode").eq("id", user.id).single(),
   ]);
 
   if (!comparison) notFound();
   const isAdmin = me?.is_admin ?? false;
+  const anonymousMode = me?.anonymous_mode ?? false;
 
   const claimants = comparison.comparison_options.map((o) => o.claimed_by).filter((id): id is string => !!id);
   let rivalry: { winsA: number; winsB: number; ties: number; usernameA: string; usernameB: string } | null = null;
@@ -61,7 +63,7 @@ export default async function ComparisonPage({ params }: { params: Promise<{ id:
   }
 
   const [{ data: myVote }, { data: pulseRows }, { data: rankedVote }] = await Promise.all([
-    supabase.from("votes").select("option_id").eq("comparison_id", id).maybeSingle(),
+    supabase.from("votes").select("option_id, is_private").eq("comparison_id", id).eq("user_id", user.id).maybeSingle(),
     supabase.rpc("get_global_pulse", { p_comparison_id: id }),
     comparison.post_type === "ranked_choice"
       ? supabase.from("vote_rankings").select("rank").eq("comparison_id", id).eq("user_id", user.id).limit(1)
@@ -88,14 +90,10 @@ export default async function ComparisonPage({ params }: { params: Promise<{ id:
   let sides: SideData[] | null = null;
 
   if (myVote) {
+    // get_comments masks anonymous authors and applies blocks/mutes
+    // server-side; comments.user_id itself is not readable.
     const { data: comments } = await supabase
-      .from("comments")
-      .select(
-        "id, body, option_id, parent_comment_id, like_count, helpful_count, funny_count, convincing_count, created_at, edited_at, user_id, profiles(username, avatar_url, profile_photo_url)"
-      )
-      .eq("comparison_id", id)
-      .eq("status", "active")
-      .order("created_at", { ascending: true })
+      .rpc("get_comments", { p_comparison_ids: [id] })
       .returns<FlatComment[]>();
 
     const commentIds = (comments ?? []).map((c) => c.id);
@@ -138,6 +136,9 @@ export default async function ComparisonPage({ params }: { params: Promise<{ id:
       cardData={cardData}
       sides={sides}
       viewerId={user.id}
+      anonymousMode={anonymousMode}
+      votePrivate={myVote?.is_private ?? false}
+      commentCount={comparison.comment_count ?? 0}
       rivalry={rivalry}
       isAdmin={isAdmin}
       isSponsored={comparison.is_sponsored ?? false}

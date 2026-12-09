@@ -12,7 +12,8 @@ export interface FeedCommentPreview {
   id: string;
   body: string;
   likeCount: number;
-  author: { username: string; avatarUrl: string | null };
+  /** username is the author's mask when `masked` is true. */
+  author: { username: string; avatarUrl: string | null; masked?: boolean };
 }
 
 export interface FeedCreator {

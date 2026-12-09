@@ -17,10 +17,7 @@ export async function GET() {
     await Promise.all([
       supabase.from("profiles").select("*").eq("id", user.id).single(),
       supabase.from("votes").select("comparison_id, option_id, created_at").eq("user_id", user.id),
-      supabase
-        .from("comments")
-        .select("id, comparison_id, body, created_at")
-        .eq("user_id", user.id),
+      supabase.rpc("get_my_comments"),
       supabase
         .from("comparisons")
         .select("id, prompt, created_at, status")

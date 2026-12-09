@@ -7,7 +7,8 @@ import { motion } from "framer-motion";
 import { signUpAction, type AuthActionState } from "@/lib/actions/auth";
 import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
-import { UserIcon, MailIcon, LockIcon, AlertIcon, CheckIcon } from "@/components/ui/icons";
+import { UsernameField } from "@/components/UsernameField";
+import { MailIcon, LockIcon, AlertIcon, CheckIcon } from "@/components/ui/icons";
 import { SPRING_BOUNCY } from "@/lib/motion";
 
 const initialState: AuthActionState = {};
@@ -44,14 +45,7 @@ function SignupForm() {
     <form action={formAction} className="flex flex-col gap-4">
       <h1 className="text-3xl font-extrabold tracking-tight text-text-primary">Let&rsquo;s figure you out</h1>
       {next && <input type="hidden" name="next" value={next} />}
-      <FormField
-        label="Username"
-        icon={<UserIcon size={18} />}
-        name="username"
-        type="text"
-        required
-        placeholder="yourname"
-      />
+      <UsernameField />
       <FormField
         label="Email"
         icon={<MailIcon size={18} />}

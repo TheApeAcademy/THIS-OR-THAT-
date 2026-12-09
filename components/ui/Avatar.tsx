@@ -6,9 +6,27 @@ interface AvatarProps {
   name: string;
   size?: number;
   className?: string;
+  /** A masked (anonymous) author: a mask glyph, never a photo or initial. */
+  masked?: boolean;
 }
 
-export function Avatar({ src, name, size = 40, className }: AvatarProps) {
+export function Avatar({ src, name, size = 40, className, masked }: AvatarProps) {
+  if (masked) {
+    return (
+      <div
+        role="img"
+        aria-label={`${name} (masked)`}
+        className={clsx(
+          "flex shrink-0 items-center justify-center rounded-full bg-text-primary/90 text-surface",
+          className
+        )}
+        style={{ width: size, height: size, fontSize: size * 0.5 }}
+      >
+        🎭
+      </div>
+    );
+  }
+
   const initial = name.trim().charAt(0).toUpperCase() || "?";
 
   if (src && (src.startsWith("data:") || src.startsWith("blob:"))) {

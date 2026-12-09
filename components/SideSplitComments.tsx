@@ -34,6 +34,10 @@ interface SideSplitCommentsProps {
   sides: SideData[];
   votedOptionId: string;
   viewerId: string;
+  /** Account-wide anonymous mode: every comment is masked, no toggle. */
+  anonymousMode: boolean;
+  /** Comment count when the page rendered, for the "new comments" banner. */
+  initialCommentCount: number;
 }
 
 type SortMode = "top" | "newest" | "debated" | "convincing";
@@ -63,17 +67,36 @@ function sortComments(comments: CommentNode[], mode: SortMode): CommentNode[] {
   return copy.sort((a, b) => b.likeCount - a.likeCount);
 }
 
-export function SideSplitComments({ comparisonId, sides, votedOptionId, viewerId }: SideSplitCommentsProps) {
+export function SideSplitComments({
+  comparisonId,
+  sides,
+  votedOptionId,
+  anonymousMode,
+  initialCommentCount,
+}: SideSplitCommentsProps) {
   const router = useRouter();
   const votedIndex = sides.findIndex((s) => s.optionId === votedOptionId);
   const [activeIndex, setActiveIndex] = useState(votedIndex >= 0 ? votedIndex : 0);
   const [sortMode, setSortMode] = useState<SortMode>("top");
-  const [newCommentCount, setNewCommentCount] = useState(0);
   const active = sides[activeIndex];
   const canComment = active.optionId === votedOptionId;
 
   const sortedComments = useMemo(() => sortComments(active.comments, sortMode), [active.comments, sortMode]);
   const labelByOption = useMemo(() => new Map(sides.map((s) => [s.optionId, s.label])), [sides]);
+
+  // Comments themselves aren't broadcast (a Realtime row would carry the
+  // author's user_id, unmasking masked comments), so this watches the
+  // debate's comment_count instead. Our own posts are subtracted so they
+  // never show up as "new"; fresh server data resets the baseline.
+  const [liveCount, setLiveCount] = useState<number | null>(null);
+  const [ownPosts, setOwnPosts] = useState(0);
+  const [baseCount, setBaseCount] = useState(initialCommentCount);
+  if (baseCount !== initialCommentCount) {
+    setBaseCount(initialCommentCount);
+    setOwnPosts(0);
+    setLiveCount(null);
+  }
+  const newCommentCount = liveCount === null ? 0 : Math.max(0, liveCount - baseCount - ownPosts);
 
   useEffect(() => {
     const supabase = createClient();
@@ -81,10 +104,10 @@ export function SideSplitComments({ comparisonId, sides, votedOptionId, viewerId
       .channel(`comments-${comparisonId}`)
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "comments", filter: `comparison_id=eq.${comparisonId}` },
+        { event: "UPDATE", schema: "public", table: "comparisons", filter: `id=eq.${comparisonId}` },
         (payload) => {
-          const row = payload.new as { user_id: string };
-          if (row.user_id !== viewerId) setNewCommentCount((c) => c + 1);
+          const count = (payload.new as { comment_count?: number }).comment_count;
+          if (typeof count === "number") setLiveCount(count);
         }
       )
       .subscribe();
@@ -92,14 +115,16 @@ export function SideSplitComments({ comparisonId, sides, votedOptionId, viewerId
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [comparisonId, viewerId]);
+  }, [comparisonId]);
+
+  const onOwnPost = () => setOwnPosts((n) => n + 1);
 
   return (
     <div className="flex flex-col gap-4">
       {newCommentCount > 0 && (
         <button
           onClick={() => {
-            setNewCommentCount(0);
+            setLiveCount(null);
             router.refresh();
           }}
           className="tap-scale rounded-full bg-accent/15 py-2 text-center text-sm font-semibold text-accent"
@@ -122,7 +147,15 @@ export function SideSplitComments({ comparisonId, sides, votedOptionId, viewerId
         ))}
       </div>
 
-      {canComment && <Composer comparisonId={comparisonId} optionId={active.optionId} label={active.label} />}
+      {canComment && (
+        <Composer
+          comparisonId={comparisonId}
+          optionId={active.optionId}
+          label={active.label}
+          anonymousMode={anonymousMode}
+          onPosted={onOwnPost}
+        />
+      )}
 
       {active.comments.length > 1 && (
         <div className="flex flex-wrap justify-end gap-1">
@@ -152,8 +185,9 @@ export function SideSplitComments({ comparisonId, sides, votedOptionId, viewerId
             comparisonId={comparisonId}
             optionId={active.optionId}
             canReply={canComment}
-            viewerId={viewerId}
             labelByOption={labelByOption}
+            anonymousMode={anonymousMode}
+            onOwnPost={onOwnPost}
           />
         ))}
       </div>
@@ -166,15 +200,18 @@ function Composer({
   optionId,
   label,
   parentCommentId,
+  anonymousMode,
   onPosted,
 }: {
   comparisonId: string;
   optionId: string;
   label: string;
   parentCommentId?: string;
+  anonymousMode: boolean;
   onPosted?: () => void;
 }) {
   const [draft, setDraft] = useState("");
+  const [masked, setMasked] = useState(anonymousMode);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -184,7 +221,7 @@ function Composer({
     const body = draft.trim();
     startTransition(async () => {
       try {
-        await postCommentAction(comparisonId, optionId, body, parentCommentId);
+        await postCommentAction(comparisonId, optionId, body, parentCommentId, anonymousMode || masked);
         setDraft("");
         onPosted?.();
       } catch (e) {
@@ -193,22 +230,57 @@ function Composer({
     });
   };
 
+  const isMasked = anonymousMode || masked;
+
   return (
     <div>
       <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={() => !anonymousMode && setMasked((m) => !m)}
+          disabled={anonymousMode}
+          aria-pressed={isMasked}
+          aria-label={isMasked ? "Posting masked" : "Posting as you"}
+          title={
+            anonymousMode
+              ? "Anonymous mode is on: every comment is masked"
+              : isMasked
+                ? "Masked: shown as a random mask, not your profile"
+                : "Tap to post masked"
+          }
+          className={clsx(
+            "tap-scale flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-base transition-colors",
+            isMasked ? "border-text-primary bg-text-primary text-surface" : "border-border text-text-secondary"
+          )}
+        >
+          🎭
+        </button>
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter") submit();
           }}
-          placeholder={parentCommentId ? "Reply…" : `Why ${label}?`}
+          placeholder={
+            isMasked
+              ? parentCommentId
+                ? "Reply masked…"
+                : `Why ${label}? (masked)`
+              : parentCommentId
+                ? "Reply…"
+                : `Why ${label}?`
+          }
           className="flex-1 rounded-md border border-border bg-surface px-3 py-2 text-sm text-text-primary outline-none focus:border-accent"
         />
         <Button size="sm" onClick={submit} disabled={isPending || !draft.trim()}>
           Post
         </Button>
       </div>
+      {isMasked && !parentCommentId && (
+        <p className="mt-1.5 text-xs text-text-secondary">
+          Masked: people see a random mask for this debate, never your profile.
+        </p>
+      )}
       {error && <p className="mt-1.5 text-xs font-medium text-danger">{error}</p>}
     </div>
   );
@@ -219,15 +291,17 @@ function CommentItem({
   comparisonId,
   optionId,
   canReply,
-  viewerId,
   labelByOption,
+  anonymousMode,
+  onOwnPost,
 }: {
   comment: CommentNode;
   comparisonId: string;
   optionId: string;
   canReply: boolean;
-  viewerId: string;
   labelByOption: Map<string, string>;
+  anonymousMode: boolean;
+  onOwnPost: () => void;
 }) {
   const router = useRouter();
   const [liked, setLiked] = useState(comment.likedByMe);
@@ -243,7 +317,9 @@ function CommentItem({
   const [pendingDelete, setPendingDelete] = useState(false);
   const [, startTransition] = useTransition();
 
-  const isMine = comment.author.id === viewerId;
+  const isMine = comment.isMine;
+  const author = comment.author;
+  const displayName = author?.username ?? comment.mask ?? "Masked";
 
   const toggleLike = () => {
     const next = !liked;
@@ -309,18 +385,23 @@ function CommentItem({
     });
   };
 
+  // Masked authors can't be muted or blocked by id: the id is exactly what
+  // the mask hides, and a block list would then name them. They can be
+  // hidden here and reported; moderators see through masks.
   const mute = () => {
     setHidden(true);
+    if (!author) return;
     startTransition(async () => {
-      await toggleMuteAction(comment.author.id, true).catch(() => {});
+      await toggleMuteAction(author.id, true).catch(() => {});
       router.refresh();
     });
   };
 
   const block = () => {
     setHidden(true);
+    if (!author) return;
     startTransition(async () => {
-      await toggleBlockAction(comment.author.id, true).catch(() => {});
+      await toggleBlockAction(author.id, true).catch(() => {});
       router.refresh();
     });
   };
@@ -342,10 +423,11 @@ function CommentItem({
 
   return (
     <div className="flex gap-3">
-      <Avatar name={comment.author.username} src={comment.author.avatarUrl} size={32} />
+      <Avatar name={displayName} src={author?.avatarUrl} masked={!author} size={32} />
       <div className="flex-1">
         <p className="text-sm">
-          <span className="font-semibold text-text-primary">{comment.author.username}</span>{" "}
+          <span className="font-semibold text-text-primary">{displayName}</span>{" "}
+          {isMine && !author && <span className="text-xs font-medium text-text-secondary">(you, masked)</span>}{" "}
           {votedLabel && (
             <span className="text-xs font-medium text-text-secondary">· Voted {votedLabel}</span>
           )}{" "}
@@ -396,13 +478,20 @@ function CommentItem({
                 Delete
               </button>
             </>
-          ) : (
+          ) : author ? (
             <>
               <button onClick={mute} className="tap-scale">
                 Mute
               </button>
               <button onClick={block} className="tap-scale text-danger">
                 Block
+              </button>
+              <ReportButton targetType="comment" targetId={comment.id} />
+            </>
+          ) : (
+            <>
+              <button onClick={() => setHidden(true)} className="tap-scale">
+                Hide
               </button>
               <ReportButton targetType="comment" targetId={comment.id} />
             </>
@@ -434,7 +523,11 @@ function CommentItem({
               optionId={optionId}
               label=""
               parentCommentId={comment.id}
-              onPosted={() => setReplying(false)}
+              anonymousMode={anonymousMode}
+              onPosted={() => {
+                onOwnPost();
+                setReplying(false);
+              }}
             />
           </div>
         )}
@@ -447,8 +540,9 @@ function CommentItem({
                 comparisonId={comparisonId}
                 optionId={optionId}
                 canReply={canReply}
-                viewerId={viewerId}
                 labelByOption={labelByOption}
+                anonymousMode={anonymousMode}
+                onOwnPost={onOwnPost}
               />
             ))}
           </div>

@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { PublicComparisonView } from "@/components/PublicComparisonView";
 import { logLinkVisitAction } from "@/lib/actions/linkVisits";
+import { commentAuthorLabel, type FlatComment } from "@/lib/commentTree";
 
 export const dynamic = "force-dynamic";
 
@@ -96,13 +97,8 @@ export default async function PublicComparisonPage({
   if (source) logLinkVisitAction(id, source).catch(() => {});
 
   const { data: commentRows } = await supabase
-    .from("comments")
-    .select("id, body, like_count, profiles(username, avatar_url, profile_photo_url)")
-    .eq("comparison_id", id)
-    .eq("status", "active")
-    .order("like_count", { ascending: false })
-    .limit(3)
-    .returns<{ id: string; body: string; profiles: { username: string; avatar_url: string | null; profile_photo_url: string | null } | null }[]>();
+    .rpc("get_comments", { p_comparison_ids: [id], p_top_per_comparison: 3 })
+    .returns<FlatComment[]>();
 
   const host = hdrs.get("host");
   const protocol = host?.startsWith("localhost") || host?.startsWith("127.0.0.1") ? "http" : "https";
@@ -131,11 +127,17 @@ export default async function PublicComparisonPage({
       }
       commentsLocked={comparison.comments_locked ?? false}
       commentCount={comparison.comment_count ?? 0}
-      topComments={(commentRows ?? []).map((c) => ({
-        id: c.id,
-        body: c.body,
-        author: { username: c.profiles?.username ?? "someone", avatarUrl: c.profiles?.profile_photo_url ?? c.profiles?.avatar_url ?? null },
-      }))}
+      topComments={[...(commentRows ?? [])]
+        .sort((a, b) => b.like_count - a.like_count)
+        .map((c) => ({
+          id: c.id,
+          body: c.body,
+          author: {
+            username: commentAuthorLabel(c),
+            avatarUrl: c.is_anonymous ? null : c.author_avatar_url,
+            masked: c.is_anonymous,
+          },
+        }))}
       shareUrl={shareUrl}
     />
   );

@@ -557,6 +557,9 @@ export type Database = {
           parent_comment_id: string | null
           status: string
           user_id: string
+          is_anonymous: boolean
+          anon_handle: string | null
+          author_id: string | null
         }
         Insert: {
           body: string
@@ -572,6 +575,9 @@ export type Database = {
           parent_comment_id?: string | null
           status?: string
           user_id: string
+          is_anonymous?: boolean
+          anon_handle?: string | null
+          author_id?: string | null
         }
         Update: {
           body?: string
@@ -587,8 +593,18 @@ export type Database = {
           parent_comment_id?: string | null
           status?: string
           user_id?: string
+          is_anonymous?: boolean
+          anon_handle?: string | null
+          author_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "comments_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "comments_comparison_id_fkey"
             columns: ["comparison_id"]
@@ -1914,6 +1930,7 @@ export type Database = {
           avatar_model_url: string | null
           avatar_renderer: string | null
           avatar_upgrade_prompt_dismissed_at: string | null
+          anonymous_mode: boolean
           avatar_upgraded_at: string | null
           avatar_url: string | null
           bio: string | null
@@ -1971,6 +1988,7 @@ export type Database = {
           avatar_model_url?: string | null
           avatar_renderer?: string | null
           avatar_upgrade_prompt_dismissed_at?: string | null
+          anonymous_mode?: boolean
           avatar_upgraded_at?: string | null
           avatar_url?: string | null
           bio?: string | null
@@ -2028,6 +2046,7 @@ export type Database = {
           avatar_model_url?: string | null
           avatar_renderer?: string | null
           avatar_upgrade_prompt_dismissed_at?: string | null
+          anonymous_mode?: boolean
           avatar_upgraded_at?: string | null
           avatar_url?: string | null
           bio?: string | null
@@ -2525,6 +2544,7 @@ export type Database = {
           id: string
           option_id: string
           user_id: string
+          is_private: boolean
         }
         Insert: {
           comparison_id: string
@@ -2532,6 +2552,7 @@ export type Database = {
           id?: string
           option_id: string
           user_id: string
+          is_private?: boolean
         }
         Update: {
           comparison_id?: string
@@ -2539,6 +2560,7 @@ export type Database = {
           id?: string
           option_id?: string
           user_id?: string
+          is_private?: boolean
         }
         Relationships: [
           {
@@ -2632,6 +2654,17 @@ export type Database = {
     }
     Functions: {
       bump_streak: { Args: { p_user_id: string }; Returns: undefined }
+      admin_get_comments: {
+        Args: { p_ids: string[] }
+        Returns: {
+          id: string
+          body: string
+          status: string
+          user_id: string
+          username: string | null
+          is_anonymous: boolean
+        }[]
+      }
       change_vote: {
         Args: { p_comparison_id: string; p_option_id: string; p_reason?: string }
         Returns: undefined
@@ -2662,6 +2695,28 @@ export type Database = {
           total_users: number
           total_votes: number
           wau: number
+        }[]
+      }
+      get_comments: {
+        Args: { p_comparison_ids: string[]; p_top_per_comparison?: number }
+        Returns: {
+          id: string
+          comparison_id: string
+          option_id: string
+          parent_comment_id: string | null
+          body: string
+          like_count: number
+          helpful_count: number
+          funny_count: number
+          convincing_count: number
+          created_at: string
+          edited_at: string | null
+          is_anonymous: boolean
+          anon_handle: string | null
+          author_id: string | null
+          author_username: string | null
+          author_avatar_url: string | null
+          is_mine: boolean
         }[]
       }
       get_comparison_insights: {
@@ -2723,6 +2778,16 @@ export type Database = {
         Args: { p_limit?: number }
         Returns: {
           comparison_id: string
+        }[]
+      }
+      get_my_comments: {
+        Args: never
+        Returns: {
+          id: string
+          comparison_id: string
+          body: string
+          is_anonymous: boolean
+          created_at: string
         }[]
       }
       get_onboarding_stats: {
@@ -2787,8 +2852,13 @@ export type Database = {
         }
         Returns: string
       }
+      set_anonymous_mode: { Args: { p_on: boolean }; Returns: undefined }
       set_last_vote_change_reason: {
         Args: { p_comparison_id: string; p_reason: string }
+        Returns: undefined
+      }
+      set_vote_privacy: {
+        Args: { p_comparison_id: string; p_private: boolean }
         Returns: undefined
       }
       submit_ranked_vote: {

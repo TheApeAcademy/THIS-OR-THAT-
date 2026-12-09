@@ -107,7 +107,10 @@ export default async function NotificationsPage() {
   }
 
   function textFor(n: NotificationRow): string {
-    const who = `@${n.actor?.username ?? "someone"}`;
+    // Comment notifications with no actor come from a masked comment: never
+    // guess a name. Anything else with no actor is a deleted account.
+    const fromComment = n.type === "comment_comparison" || n.type === "reply_comment" || n.type === "mention";
+    const who = n.actor ? `@${n.actor.username}` : fromComment ? "Someone (masked)" : "Someone";
     switch (n.type) {
       case "like_comparison":
         return `${who} liked your comparison`;
@@ -154,6 +157,7 @@ export default async function NotificationsPage() {
                 <Avatar
                   name={n.actor?.username ?? "?"}
                   src={n.actor?.profile_photo_url ?? n.actor?.avatar_url ?? null}
+                  masked={!n.actor && (n.type === "comment_comparison" || n.type === "reply_comment" || n.type === "mention")}
                   size={36}
                 />
                 <div className="min-w-0 flex-1">

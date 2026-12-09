@@ -1,6 +1,7 @@
 import type { createClient } from "@/lib/supabase/server";
 import { toFeedComparisonData, type RawFeedComparison, type FeedCommentPreview } from "@/lib/feedComparisons";
 import { containsMutedWord } from "@/lib/mutedWords";
+import { commentAuthorLabel, type FlatComment } from "@/lib/commentTree";
 
 type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
 
@@ -67,22 +68,11 @@ export async function buildFeedCards(
             .eq("user_id", userId)
             .in("comparison_id", idsOrEmpty)
         : Promise.resolve({ data: [] }),
+      // Top-level comments only, top N per debate, masked authors already
+      // anonymized server-side.
       supabase
-        .from("comments")
-        .select("id, comparison_id, body, like_count, profiles(username, avatar_url, profile_photo_url)")
-        .eq("status", "active")
-        .in("comparison_id", idsOrEmpty)
-        .order("like_count", { ascending: false })
-        .order("created_at", { ascending: false })
-        .returns<
-          {
-            id: string;
-            comparison_id: string;
-            body: string;
-            like_count: number;
-            profiles: { username: string; avatar_url: string | null; profile_photo_url: string | null } | null;
-          }[]
-        >(),
+        .rpc("get_comments", { p_comparison_ids: idsOrEmpty, p_top_per_comparison: COMMENTS_PER_CARD })
+        .returns<FlatComment[]>(),
       userId
         ? supabase.from("follows").select("followee_id").eq("follower_id", userId).in("followee_id", creatorIdsOrEmpty)
         : Promise.resolve({ data: [] }),
@@ -95,7 +85,10 @@ export async function buildFeedCards(
   const followedSet = new Set((myFollows ?? []).map((f) => f.followee_id));
 
   const commentsByComparison = new Map<string, FeedCommentPreview[]>();
-  for (const c of topComments ?? []) {
+  const rankedComments = [...(topComments ?? [])].sort(
+    (a, b) => b.like_count - a.like_count || b.created_at.localeCompare(a.created_at)
+  );
+  for (const c of rankedComments) {
     const list = commentsByComparison.get(c.comparison_id) ?? [];
     if (list.length < COMMENTS_PER_CARD) {
       list.push({
@@ -103,8 +96,9 @@ export async function buildFeedCards(
         body: c.body,
         likeCount: c.like_count,
         author: {
-          username: c.profiles?.username ?? "unknown",
-          avatarUrl: c.profiles?.profile_photo_url ?? c.profiles?.avatar_url ?? null,
+          username: commentAuthorLabel(c),
+          avatarUrl: c.is_anonymous ? null : c.author_avatar_url,
+          masked: c.is_anonymous,
         },
       });
       commentsByComparison.set(c.comparison_id, list);

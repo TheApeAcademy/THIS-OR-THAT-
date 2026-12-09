@@ -19,12 +19,18 @@ export interface CommentNode {
   myReactions: Set<string>;
   createdAt: string;
   editedAt: string | null;
-  author: CommentAuthor & { id: string };
+  /** null for a masked comment: the author is shown only as `mask`. */
+  author: (CommentAuthor & { id: string }) | null;
+  /** Per-debate mask ("Velvet Falcon #3fa") when the comment is masked. */
+  mask: string | null;
+  isMine: boolean;
   replies: CommentNode[];
 }
 
+/** A row from the get_comments() RPC (comments.user_id is never exposed). */
 export interface FlatComment {
   id: string;
+  comparison_id: string;
   body: string;
   option_id: string;
   parent_comment_id: string | null;
@@ -34,8 +40,17 @@ export interface FlatComment {
   convincing_count: number;
   created_at: string;
   edited_at: string | null;
-  user_id: string;
-  profiles: { username: string; avatar_url: string | null; profile_photo_url: string | null } | null;
+  is_anonymous: boolean;
+  anon_handle: string | null;
+  author_id: string | null;
+  author_username: string | null;
+  author_avatar_url: string | null;
+  is_mine: boolean;
+}
+
+/** Display name for a comment author: their username, or their mask. */
+export function commentAuthorLabel(c: Pick<FlatComment, "is_anonymous" | "anon_handle" | "author_username">) {
+  return c.is_anonymous ? c.anon_handle ?? "Masked" : c.author_username ?? "unknown";
 }
 
 export function buildCommentTree(
@@ -56,11 +71,12 @@ export function buildCommentTree(
       myReactions: myReactionsByComment.get(c.id) ?? new Set(),
       createdAt: c.created_at,
       editedAt: c.edited_at,
-      author: {
-        id: c.user_id,
-        username: c.profiles?.username ?? "unknown",
-        avatarUrl: c.profiles?.profile_photo_url ?? c.profiles?.avatar_url ?? null,
-      },
+      author:
+        c.is_anonymous || !c.author_id
+          ? null
+          : { id: c.author_id, username: c.author_username ?? "unknown", avatarUrl: c.author_avatar_url },
+      mask: c.is_anonymous ? c.anon_handle ?? "Masked" : null,
+      isMine: c.is_mine,
       replies: [],
     });
   }

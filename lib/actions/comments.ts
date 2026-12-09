@@ -7,7 +7,8 @@ export async function postCommentAction(
   comparisonId: string,
   optionId: string,
   body: string,
-  parentCommentId?: string
+  parentCommentId?: string,
+  isAnonymous = false
 ) {
   const supabase = await createClient();
   const {
@@ -21,6 +22,9 @@ export async function postCommentAction(
     user_id: user.id,
     body,
     parent_comment_id: parentCommentId ?? null,
+    // Masked: shown under a per-debate mask instead of the profile. Anonymous
+    // mode forces this on in the database whatever is sent here.
+    is_anonymous: isAnonymous,
   });
   if (error) throw error;
 
@@ -43,7 +47,6 @@ export async function editCommentAction(commentId: string, body: string) {
     .from("comments")
     .update({ body: trimmed, edited_at: new Date().toISOString() })
     .eq("id", commentId)
-    .eq("user_id", user.id)
     .select("comparison_id")
     .single();
   if (error) throw error;
@@ -62,7 +65,6 @@ export async function deleteCommentAction(commentId: string) {
     .from("comments")
     .update({ status: "removed" })
     .eq("id", commentId)
-    .eq("user_id", user.id)
     .select("comparison_id")
     .single();
   if (error) throw error;
@@ -83,7 +85,6 @@ export async function restoreCommentAction(commentId: string) {
     .from("comments")
     .update({ status: "active" })
     .eq("id", commentId)
-    .eq("user_id", user.id)
     .select("comparison_id")
     .single();
   if (error) throw error;

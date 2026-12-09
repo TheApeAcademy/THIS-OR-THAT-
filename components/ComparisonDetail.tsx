@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useTransition } from "react";
 import { ComparisonCard, type ComparisonCardData } from "@/components/ComparisonCard";
+import { PrivatePickToggle } from "@/components/PrivatePickToggle";
 import { SideSplitComments, type SideData } from "@/components/SideSplitComments";
 import { ReportButton } from "@/components/ReportButton";
 import { DebateAiOpinion } from "@/components/DebateAiOpinion";
@@ -28,6 +29,11 @@ interface ComparisonDetailProps {
   cardData: ComparisonCardData;
   sides: SideData[] | null;
   viewerId: string;
+  /** Account-wide anonymous mode: comments masked, votes private. */
+  anonymousMode?: boolean;
+  /** The viewer's vote is private (never on their card or in compares). */
+  votePrivate?: boolean;
+  commentCount?: number;
   rivalry?: RivalryRecord | null;
   isAdmin?: boolean;
   isSponsored?: boolean;
@@ -45,6 +51,9 @@ export function ComparisonDetail({
   cardData,
   sides,
   viewerId,
+  anonymousMode = false,
+  votePrivate = false,
+  commentCount = 0,
   rivalry,
   isAdmin = false,
   isSponsored = false,
@@ -115,6 +124,9 @@ export function ComparisonDetail({
           {isPending ? "Voting…" : "Vote to unlock the discussion."}
         </p>
       )}
+      {cardData.votedOptionId && (
+        <PrivatePickToggle comparisonId={comparisonId} initial={votePrivate} locked={anonymousMode} />
+      )}
       {cardData.votedOptionId && <DebateAiOpinion comparisonId={comparisonId} initialOpinion={initialAiOpinion} />}
       {cardData.votedOptionId && globalPulse.length > 0 && (
         <GlobalPulse rows={globalPulse} options={cardData.options.map((o) => ({ id: o.id, label: o.label }))} />
@@ -125,6 +137,8 @@ export function ComparisonDetail({
           sides={sides}
           votedOptionId={cardData.votedOptionId}
           viewerId={viewerId}
+          anonymousMode={anonymousMode}
+          initialCommentCount={commentCount}
         />
       )}
       <div className="text-center">
