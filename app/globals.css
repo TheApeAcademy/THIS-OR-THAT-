@@ -214,3 +214,12 @@ button {
     scroll-behavior: auto !important;
   }
 }
+
+/* Legal pages (/terms, /privacy, /guidelines) */
+.legal h1 { font-size: 1.875rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.5rem; }
+.legal h2 { font-size: 1.125rem; font-weight: 700; margin-top: 1.75rem; margin-bottom: 0.5rem; }
+.legal p { margin-top: 0.6rem; color: var(--text-secondary); }
+.legal ul { margin-top: 0.5rem; padding-left: 1.25rem; list-style: disc; color: var(--text-secondary); }
+.legal li { margin-top: 0.3rem; }
+.legal strong { color: var(--text-primary); }
+.legal a { color: var(--accent); font-weight: 600; }

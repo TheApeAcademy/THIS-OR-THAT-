@@ -12,11 +12,20 @@ import { SwipeDeck } from "@/components/SwipeDeck";
 import { CategoryPicker, type CategoryOption } from "@/components/CategoryPicker";
 import { OnboardingPersonalDetails } from "@/components/OnboardingPersonalDetails";
 import { OnboardingReview } from "@/components/OnboardingReview";
+import { AgeGate } from "@/components/AgeGate";
 
-type Phase = "details" | "categories" | "voting" | "review";
+type Phase = "age" | "details" | "categories" | "voting" | "review";
 
-export function OnboardingFlow({ categories, next }: { categories: CategoryOption[]; next?: string }) {
-  const [phase, setPhase] = useState<Phase>("details");
+export function OnboardingFlow({
+  categories,
+  next,
+  ageVerified,
+}: {
+  categories: CategoryOption[];
+  next?: string;
+  ageVerified: boolean;
+}) {
+  const [phase, setPhase] = useState<Phase>(ageVerified ? "details" : "age");
   const [deck, setDeck] = useState<OnboardingComparison[] | null>(null);
   const [index, setIndex] = useState(0);
   const [isBuilding, startBuilding] = useTransition();
@@ -35,6 +44,10 @@ export function OnboardingFlow({ categories, next }: { categories: CategoryOptio
       }
     });
   };
+
+  if (phase === "age") {
+    return <AgeGate onConfirmed={() => setPhase("details")} />;
+  }
 
   if (phase === "details") {
     return <OnboardingPersonalDetails onContinue={() => setPhase("categories")} />;

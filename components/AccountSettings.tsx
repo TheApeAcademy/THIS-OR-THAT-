@@ -119,7 +119,7 @@ export function AccountSettings({
       <div className="space-y-2 border-t border-border pt-4">
         <p className="text-sm font-medium text-text-primary">Delete account</p>
         <p className="text-xs text-text-secondary">
-          Signs you out and requests removal of your account. This can&apos;t be undone once processed.
+          Permanently deletes your account, votes, comments and everything tied to it. This can&apos;t be undone.
         </p>
         {confirmingDelete ? (
           <div className="flex gap-2">

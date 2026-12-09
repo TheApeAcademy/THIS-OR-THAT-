@@ -79,6 +79,12 @@ function SignupForm() {
       <Button type="submit" disabled={isPending}>
         {isPending ? "Creating account…" : "Create account"}
       </Button>
+      <p className="text-center text-xs text-text-secondary">
+        By signing up you agree to our{" "}
+        <Link href="/terms" className="font-medium text-accent">Terms</Link>,{" "}
+        <Link href="/privacy" className="font-medium text-accent">Privacy Policy</Link> and{" "}
+        <Link href="/guidelines" className="font-medium text-accent">Guidelines</Link>. You must be 13 or older.
+      </p>
       <p className="text-center text-sm text-text-secondary">
         Already have an account?{" "}
         <Link href={loginHref} className="font-medium text-accent">

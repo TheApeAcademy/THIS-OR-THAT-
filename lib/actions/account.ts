@@ -35,8 +35,10 @@ export async function updatePasswordAction(
   return { success: "Password updated." };
 }
 
-// A soft delete request, not an irreversible client-triggered delete -
-// actually removing the account/data is a manual/admin follow-up.
+// Permanent: the delete-account edge function verifies the caller's own
+// JWT and removes auth.users, which cascades through every user-owned
+// table. If the function can't be reached, fall back to a queued request
+// (hidden via deactivation) so the account isn't left live.
 export async function requestAccountDeletionAction() {
   const supabase = await createClient();
   const {
@@ -44,7 +46,11 @@ export async function requestAccountDeletionAction() {
   } = await supabase.auth.getUser();
   if (!user) throw new Error("Not authenticated");
 
-  await supabase.from("profiles").update({ deletion_requested_at: new Date().toISOString() }).eq("id", user.id);
+  const { error } = await supabase.functions.invoke("delete-account", { method: "POST" });
+  if (error) {
+    const now = new Date().toISOString();
+    await supabase.from("profiles").update({ deletion_requested_at: now, deactivated_at: now }).eq("id", user.id);
+  }
   await supabase.auth.signOut();
   redirect("/login");
 }

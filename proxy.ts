@@ -44,6 +44,9 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith("/auth/") ||
     pathname.startsWith("/d/") ||
     pathname.startsWith("/explore") ||
+    pathname === "/terms" ||
+    pathname === "/privacy" ||
+    pathname === "/guidelines" ||
     pathname.startsWith("/reset-password");
 
   if (!user && !isAuthRoute && !isPublicRoute) {
@@ -70,11 +73,12 @@ export async function proxy(request: NextRequest) {
   if (user && !isOnboardingRoute && !isAuthRoute && !isPublicRoute) {
     const { data: profile } = await supabase
       .from("profiles")
-      .select("onboarding_completed_at")
+      .select("onboarding_completed_at, age_verified_at")
       .eq("id", user.id)
       .single();
 
-    if (profile && !profile.onboarding_completed_at) {
+    // Not onboarded yet, or onboarded before the age gate existed.
+    if (profile && (!profile.onboarding_completed_at || !profile.age_verified_at)) {
       return NextResponse.redirect(new URL("/onboarding", request.url));
     }
   }

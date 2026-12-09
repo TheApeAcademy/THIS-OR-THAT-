@@ -383,6 +383,12 @@ export default async function ProfilePage() {
           Sign out
         </Button>
       </form>
+
+      <nav className="flex justify-center gap-4 pb-2 text-xs font-medium text-text-secondary">
+        <Link href="/terms">Terms</Link>
+        <Link href="/privacy">Privacy</Link>
+        <Link href="/guidelines">Guidelines</Link>
+      </nav>
     </div>
   );
 }
