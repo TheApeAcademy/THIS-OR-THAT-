@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { voteAction } from "@/lib/actions/vote";
+import { castVote } from "@/lib/castVote";
 import { flushVoteQueue, getQueuedVoteCount } from "@/lib/offlineVoteQueue";
 
 export function OfflineVoteSync() {
@@ -14,7 +14,7 @@ export function OfflineVoteSync() {
     const flush = async () => {
       if (getQueuedVoteCount() === 0) return;
       setSyncing(true);
-      await flushVoteQueue((comparisonId, optionId) => voteAction(comparisonId, optionId));
+      await flushVoteQueue((comparisonId, optionId) => castVote(comparisonId, optionId));
       setPending(getQueuedVoteCount());
       setSyncing(false);
     };

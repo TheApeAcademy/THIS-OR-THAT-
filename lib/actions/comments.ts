@@ -2,6 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { friendlyDbError } from "@/lib/dbError";
+
+const MAX_COMMENT_LENGTH = 2000;
 
 export async function postCommentAction(
   comparisonId: string,
@@ -9,29 +12,36 @@ export async function postCommentAction(
   body: string,
   parentCommentId?: string,
   isAnonymous = false
-) {
+): Promise<{ error?: string }> {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Not authenticated");
+  if (!user) return { error: "Log in to comment." };
+
+  const trimmed = body.trim().slice(0, MAX_COMMENT_LENGTH);
+  if (!trimmed) return { error: "Comment can't be empty." };
 
   const { error } = await supabase.from("comments").insert({
     comparison_id: comparisonId,
     option_id: optionId,
     user_id: user.id,
-    body,
+    body: trimmed,
     parent_comment_id: parentCommentId ?? null,
     // Masked: shown under a per-debate mask instead of the profile. Anonymous
     // mode forces this on in the database whatever is sent here.
     is_anonymous: isAnonymous,
   });
-  if (error) throw error;
+  if (error) {
+    return {
+      error: friendlyDbError(error, "Slow down a little - or you can't comment on this debate right now."),
+    };
+  }
 
   revalidatePath(`/comparison/${comparisonId}`);
+  return {};
 }
 
-const MAX_COMMENT_LENGTH = 2000;
 
 export async function editCommentAction(commentId: string, body: string) {
   const supabase = await createClient();

@@ -221,7 +221,11 @@ function Composer({
     const body = draft.trim();
     startTransition(async () => {
       try {
-        await postCommentAction(comparisonId, optionId, body, parentCommentId, anonymousMode || masked);
+        const res = await postCommentAction(comparisonId, optionId, body, parentCommentId, anonymousMode || masked);
+        if (res?.error) {
+          setError(res.error);
+          return;
+        }
         setDraft("");
         onPosted?.();
       } catch (e) {

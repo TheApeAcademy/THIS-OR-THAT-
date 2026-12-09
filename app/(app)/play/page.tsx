@@ -24,24 +24,9 @@ export default async function PlayPage({
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { data: triviaCategory } = await supabase
-    .from("categories")
-    .select("id")
-    .eq("slug", "trivia")
-    .single();
-
-  // Subject counts across all trivia comparisons - needed by both the play
-  // queue's subject switcher and the leaderboard's subject switcher.
-  const { data: allTriviaSubjects } = await supabase
-    .from("comparisons")
-    .select("subject")
-    .eq("category_id", triviaCategory?.id ?? "")
-    .eq("status", "active");
-  const subjectCountMap = new Map<string, number>();
-  for (const row of allTriviaSubjects ?? []) {
-    if (!row.subject) continue;
-    subjectCountMap.set(row.subject, (subjectCountMap.get(row.subject) ?? 0) + 1);
-  }
+  // Counted in SQL - a row fetch is capped at 1000 by PostgREST.
+  const { data: subjectCounts } = await supabase.rpc("get_trivia_subject_counts");
+  const subjectCountMap = new Map((subjectCounts ?? []).map((r) => [r.subject, Number(r.n)]));
   const subjects = PLAY_SUBJECTS.map((s) => ({ ...s, count: subjectCountMap.get(s.slug) ?? 0 })).filter(
     (s) => s.count > 0
   );
@@ -62,36 +47,24 @@ export default async function PlayPage({
     );
   }
 
-  let query = supabase
-    .from("comparisons")
-    .select("id, prompt, fun_fact, subject, correct_side, comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, vote_count)")
-    .eq("status", "active")
-    .limit(200);
+  // Random unanswered questions, picked in SQL so a regular player never
+  // runs dry while thousands of questions are still left.
+  const { data: queueIds } = await supabase.rpc("get_play_queue", {
+    p_mode: mode,
+    p_subject: mode === "trivia" ? subject ?? undefined : undefined,
+    p_limit: QUEUE_SIZE,
+  });
+  const ids = (queueIds ?? []).map((r) => r.comparison_id);
+  const { data: comparisons } =
+    ids.length > 0
+      ? await supabase
+          .from("comparisons")
+          .select("id, prompt, fun_fact, subject, correct_side, comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, vote_count)")
+          .in("id", ids)
+          .returns<RawPlayComparison[]>()
+      : { data: [] as RawPlayComparison[] };
 
-  if (mode === "trivia") {
-    query = query.eq("category_id", triviaCategory?.id ?? "");
-    if (subject) query = query.eq("subject", subject);
-  } else {
-    query = query.neq("category_id", triviaCategory?.id ?? "");
-  }
-
-  const { data: comparisons } = await query.returns<RawPlayComparison[]>();
-
-  // Scoped to this page's candidate comparisons rather than the user's
-  // entire vote history, which would otherwise grow unbounded as they vote.
-  const candidateIds = (comparisons ?? []).map((c) => c.id);
-  const { data: myVotes } =
-    user && candidateIds.length > 0
-      ? await supabase.from("votes").select("comparison_id").eq("user_id", user.id).in("comparison_id", candidateIds)
-      : { data: [] };
-  const votedIds = new Set((myVotes ?? []).map((v) => v.comparison_id));
-
-  const queue = shuffle(
-    (comparisons ?? [])
-      .filter((c) => !votedIds.has(c.id))
-      .map(toPlayCardData)
-      .filter((c) => c !== null)
-  ).slice(0, QUEUE_SIZE);
+  const queue = shuffle((comparisons ?? []).map(toPlayCardData).filter((c) => c !== null));
 
   let myStats: { subject: string; correct: number; total: number }[] = [];
   if (user) {

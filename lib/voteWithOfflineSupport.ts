@@ -1,6 +1,6 @@
 "use client";
 
-import { voteAction } from "@/lib/actions/vote";
+import { castVote } from "@/lib/castVote";
 import { queueVote } from "@/lib/offlineVoteQueue";
 
 /**
@@ -17,7 +17,7 @@ export async function voteWithOfflineSupport(comparisonId: string, optionId: str
   }
 
   try {
-    await voteAction(comparisonId, optionId);
+    await castVote(comparisonId, optionId);
   } catch (e) {
     if (typeof navigator !== "undefined" && !navigator.onLine) {
       queueVote(comparisonId, optionId);

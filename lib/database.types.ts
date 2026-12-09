@@ -2998,6 +2998,12 @@ export type Database = {
           votes_cast: number
         }[]
       }
+      get_play_queue: {
+        Args: { p_limit?: number; p_mode: string; p_subject?: string }
+        Returns: {
+          comparison_id: string
+        }[]
+      }
       get_ranked_ballots: {
         Args: { p_comparison_id: string }
         Returns: {
@@ -3018,6 +3024,13 @@ export type Database = {
         Args: { p_category_id?: string; p_limit?: number }
         Returns: {
           comparison_id: string
+        }[]
+      }
+      get_trivia_subject_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          n: number
+          subject: string
         }[]
       }
       get_user_rank: {

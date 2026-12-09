@@ -84,4 +84,18 @@ begin
 end $$;
 reset role;
 
+-- The Play queue skips what you've answered and counts subjects in SQL.
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', false);
+set role authenticated;
+do $$
+begin
+  assert not exists (
+    select 1 from public.get_play_queue('trivia', null, 50) q
+    where q.comparison_id = '40000000-0000-0000-0000-000000000001'
+  ), 'play queue served a question already answered';
+  assert (select coalesce(sum(n), 0) from public.get_trivia_subject_counts()) >= 1,
+    'trivia subject counts are empty';
+end $$;
+reset role;
+
 \echo 'play_test: all assertions passed'

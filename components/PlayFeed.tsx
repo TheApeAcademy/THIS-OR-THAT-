@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { BrainIcon, ShuffleIcon, TrophyIcon, CheckIcon, CloseIcon, FlameIcon, LightbulbIcon } from "@/components/ui/icons";
 import { SPRING_BOUNCY, SPRING_SNAPPY } from "@/lib/motion";
 import { buzz } from "@/lib/haptics";
-import { voteAction } from "@/lib/actions/vote";
+import { castVote } from "@/lib/castVote";
 import { recordPlayAnswerAction } from "@/lib/actions/playAnswer";
 import type { PlayCardData } from "@/lib/playFeed";
 
@@ -83,7 +83,7 @@ export function PlayFeed({
     if (isAuthed) {
       startTransition(async () => {
         try {
-          await voteAction(comparisonId, optionId);
+          await castVote(comparisonId, optionId);
         } catch {
           // best-effort in Play mode - the round already advanced
         }

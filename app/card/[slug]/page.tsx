@@ -79,11 +79,12 @@ export async function generateMetadata({
   if (!card) return { title: "Card not found · This or That" };
 
   const username = card.profiles?.username ?? card.snapshot?.username ?? "unknown";
-  const breakdown = card.snapshot?.breakdown ?? {};
+  const dnaPublic = card.profiles?.show_dna !== false && !card.profiles?.card_requires_follow;
+  const breakdown = dnaPublic ? card.snapshot?.breakdown ?? {} : {};
   const topCategory = Object.entries(breakdown).sort((a, b) => b[1].pct - a[1].pct)[0];
   const archetype = getArchetype(topCategory?.[0] ?? null, username);
   const description =
-    card.ai_summary ??
+    (dnaPublic ? card.ai_summary : null) ??
     (topCategory
       ? `@${username}'s top preference is ${topCategory[0]} at ${topCategory[1].pct}%. See their full Preference DNA.`
       : `See @${username}'s Preference DNA on This or That - every choice tells a story.`);

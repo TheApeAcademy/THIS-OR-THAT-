@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createClient } from "@/lib/supabase/server";
+import { toOgDataUrl } from "@/lib/ogImage";
 
 // One renderer, two shapes: "og" is the 1200x630 link-preview card that
 // WhatsApp / X / iMessage unfurl; "story" is the 1080x1920 image people post
@@ -53,24 +54,6 @@ interface Row {
   comparison_options: { id: string; side: string; label: string; image_url: string | null; vote_count: number }[];
 }
 
-// Satori fetches <img> itself and a single slow/broken image would fail the
-// whole render, so we fetch up front with a timeout and fall back to a
-// gradient tile.
-async function toDataUrl(url: string | null): Promise<string | null> {
-  if (!url) return null;
-  try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(3500) });
-    if (!res.ok) return null;
-    const type = res.headers.get("content-type") ?? "image/jpeg";
-    if (!/^image\/(png|jpe?g|webp|gif)/.test(type)) return null;
-    const buf = Buffer.from(await res.arrayBuffer());
-    if (buf.byteLength > 4_000_000) return null;
-    return `data:${type};base64,${buf.toString("base64")}`;
-  } catch {
-    return null;
-  }
-}
-
 export async function loadShareCardData(id: string, pickId: string | null, host: string): Promise<ShareCardData | null> {
   const supabase = await createClient();
   const { data } = await supabase
@@ -82,7 +65,7 @@ export async function loadShareCardData(id: string, pickId: string | null, host:
 
   const raw = [...data.comparison_options].sort((a, b) => a.side.localeCompare(b.side)).slice(0, 4);
   const total = raw.reduce((s, o) => s + o.vote_count, 0);
-  const images = await Promise.all(raw.slice(0, 2).map((o) => toDataUrl(o.image_url)));
+  const images = await Promise.all(raw.slice(0, 2).map((o) => toOgDataUrl(o.image_url)));
   const options = raw.map((o, i) => ({
     id: o.id,
     side: o.side,

@@ -560,10 +560,14 @@ function CommentsPreview({
   onOpen: () => void;
   onRequireLogin: () => void;
 }) {
-  const { topComments, commentCount, commentsLocked, votedOptionId, options, id: comparisonId } = comparison;
+  const { topComments, commentCount, commentsLocked, votedOptionId, id: comparisonId } = comparison;
   const [draft, setDraft] = useState("");
   const [posting, setPosting] = useState(false);
   const [localCount, setLocalCount] = useState(commentCount);
+  const [error, setError] = useState<string | null>(null);
+  // Comments are filed under the side you picked (the DB enforces it), so
+  // the box only opens once you've voted.
+  const needsVote = !!viewerId && !votedOptionId;
 
   const send = () => {
     const body = draft.trim();
@@ -572,15 +576,23 @@ function CommentsPreview({
       onRequireLogin();
       return;
     }
-    const optionId = votedOptionId ?? options[0].id;
+    if (!votedOptionId) {
+      setError("Pick a side first, then tell them why.");
+      return;
+    }
     setPosting(true);
-    postCommentAction(comparisonId, optionId, body)
-      .then(() => {
+    setError(null);
+    postCommentAction(comparisonId, votedOptionId, body)
+      .then((res) => {
+        if (res?.error) {
+          setError(res.error);
+          return;
+        }
         setDraft("");
         setLocalCount((c) => c + 1);
         buzz(HAPTIC.tap);
       })
-      .catch(() => {})
+      .catch(() => setError("Couldn't post that - check your connection."))
       .finally(() => setPosting(false));
   };
 
@@ -622,7 +634,8 @@ function CommentsPreview({
           onFocus={() => {
             if (!viewerId) onRequireLogin();
           }}
-          placeholder="Add a comment…"
+          placeholder={needsVote ? "Vote to join the debate…" : "Add a comment…"}
+          disabled={needsVote}
           maxLength={2000}
           className="min-w-0 flex-1 rounded-full bg-black/20 px-2.5 py-1 text-[11px] text-text-primary placeholder:text-text-secondary/60 focus:outline-none"
         />
@@ -636,6 +649,7 @@ function CommentsPreview({
           <SendIcon size={14} />
         </button>
       </div>
+      {error && <p role="alert" className="mt-1 text-[10px] text-red-300">{error}</p>}
     </div>
   );
 }

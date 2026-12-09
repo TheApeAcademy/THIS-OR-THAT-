@@ -1,13 +1,19 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { friendlyDbError } from "@/lib/dbError";
 
-export async function voteAction(comparisonId: string, optionId: string) {
+// Returns { error } instead of throwing: Next replaces thrown messages with a
+// generic one in production, so "This poll has closed" would never arrive.
+// Client code calls castVote() in lib/castVote.ts, which re-throws.
+export type VoteResult = { error?: string };
+
+export async function voteAction(comparisonId: string, optionId: string): Promise<VoteResult> {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Not authenticated");
+  if (!user) return { error: "Log in to vote." };
 
   const { data: comparison } = await supabase
     .from("comparisons")
@@ -15,7 +21,7 @@ export async function voteAction(comparisonId: string, optionId: string) {
     .eq("id", comparisonId)
     .maybeSingle();
   if (comparison?.expires_at && new Date(comparison.expires_at).getTime() <= Date.now()) {
-    throw new Error("This poll has closed.");
+    return { error: "This poll has closed." };
   }
 
   const { data: existingVote } = await supabase
@@ -32,7 +38,7 @@ export async function voteAction(comparisonId: string, optionId: string) {
       comparison_id: comparisonId,
       option_id: optionId,
     });
-    if (error) throw error;
+    if (error) return { error: friendlyDbError(error, "You can't vote on this one (you may be voting too fast, or blocked).") };
     wrote = true;
   } else if (existingVote.option_id !== optionId) {
     // Voting is a preference, not a one-shot commitment - switch it rather
@@ -43,7 +49,7 @@ export async function voteAction(comparisonId: string, optionId: string) {
       p_comparison_id: comparisonId,
       p_option_id: optionId,
     });
-    if (error) throw error;
+    if (error) return { error: friendlyDbError(error, "Couldn't switch your vote - try again.") };
     wrote = true;
   }
 
@@ -63,4 +69,5 @@ export async function voteAction(comparisonId: string, optionId: string) {
   // get_feed_order() is randomized per call, so forcing a refetch after
   // every vote would reshuffle the whole feed out from under the user
   // mid-scroll instead of just reflecting this one card's new count.
+  return {};
 }

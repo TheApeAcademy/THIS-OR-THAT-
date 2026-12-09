@@ -3,7 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { ComparisonCard, type ComparisonCardData } from "@/components/ComparisonCard";
 import { Tabs } from "@/components/ui/Tabs";
-import { voteAction } from "@/lib/actions/vote";
+import { castVote } from "@/lib/castVote";
 import {
   createCollectionAction,
   deleteCollectionAction,
@@ -49,7 +49,7 @@ export function SavedBoard({
       prev.map((i) => (i.card.id === comparisonId ? { ...i, card: { ...i.card, votedOptionId: optionId } } : i))
     );
     startTransition(async () => {
-      await voteAction(comparisonId, optionId).catch(() => {});
+      await castVote(comparisonId, optionId).catch(() => {});
     });
   };
 

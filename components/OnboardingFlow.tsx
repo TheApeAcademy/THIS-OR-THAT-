@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { motion } from "framer-motion";
-import { voteAction } from "@/lib/actions/vote";
+import { castVote } from "@/lib/castVote";
 import { buildOnboardingDeckAction, completeOnboardingAction, type OnboardingComparison } from "@/lib/actions/onboarding";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Button } from "@/components/ui/Button";
@@ -67,7 +67,7 @@ export function OnboardingFlow({
 
   const handleVote = (comparisonId: string, optionId: string) => {
     startTransition(async () => {
-      await voteAction(comparisonId, optionId);
+      await castVote(comparisonId, optionId);
       if (index + 1 >= deck.length) {
         setPhase("review");
       } else {
