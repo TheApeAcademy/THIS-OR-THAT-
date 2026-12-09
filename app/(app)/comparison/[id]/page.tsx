@@ -16,6 +16,7 @@ interface RawComparisonDetailRow extends RawComparisonWithOptions {
   creator_id: string | null;
   is_anonymous: boolean;
   verified_at: string | null;
+  fun_fact: string | null;
   comment_count: number;
   repost_count: number;
   ai_opinion: string | null;
@@ -34,7 +35,7 @@ export default async function ComparisonPage({ params }: { params: Promise<{ id:
     supabase
       .from("comparisons")
       .select(
-        "id, prompt, creator_id, is_anonymous, verified_at, view_count, comment_count, repost_count, ai_opinion, post_type, is_sponsored, sponsor_label, comparison_hashtags(hashtags(tag)), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, vote_count, claimed_by, statement, claimant:profiles!comparison_options_claimed_by_fkey(username, avatar_url, profile_photo_url))"
+        "id, prompt, creator_id, is_anonymous, verified_at, fun_fact, view_count, comment_count, repost_count, ai_opinion, post_type, is_sponsored, sponsor_label, comparison_hashtags(hashtags(tag)), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, vote_count, claimed_by, statement, claimant:profiles!comparison_options_claimed_by_fkey(username, avatar_url, profile_photo_url))"
       )
       .eq("id", id)
       .single<RawComparisonDetailRow>(),
@@ -152,6 +153,7 @@ export default async function ComparisonPage({ params }: { params: Promise<{ id:
       rivalry={rivalry}
       isAdmin={isAdmin}
       verified={!!comparison.verified_at}
+      funFact={comparison.fun_fact}
       isSponsored={comparison.is_sponsored ?? false}
       sponsorLabel={comparison.sponsor_label ?? null}
       initialAiOpinion={comparison.ai_opinion}

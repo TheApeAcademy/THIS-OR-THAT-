@@ -44,6 +44,8 @@ interface ComparisonDetailProps {
   isSponsored?: boolean;
   /** Auto-verified after getting popular. */
   verified?: boolean;
+  /** Trivia explanation / fun fact, revealed after voting. */
+  funFact?: string | null;
   sponsorLabel?: string | null;
   initialAiOpinion?: string | null;
   globalPulse?: GlobalPulseRow[];
@@ -67,6 +69,7 @@ export function ComparisonDetail({
   isAdmin = false,
   isSponsored = false,
   verified = false,
+  funFact = null,
   sponsorLabel = null,
   initialAiOpinion = null,
   globalPulse = [],
@@ -140,6 +143,12 @@ export function ComparisonDetail({
         <p className="text-center text-sm text-text-secondary">
           {isPending ? "Voting…" : "Vote to unlock the discussion."}
         </p>
+      )}
+      {cardData.votedOptionId && funFact && (
+        <div className="glass rounded-xl px-4 py-3">
+          <p className="text-xs font-bold uppercase tracking-wide text-accent">💡 Did you know?</p>
+          <p className="mt-1 text-sm leading-relaxed text-text-primary">{funFact}</p>
+        </div>
       )}
       {cardData.votedOptionId && (
         <PrivatePickToggle comparisonId={comparisonId} initial={votePrivate} locked={anonymousMode} />
