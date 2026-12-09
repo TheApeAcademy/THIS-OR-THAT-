@@ -37,7 +37,9 @@ create table if not exists private.app_secrets (
   name text primary key,
   value text not null
 );
-revoke all on private.app_secrets from public;
+-- Supabase grants new objects to the API roles directly, so name them.
+revoke all on schema private from anon, authenticated;
+revoke all on private.app_secrets from public, anon, authenticated;
 
 insert into private.app_secrets (name, value)
 values ('anon_handle_salt', encode(extensions.gen_random_bytes(32), 'hex'))
@@ -193,7 +195,7 @@ as $$
   select count(*) from public.comments
   where user_id = p_user_id and created_at > now() - interval '1 hour';
 $$;
-revoke all on function public.recent_comment_count(uuid) from public;
+revoke all on function public.recent_comment_count(uuid) from public, anon;
 grant execute on function public.recent_comment_count(uuid) to authenticated;
 
 create or replace function public.comment_author_is_blocked(p_viewer uuid, p_comment_id uuid)
@@ -208,7 +210,7 @@ as $$
     where c.id = p_comment_id and public.is_blocked(p_viewer, c.user_id)
   );
 $$;
-revoke all on function public.comment_author_is_blocked(uuid, uuid) from public;
+revoke all on function public.comment_author_is_blocked(uuid, uuid) from public, anon;
 grant execute on function public.comment_author_is_blocked(uuid, uuid) to authenticated;
 
 drop policy if exists "rate limit comment posting" on public.comments;
@@ -353,7 +355,7 @@ as $$
   where c.user_id = auth.uid()
   order by c.created_at desc;
 $$;
-revoke all on function public.get_my_comments() from public;
+revoke all on function public.get_my_comments() from public, anon;
 grant execute on function public.get_my_comments() to authenticated;
 
 -- Moderation sees through masks: a mask protects honesty, not abuse.
@@ -375,7 +377,7 @@ begin
     where c.id = any(p_ids);
 end;
 $$;
-revoke all on function public.admin_get_comments(uuid[]) from public;
+revoke all on function public.admin_get_comments(uuid[]) from public, anon;
 grant execute on function public.admin_get_comments(uuid[]) to authenticated;
 
 -- ============================================================
@@ -517,7 +519,7 @@ begin
   end if;
 end;
 $$;
-revoke all on function public.set_anonymous_mode(boolean) from public;
+revoke all on function public.set_anonymous_mode(boolean) from public, anon;
 grant execute on function public.set_anonymous_mode(boolean) to authenticated;
 
 -- One vote's privacy, for the "keep this pick off my card" switch.
@@ -531,5 +533,5 @@ as $$
   update public.votes set is_private = p_private
   where user_id = auth.uid() and comparison_id = p_comparison_id;
 $$;
-revoke all on function public.set_vote_privacy(uuid, boolean) from public;
+revoke all on function public.set_vote_privacy(uuid, boolean) from public, anon;
 grant execute on function public.set_vote_privacy(uuid, boolean) to authenticated;
