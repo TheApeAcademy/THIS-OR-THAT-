@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { shuffle } from "@/lib/shuffle";
 
 const PER_CATEGORY = 2;
+// Enough swipes to seed a real Preference DNA, few enough to feel instant.
+const DECK_SIZE = 8;
 
 export interface OnboardingOption {
   id: string;
@@ -39,11 +41,25 @@ export async function buildOnboardingDeckAction(
 
   const { data } = await supabase
     .from("comparisons")
-    .select("id, prompt, comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url)")
+    .select("id, prompt, category_id, comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url)")
     .in("id", deckIds);
-  const picks: OnboardingComparison[] = (data ?? []).filter((row) => row.comparison_options.length === 2);
+  const rows = (data ?? []).filter((row) => row.comparison_options.length === 2);
+  const catOf = new Map(rows.map((r) => [r.id, r.category_id]));
+  const picks: OnboardingComparison[] = rows.map(({ id, prompt, comparison_options }) => ({ id, prompt, comparison_options }));
 
-  return shuffle(picks);
+  // Round-robin across the chosen categories so every interest gets at
+  // least one card before any gets a second, then cap the deck.
+  const byCategory = new Map<string, OnboardingComparison[]>();
+  for (const pick of shuffle(picks)) {
+    const key = catOf.get(pick.id) ?? "";
+    byCategory.set(key, [...(byCategory.get(key) ?? []), pick]);
+  }
+  const lists = [...byCategory.values()];
+  const deck: OnboardingComparison[] = [];
+  for (let round = 0; deck.length < DECK_SIZE && lists.some((l) => l.length > round); round++) {
+    for (const list of lists) if (list[round] && deck.length < DECK_SIZE) deck.push(list[round]);
+  }
+  return shuffle(deck);
 }
 
 // Returns { error } rather than throwing so the message reaches the screen

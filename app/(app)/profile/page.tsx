@@ -215,6 +215,39 @@ export default async function ProfilePage() {
         verificationType={(profile?.verification_type as "none" | "identity" | "social") ?? "none"}
       />
 
+      {/* Onboarding skips bio + "about you" now, so nudge here until done. */}
+      {(!profile?.bio?.trim() || Object.keys(initialAnswers).length === 0) && (
+        <div className="space-y-1 rounded-2xl border border-accent/40 bg-accent-soft/40 p-2">
+          <p className="px-3 pt-2 text-sm font-bold text-text-primary">Finish your card ✨</p>
+          <p className="px-3 pb-1 text-xs text-text-secondary">Cards with a bio get opened way more when shared.</p>
+          {Object.keys(initialAnswers).length === 0 && (
+            <ProfileActionRow
+              icon={<UserIcon size={18} />}
+              label="Answer 4 quick questions - we'll write your bio"
+              content={<PersonalDetailsFlow initialAnswers={initialAnswers} initialAiBio={profile?.ai_bio ?? null} />}
+            />
+          )}
+          {!profile?.bio?.trim() && (
+            <ProfileActionRow
+              icon={<IdCardIcon size={18} />}
+              label="Add a bio and your socials"
+              content={
+                <EditCardForm
+                  initialBio={profile?.bio ?? ""}
+                  initialSocialLinks={(profile?.social_links as SocialLinks) ?? {}}
+                  initialBirthdate={profile?.birthdate ?? ""}
+                  initialTheme={card?.theme ?? "blue"}
+                  versions={cardVersions}
+                  isPro={isProActive(profile)}
+                  userId={user.id}
+                  userEmail={user.email ?? ""}
+                />
+              }
+            />
+          )}
+        </div>
+      )}
+
       <div className="space-y-1 rounded-2xl border border-border bg-surface-raised p-2">
         <ProfileActionRow
           icon={<IdCardIcon size={18} />}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
 import { castVote } from "@/lib/castVote";
@@ -11,11 +11,12 @@ import { CheckIcon } from "@/components/ui/icons";
 import { SPRING_BOUNCY } from "@/lib/motion";
 import { SwipeDeck } from "@/components/SwipeDeck";
 import { CategoryPicker, type CategoryOption } from "@/components/CategoryPicker";
-import { OnboardingPersonalDetails } from "@/components/OnboardingPersonalDetails";
 import { OnboardingReview } from "@/components/OnboardingReview";
 import { AgeGate } from "@/components/AgeGate";
 
-type Phase = "age" | "details" | "categories" | "voting" | "review";
+// Age → interests → a short swipe deck → card reveal → feed. Bio, avatar and
+// the "about you" questions moved to the profile, so nobody waits at the door.
+type Phase = "age" | "categories" | "voting" | "review";
 
 export function OnboardingFlow({
   categories,
@@ -27,7 +28,9 @@ export function OnboardingFlow({
   ageVerified: boolean;
 }) {
   const router = useRouter();
-  const [phase, setPhase] = useState<Phase>(ageVerified ? "details" : "age");
+  const [phase, setPhase] = useState<Phase>(ageVerified ? "categories" : "age");
+  const pendingVotes = useRef<Promise<unknown>[]>([]);
+  const [votesSettled, setVotesSettled] = useState<Promise<unknown>>(() => Promise.resolve());
   const [deck, setDeck] = useState<OnboardingComparison[] | null>(null);
   const [index, setIndex] = useState(0);
   const [isBuilding, startBuilding] = useTransition();
@@ -48,12 +51,13 @@ export function OnboardingFlow({
   };
 
   if (phase === "age") {
-    return <AgeGate onConfirmed={() => setPhase("details")} />;
+    return <AgeGate onConfirmed={() => setPhase("categories")} />;
   }
 
-  if (phase === "details") {
-    return <OnboardingPersonalDetails onContinue={() => setPhase("categories")} />;
-  }
+  const goReview = () => {
+    setVotesSettled(Promise.allSettled(pendingVotes.current));
+    setPhase("review");
+  };
 
   if (phase === "categories" || !deck) {
     return (
@@ -64,6 +68,7 @@ export function OnboardingFlow({
   if (phase === "review") {
     return (
       <OnboardingReview
+        votesSettled={votesSettled}
         onFinish={() =>
           new Promise<string | null>((resolve) =>
             startTransition(async () => {
@@ -86,9 +91,9 @@ export function OnboardingFlow({
   // the server made every swipe lag, and one failed vote shouldn't stop
   // someone finishing sign-up.
   const handleVote = (comparisonId: string, optionId: string) => {
-    castVote(comparisonId, optionId).catch(() => {});
+    pendingVotes.current.push(castVote(comparisonId, optionId).catch(() => {}));
     if (index + 1 >= deck.length) {
-      setPhase("review");
+      goReview();
     } else {
       setIndex((i) => i + 1);
     }
@@ -106,7 +111,7 @@ export function OnboardingFlow({
           <CheckIcon size={28} />
         </motion.div>
         <p className="text-2xl font-bold text-text-primary">Your This or That profile is ready.</p>
-        <Button onClick={() => setPhase("review")}>Continue</Button>
+        <Button onClick={goReview}>Continue</Button>
       </div>
     );
   }
