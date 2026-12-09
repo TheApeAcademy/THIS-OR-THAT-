@@ -1,11 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { ComparisonCard, type ComparisonCardData } from "@/components/ComparisonCard";
 import { PrivatePickToggle } from "@/components/PrivatePickToggle";
 import { SideSplitComments, type SideData } from "@/components/SideSplitComments";
 import { ReportButton } from "@/components/ReportButton";
+import { ShareSheet } from "@/components/ShareSheet";
+import { ShareIcon } from "@/components/ui/icons";
 import { DebateAiOpinion } from "@/components/DebateAiOpinion";
 import { SponsorToggle } from "@/components/SponsorToggle";
 import { GlobalPulse, type GlobalPulseRow } from "@/components/GlobalPulse";
@@ -34,6 +36,8 @@ interface ComparisonDetailProps {
   /** The viewer's vote is private (never on their card or in compares). */
   votePrivate?: boolean;
   commentCount?: number;
+  repostCount?: number;
+  repostedByMe?: boolean;
   rivalry?: RivalryRecord | null;
   isAdmin?: boolean;
   isSponsored?: boolean;
@@ -54,6 +58,8 @@ export function ComparisonDetail({
   anonymousMode = false,
   votePrivate = false,
   commentCount = 0,
+  repostCount = 0,
+  repostedByMe = false,
   rivalry,
   isAdmin = false,
   isSponsored = false,
@@ -67,6 +73,8 @@ export function ComparisonDetail({
 }: ComparisonDetailProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const [shareOpen, setShareOpen] = useState(false);
+  const shareHeading = cardData.prompt || cardData.options.map((o) => o.label).join(" or ") + "?";
 
   useEffect(() => {
     recordRecentlyViewedAction(comparisonId).catch(() => {});
@@ -141,9 +149,25 @@ export function ComparisonDetail({
           initialCommentCount={commentCount}
         />
       )}
-      <div className="text-center">
+      <div className="flex items-center justify-center gap-6">
+        <button
+          onClick={() => setShareOpen(true)}
+          className="tap-scale flex items-center gap-1.5 text-sm font-semibold text-accent"
+        >
+          <ShareIcon size={16} /> Share
+        </button>
         <ReportButton targetType="comparison" targetId={comparisonId} />
       </div>
+      <ShareSheet
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        comparisonId={comparisonId}
+        heading={shareHeading}
+        initialReposted={repostedByMe}
+        initialRepostCount={repostCount}
+        loggedIn
+        onRequireLogin={() => setShareOpen(false)}
+      />
     </div>
   );
 }

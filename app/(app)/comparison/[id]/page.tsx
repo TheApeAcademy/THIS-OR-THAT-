@@ -15,6 +15,7 @@ const EMPTY_ID = "00000000-0000-0000-0000-000000000000";
 interface RawComparisonDetailRow extends RawComparisonWithOptions {
   creator_id: string | null;
   comment_count: number;
+  repost_count: number;
   ai_opinion: string | null;
   post_type: string;
 }
@@ -31,7 +32,7 @@ export default async function ComparisonPage({ params }: { params: Promise<{ id:
     supabase
       .from("comparisons")
       .select(
-        "id, prompt, creator_id, view_count, comment_count, ai_opinion, post_type, is_sponsored, sponsor_label, comparison_hashtags(hashtags(tag)), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, vote_count, claimed_by, statement, claimant:profiles!comparison_options_claimed_by_fkey(username, avatar_url, profile_photo_url))"
+        "id, prompt, creator_id, view_count, comment_count, repost_count, ai_opinion, post_type, is_sponsored, sponsor_label, comparison_hashtags(hashtags(tag)), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, vote_count, claimed_by, statement, claimant:profiles!comparison_options_claimed_by_fkey(username, avatar_url, profile_photo_url))"
       )
       .eq("id", id)
       .single<RawComparisonDetailRow>(),
@@ -62,12 +63,13 @@ export default async function ComparisonPage({ params }: { params: Promise<{ id:
     }
   }
 
-  const [{ data: myVote }, { data: pulseRows }, { data: rankedVote }] = await Promise.all([
+  const [{ data: myVote }, { data: pulseRows }, { data: rankedVote }, { data: myRepost }] = await Promise.all([
     supabase.from("votes").select("option_id, is_private").eq("comparison_id", id).eq("user_id", user.id).maybeSingle(),
     supabase.rpc("get_global_pulse", { p_comparison_id: id }),
     comparison.post_type === "ranked_choice"
       ? supabase.from("vote_rankings").select("rank").eq("comparison_id", id).eq("user_id", user.id).limit(1)
       : Promise.resolve({ data: null }),
+    supabase.from("comparison_reposts").select("comparison_id").eq("comparison_id", id).eq("user_id", user.id).maybeSingle(),
   ]);
 
   const cardData = toComparisonCardData(comparison, myVote?.option_id);
@@ -139,6 +141,8 @@ export default async function ComparisonPage({ params }: { params: Promise<{ id:
       anonymousMode={anonymousMode}
       votePrivate={myVote?.is_private ?? false}
       commentCount={comparison.comment_count ?? 0}
+      repostCount={comparison.repost_count ?? 0}
+      repostedByMe={!!myRepost}
       rivalry={rivalry}
       isAdmin={isAdmin}
       isSponsored={comparison.is_sponsored ?? false}

@@ -57,7 +57,8 @@ export function ShareSheet({
   // is auth-gated, so a recipient without an account would just hit a
   // login wall instead of seeing the debate.
   const url = shareUrl ?? (typeof window !== "undefined" ? `${window.location.origin}/d/${comparisonId}` : "");
-  const text = caption ?? heading;
+  // A question alone reads like spam in a chat; the hook makes it an invite.
+  const text = caption ?? `${heading}\nPick a side 👇`;
 
   const toggleRepost = () => {
     if (!loggedIn) {
@@ -93,7 +94,7 @@ export function ShareSheet({
   const nativeShare = async () => {
     if (!navigator.share) return;
     try {
-      await navigator.share({ title: heading, url });
+      await navigator.share({ title: heading, text, url });
     } catch {
       // user cancelled - no-op
     }
@@ -105,7 +106,8 @@ export function ShareSheet({
   };
 
   const shareToWhatsapp = () =>
-    openLink(`https://wa.me/?text=${encodeURIComponent(`${text} ${withSource(url, "whatsapp")}`)}`);
+    // Link on its own line: WhatsApp builds the preview card from it.
+    openLink(`https://wa.me/?text=${encodeURIComponent(`${text}\n${withSource(url, "whatsapp")}`)}`);
 
   const shareToTelegram = () =>
     openLink(
