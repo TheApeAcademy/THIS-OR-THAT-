@@ -1,3 +1,4 @@
+import { PushPrompt } from "@/components/PushPrompt";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { clsx } from "clsx";
@@ -148,6 +149,8 @@ export default async function NotificationsPage() {
         <h1 className="text-2xl font-bold text-text-primary">Notifications</h1>
         {list.some((n) => !n.read_at) && <MarkAllReadButton />}
       </div>
+
+      <PushPrompt />
 
       {list.length === 0 ? (
         <p className="py-8 text-center text-sm text-text-secondary">No notifications yet.</p>

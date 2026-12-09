@@ -1,4 +1,4 @@
-const CACHE_NAME = "tot-shell-v2";
+const CACHE_NAME = "tot-shell-v3";
 const SHELL_ASSETS = [
   "/manifest.webmanifest",
   "/icons/icon-192.png",
@@ -55,3 +55,42 @@ self.addEventListener("fetch", (event) => {
     );
   }
 });
+
+// Web push (sent by the send-push edge function). Payload: {title, body, url, tag}.
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { title: "This or That", body: event.data ? event.data.text() : "" };
+  }
+  const title = data.title || "This or That";
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body: data.body || "",
+      icon: "/icons/icon-192.png",
+      badge: "/icons/icon-192.png",
+      tag: data.tag,
+      renotify: !!data.tag,
+      data: { url: data.url || "/notifications" },
+    })
+  );
+});
+
+// Tap → focus an open tab and send it there, or open a new one.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL((event.notification.data && event.notification.data.url) || "/notifications", self.location.origin);
+  if (target.origin !== self.location.origin) return;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+      for (const w of windows) {
+        if (new URL(w.url).origin === self.location.origin && "focus" in w) {
+          return w.focus().then(() => ("navigate" in w ? w.navigate(target.href) : undefined));
+        }
+      }
+      return self.clients.openWindow(target.href);
+    })
+  );
+});
+

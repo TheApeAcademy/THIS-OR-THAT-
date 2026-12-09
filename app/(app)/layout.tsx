@@ -1,4 +1,5 @@
 import { BottomTabBar } from "@/components/BottomTabBar";
+import { PushSync } from "@/components/PushSync";
 import { AppHeader } from "@/components/AppHeader";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { CardViewListener } from "@/components/CardViewListener";
@@ -52,6 +53,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <InstallPrompt />
       <OfflineVoteSync />
       {user && <CardViewListener userId={user.id} />}
+      {user && <PushSync />}
       <BottomTabBar unreadCount={unreadCount} />
     </div>
   );

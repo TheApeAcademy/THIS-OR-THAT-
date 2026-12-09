@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
 import { Toggle } from "@/components/ui/Toggle";
+import { PushToggle } from "@/components/PushToggle";
 import {
   NOTIFICATION_CATEGORIES,
   updateNotificationPrefsAction,
@@ -41,6 +42,7 @@ export function NotificationSettings({
   return (
     <div className="space-y-4">
       <p className="text-sm font-semibold text-text-secondary">Notifications</p>
+      <PushToggle />
       <p className="text-xs text-text-secondary">
         Turn off the kinds of notifications you don&apos;t want to see. This won&apos;t affect anyone else&apos;s
         notifications about you.

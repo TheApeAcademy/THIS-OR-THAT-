@@ -1,3 +1,4 @@
+import { SignOutButton } from "@/components/SignOutButton";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -34,7 +35,6 @@ import {
   SunMoonIcon,
   BellIcon,
 } from "@/components/ui/icons";
-import { signOutAction } from "@/lib/actions/auth";
 import { getArchetype } from "@/lib/archetype";
 import { computeVerdict } from "@/lib/verdict";
 import { isExpired } from "@/lib/countdown";
@@ -411,11 +411,7 @@ export default async function ProfilePage() {
         </Link>
       )}
 
-      <form action={signOutAction}>
-        <Button type="submit" variant="secondary" className="w-full">
-          Sign out
-        </Button>
-      </form>
+      <SignOutButton />
 
       <nav className="flex justify-center gap-4 pb-2 text-xs font-medium text-text-secondary">
         <Link href="/terms">Terms</Link>
