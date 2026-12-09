@@ -40,11 +40,12 @@ export function ProfilePhotoUpload({
         if (uploadError) throw uploadError;
 
         const { data } = supabase.storage.from("profile-photos").getPublicUrl(path);
-        await updateProfilePhotoAction(data.publicUrl);
+        const res = await updateProfilePhotoAction(data.publicUrl);
+        if (res.error) throw new Error(res.error);
         setOptimisticUrl(data.publicUrl);
-      } catch {
+      } catch (e) {
         setOptimisticUrl(photoUrl);
-        setError("Couldn't upload photo - try again.");
+        setError(e instanceof Error && e.message.includes("Guidelines") ? e.message : "Couldn't upload photo - try again.");
       }
     });
   };

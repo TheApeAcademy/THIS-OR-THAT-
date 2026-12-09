@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { assertImagesAllowed } from "@/lib/moderateImages";
 
 function assertOwnPhotoUrl(url: string, userId: string): void {
   let parsed: URL;
@@ -19,7 +20,16 @@ function assertOwnPhotoUrl(url: string, userId: string): void {
   }
 }
 
-export async function updateProfilePhotoAction(photoUrl: string) {
+export async function updateProfilePhotoAction(photoUrl: string): Promise<{ error?: string }> {
+  try {
+    await updateProfilePhoto(photoUrl);
+    return {};
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Couldn't update photo." };
+  }
+}
+
+async function updateProfilePhoto(photoUrl: string) {
   const supabase = await createClient();
   const {
     data: { user },
@@ -27,6 +37,7 @@ export async function updateProfilePhotoAction(photoUrl: string) {
   if (!user) throw new Error("Not authenticated");
 
   assertOwnPhotoUrl(photoUrl, user.id);
+  await assertImagesAllowed(supabase, [photoUrl]);
 
   const { error } = await supabase
     .from("profiles")

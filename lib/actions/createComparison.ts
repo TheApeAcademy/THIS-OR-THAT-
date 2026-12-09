@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { assertImagesAllowed } from "@/lib/moderateImages";
 import { attachHashtags } from "@/lib/actions/hashtags";
 import { parseHashtags } from "@/lib/hashtags";
 
@@ -70,7 +71,19 @@ export async function checkSimilarComparisonsAction(prompt: string): Promise<Sim
   return (data ?? []).map((r) => ({ id: r.id, prompt: r.prompt }));
 }
 
-export async function createComparisonAction(input: CreateComparisonInput) {
+// Production builds replace thrown server-action messages with a generic
+// one, so user-facing errors are returned, not thrown.
+export type CreateComparisonResult = { id: string; error?: undefined } | { id?: undefined; error: string };
+
+export async function createComparisonAction(input: CreateComparisonInput): Promise<CreateComparisonResult> {
+  try {
+    return { id: await createComparison(input) };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Something went wrong." };
+  }
+}
+
+async function createComparison(input: CreateComparisonInput): Promise<string> {
   const supabase = await createClient();
   const {
     data: { user },
@@ -123,6 +136,11 @@ export async function createComparisonAction(input: CreateComparisonInput) {
     input.correctOptionIndex < input.options.length
       ? SIDES[input.correctOptionIndex]
       : null;
+
+  await assertImagesAllowed(
+    supabase,
+    input.options.map((o) => o.imageUrl)
+  );
 
   // Anonymous mode makes every post anonymous, like it does comments.
   const { data: me } = await supabase.from("profiles").select("anonymous_mode").eq("id", user.id).single();

@@ -194,7 +194,7 @@ export function CreateForm({ categories, anonymousMode = false }: { categories: 
       // to catch.
       // eslint-disable-next-line react-hooks/purity
       const expiresAt = expiryHours ? new Date(Date.now() + expiryHours * 60 * 60 * 1000).toISOString() : null;
-      const id = await createComparisonAction({
+      const result = await createComparisonAction({
         categoryId: categoryId || null,
         prompt: isHotTake ? hotTakeStatement.trim() : prompt.trim() || null,
         options: submitOptions,
@@ -208,7 +208,8 @@ export function CreateForm({ categories, anonymousMode = false }: { categories: 
         postType,
       });
 
-      router.push(`/comparison/${id}`);
+      if (result.error !== undefined) throw new Error(result.error);
+      router.push(`/comparison/${result.id}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong.");
       setIsSubmitting(false);
