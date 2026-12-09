@@ -15,6 +15,7 @@ interface PublicComparisonRow {
   view_count: number;
   comment_count: number;
   comments_locked: boolean;
+  verified_at: string | null;
   created_at: string;
   creator_id: string | null;
   comparison_hashtags: { hashtags: { tag: string } | null }[];
@@ -27,7 +28,7 @@ const getComparison = cache(async (id: string) => {
   const { data } = await supabase
     .from("comparisons")
     .select(
-      "id, prompt, view_count, comment_count, comments_locked, created_at, creator_id, comparison_hashtags(hashtags(tag)), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, vote_count), profiles!comparisons_creator_id_fkey(username, avatar_url, profile_photo_url, verification_type)"
+      "id, prompt, view_count, comment_count, comments_locked, verified_at, created_at, creator_id, comparison_hashtags(hashtags(tag)), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, vote_count), profiles!comparisons_creator_id_fkey(username, avatar_url, profile_photo_url, verification_type)"
     )
     .eq("id", id)
     .eq("status", "active")
@@ -126,6 +127,7 @@ export default async function PublicComparisonPage({
           : null
       }
       commentsLocked={comparison.comments_locked ?? false}
+      verified={!!comparison.verified_at}
       commentCount={comparison.comment_count ?? 0}
       topComments={[...(commentRows ?? [])]
         .sort((a, b) => b.like_count - a.like_count)

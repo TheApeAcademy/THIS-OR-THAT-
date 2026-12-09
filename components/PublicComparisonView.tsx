@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { VerifiedDebateBadge } from "@/components/VerifiedDebateBadge";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { clsx } from "clsx";
@@ -39,6 +40,7 @@ export function PublicComparisonView({
   createdAt,
   creator,
   commentsLocked,
+  verified = false,
   commentCount,
   topComments,
   shareUrl,
@@ -51,6 +53,7 @@ export function PublicComparisonView({
   createdAt: string;
   creator: { username: string; avatarUrl: string | null; verified: boolean } | null;
   commentsLocked: boolean;
+  verified?: boolean;
   commentCount: number;
   topComments: PublicComparisonComment[];
   shareUrl: string;
@@ -83,6 +86,7 @@ export function PublicComparisonView({
         </div>
       )}
 
+      {verified && <VerifiedDebateBadge className="self-start" />}
       <p className="text-3xl font-black leading-[1.1] tracking-tight text-text-primary">{heading}</p>
       {hashtags.length > 0 && (
         <div className="-mt-2 flex flex-wrap gap-x-2 text-sm font-semibold text-accent">

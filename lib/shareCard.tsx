@@ -44,10 +44,12 @@ export interface ShareCardData {
   options: ShareCardOption[];
   pickId: string | null;
   host: string;
+  verified?: boolean;
 }
 
 interface Row {
   prompt: string | null;
+  verified_at: string | null;
   comparison_options: { id: string; side: string; label: string; image_url: string | null; vote_count: number }[];
 }
 
@@ -73,7 +75,7 @@ export async function loadShareCardData(id: string, pickId: string | null, host:
   const supabase = await createClient();
   const { data } = await supabase
     .from("comparisons")
-    .select("prompt, comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, vote_count)")
+    .select("prompt, verified_at, comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, vote_count)")
     .eq("id", id)
     .maybeSingle<Row>();
   if (!data) return null;
@@ -95,6 +97,7 @@ export async function loadShareCardData(id: string, pickId: string | null, host:
     options,
     pickId: pickId && options.some((o) => o.id === pickId) ? pickId : null,
     host,
+    verified: !!data.verified_at,
   };
 }
 
@@ -189,11 +192,28 @@ function Bars({ data, fontSize }: { data: ShareCardData; fontSize: number }) {
   );
 }
 
-function Brand({ size }: { size: number }) {
+function Brand({ size, verified }: { size: number; verified?: boolean }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
       <div style={{ width: size * 0.55, height: size * 0.55, borderRadius: 999, background: "#ffffff", display: "flex" }} />
       <span style={{ fontSize: size, fontWeight: 800, color: "#ffffffdd", letterSpacing: 3 }}>THIS OR THAT</span>
+      {verified && (
+        <span
+          style={{
+            display: "flex",
+            marginLeft: 8,
+            padding: `${size * 0.2}px ${size * 0.5}px`,
+            borderRadius: 999,
+            background: "#38bdf8",
+            color: "#050914",
+            fontSize: size * 0.7,
+            fontWeight: 900,
+            letterSpacing: 1,
+          }}
+        >
+          VERIFIED DEBATE
+        </span>
+      )}
     </div>
   );
 }
@@ -206,7 +226,7 @@ export function ShareCard({ data, format }: { data: ShareCardData; format: Share
   if (format === "story") {
     return (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", padding: "110px 72px 120px", background: bg, fontFamily: "Inter" }}>
-        <Brand size={34} />
+        <Brand size={34} verified={data.verified} />
         <span style={{ marginTop: 70, fontSize: headingSize(data.heading, "story"), fontWeight: 900, color: "#ffffff", lineHeight: 1.05 }}>
           {data.heading}
         </span>
@@ -235,7 +255,7 @@ export function ShareCard({ data, format }: { data: ShareCardData; format: Share
   return (
     <div style={{ width: "100%", height: "100%", display: "flex", padding: 48, gap: 44, background: bg, fontFamily: "Inter" }}>
       <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 520 }}>
-        <Brand size={24} />
+        <Brand size={24} verified={data.verified} />
         <span style={{ fontSize: headingSize(data.heading, "og"), fontWeight: 900, color: "#ffffff", lineHeight: 1.1 }}>{data.heading}</span>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <Bars data={data} fontSize={40} />

@@ -51,6 +51,8 @@ export interface FeedComparisonData {
   repostedBy: string | null;
   hashtags: string[];
   isSponsored: boolean;
+  /** Auto-verified once it got popular. */
+  verified: boolean;
   sponsorLabel: string | null;
   createdAt: string;
   isPinned: boolean;
@@ -74,6 +76,7 @@ export interface RawFeedComparison {
   sponsor_label?: string | null;
   comparison_hashtags?: { hashtags: { tag: string } | null }[];
   is_anonymous?: boolean;
+  verified_at?: string | null;
   creator: {
     id: string;
     username: string;
@@ -145,6 +148,7 @@ export function toFeedComparisonData(
     repostedBy,
     hashtags: (raw.comparison_hashtags ?? []).map((ch) => ch.hashtags?.tag).filter((tag): tag is string => !!tag),
     isSponsored: raw.is_sponsored ?? false,
+    verified: !!raw.verified_at,
     sponsorLabel: raw.sponsor_label ?? null,
     createdAt: raw.created_at,
     isPinned: !!raw.pinned_at,

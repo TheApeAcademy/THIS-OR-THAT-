@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { ComparisonCard, type ComparisonCardData } from "@/components/ComparisonCard";
 import { PrivatePickToggle } from "@/components/PrivatePickToggle";
+import { VerifiedDebateBadge } from "@/components/VerifiedDebateBadge";
 import { SideSplitComments, type SideData } from "@/components/SideSplitComments";
 import { ReportButton } from "@/components/ReportButton";
 import { ShareSheet } from "@/components/ShareSheet";
@@ -41,6 +42,8 @@ interface ComparisonDetailProps {
   rivalry?: RivalryRecord | null;
   isAdmin?: boolean;
   isSponsored?: boolean;
+  /** Auto-verified after getting popular. */
+  verified?: boolean;
   sponsorLabel?: string | null;
   initialAiOpinion?: string | null;
   globalPulse?: GlobalPulseRow[];
@@ -63,6 +66,7 @@ export function ComparisonDetail({
   rivalry,
   isAdmin = false,
   isSponsored = false,
+  verified = false,
   sponsorLabel = null,
   initialAiOpinion = null,
   globalPulse = [],
@@ -91,6 +95,11 @@ export function ComparisonDetail({
 
   return (
     <div className="mx-auto max-w-md space-y-4 px-4 py-4">
+      {verified && (
+        <div className="flex justify-center">
+          <VerifiedDebateBadge />
+        </div>
+      )}
       {rivalry && (
         <div className="flex items-center justify-center gap-2 rounded-full border border-border bg-surface-raised px-4 py-2 text-sm font-semibold text-text-primary">
           <span>⚔️</span>
