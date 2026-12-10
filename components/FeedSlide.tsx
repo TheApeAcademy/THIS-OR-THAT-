@@ -14,7 +14,7 @@ import { toggleSaveComparisonAction } from "@/lib/actions/saves";
 import { toggleFollowAction } from "@/lib/actions/follows";
 import { incrementComparisonViewAction } from "@/lib/actions/viewComparison";
 import { Avatar } from "@/components/ui/Avatar";
-import { VerifiedDebateBadge } from "@/components/VerifiedDebateBadge";
+import { AngleChip, TrendingBadge, VerifiedDebateBadge } from "@/components/VerifiedDebateBadge";
 import { LightbulbIcon, HeartIcon, SparkleIcon, SaveIcon, ShareIcon, PlusIcon, MoreIcon, SendIcon } from "@/components/ui/icons";
 import { SquircleTile } from "@/components/SquircleTile";
 import { VoteResultBar } from "@/components/VoteResultBar";
@@ -255,6 +255,8 @@ export function FeedSlide({
 
         <div className="shrink-0">
           {comparison.verified && <VerifiedDebateBadge className="mb-2 mr-2" />}
+          {comparison.trending && <TrendingBadge className="mb-2 mr-2" />}
+          {comparison.angle && <AngleChip angle={comparison.angle} className="glass mb-2 mr-2" />}
           {comparison.isSponsored && (
             <span className="glass mb-2 inline-block rounded-full px-2.5 py-1 text-xs font-bold text-text-secondary">
               Sponsored{comparison.sponsorLabel ? ` · ${comparison.sponsorLabel}` : ""}

@@ -1,9 +1,12 @@
-// Earned automatically once a debate crosses 250 votes + 10 comments
-// (see 0098_auto_verify_popular.sql).
-export function VerifiedDebateBadge({ className = "" }: { className?: string }) {
+// A verified TOPIC: it stayed in the top 2% of heat for 3 of 4 weeks, and
+// it loses the badge after 8 cold weeks (see 0107_topic_heat.sql).
+export function VerifiedDebateBadge({ className = "", since }: { className?: string; since?: string | null }) {
+  const sinceLabel = since
+    ? new Date(since).toLocaleDateString(undefined, { month: "short", year: "numeric" })
+    : null;
   return (
     <span
-      title="Verified debate - this one blew up"
+      title="Verified topic - it's stayed hot for weeks"
       className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${className}`}
       style={{ backgroundColor: "var(--accent-soft)", color: "var(--accent)" }}
     >
@@ -14,7 +17,28 @@ export function VerifiedDebateBadge({ className = "" }: { className?: string }) 
         />
         <path d="M8.5 12.2l2.3 2.3 4.7-4.7" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      Verified debate
+      Verified topic{sinceLabel ? ` · since ${sinceLabel}` : ""}
+    </span>
+  );
+}
+
+export function TrendingBadge({ className = "" }: { className?: string }) {
+  return (
+    <span
+      title="One of the hottest debates right now"
+      className={`inline-flex items-center gap-1 rounded-full bg-orange-500/15 px-2.5 py-1 text-xs font-bold text-orange-500 ${className}`}
+    >
+      🔥 Trending
+    </span>
+  );
+}
+
+export function AngleChip({ angle, className = "" }: { angle: string; className?: string }) {
+  return (
+    <span
+      className={`inline-flex items-center rounded-full border border-border px-2.5 py-1 text-xs font-semibold text-text-secondary ${className}`}
+    >
+      Angle: {angle}
     </span>
   );
 }

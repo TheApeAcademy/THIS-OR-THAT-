@@ -904,6 +904,8 @@ export type Database = {
         Row: {
           ai_opinion: string | null
           ai_opinion_generated_at: string | null
+          angle: string | null
+          angle_key: string
           caption: string | null
           category_id: string | null
           comment_count: number
@@ -914,11 +916,13 @@ export type Database = {
           expires_at: string | null
           final_result_notified_at: string | null
           fun_fact: string | null
+          heat: number
           id: string
           is_anonymous: boolean
           is_onboarding: boolean
           is_sponsored: boolean
           like_count: number
+          parent_id: string | null
           pinned_at: string | null
           post_type: string
           prompt: string | null
@@ -928,6 +932,8 @@ export type Database = {
           sponsor_label: string | null
           status: string
           subject: string | null
+          topic_key: string | null
+          trending_since: string | null
           verified_at: string | null
           view_count: number
           visibility: string
@@ -937,6 +943,8 @@ export type Database = {
         Insert: {
           ai_opinion?: string | null
           ai_opinion_generated_at?: string | null
+          angle?: string | null
+          angle_key?: string
           caption?: string | null
           category_id?: string | null
           comment_count?: number
@@ -947,11 +955,13 @@ export type Database = {
           expires_at?: string | null
           final_result_notified_at?: string | null
           fun_fact?: string | null
+          heat?: number
           id?: string
           is_anonymous?: boolean
           is_onboarding?: boolean
           is_sponsored?: boolean
           like_count?: number
+          parent_id?: string | null
           pinned_at?: string | null
           post_type?: string
           prompt?: string | null
@@ -961,6 +971,8 @@ export type Database = {
           sponsor_label?: string | null
           status?: string
           subject?: string | null
+          topic_key?: string | null
+          trending_since?: string | null
           verified_at?: string | null
           view_count?: number
           visibility?: string
@@ -969,6 +981,8 @@ export type Database = {
         Update: {
           ai_opinion?: string | null
           ai_opinion_generated_at?: string | null
+          angle?: string | null
+          angle_key?: string
           caption?: string | null
           category_id?: string | null
           comment_count?: number
@@ -979,11 +993,13 @@ export type Database = {
           expires_at?: string | null
           final_result_notified_at?: string | null
           fun_fact?: string | null
+          heat?: number
           id?: string
           is_anonymous?: boolean
           is_onboarding?: boolean
           is_sponsored?: boolean
           like_count?: number
+          parent_id?: string | null
           pinned_at?: string | null
           post_type?: string
           prompt?: string | null
@@ -993,6 +1009,8 @@ export type Database = {
           sponsor_label?: string | null
           status?: string
           subject?: string | null
+          topic_key?: string | null
+          trending_since?: string | null
           verified_at?: string | null
           view_count?: number
           visibility?: string
@@ -1011,6 +1029,13 @@ export type Database = {
             columns: ["creator_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comparisons_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "comparisons"
             referencedColumns: ["id"]
           },
           {
@@ -2919,6 +2944,15 @@ export type Database = {
           similarity: number
         }[]
       }
+      find_topic_conflict: {
+        Args: {
+          p_angle?: string
+          p_labels: string[]
+          p_post_type?: string
+          p_prompt?: string
+        }
+        Returns: Json
+      }
       get_admin_daily_stats: {
         Args: { p_days?: number }
         Returns: {
@@ -3138,6 +3172,7 @@ export type Database = {
         Returns: undefined
       }
       my_comparison_ids: { Args: { p_ids: string[] }; Returns: string[] }
+      normalize_topic_text: { Args: { p: string }; Returns: string }
       owns_comparison: { Args: { p_comparison_id: string }; Returns: boolean }
       recent_comment_count: { Args: { p_user_id: string }; Returns: number }
       recent_comparison_count: {
@@ -3192,6 +3227,10 @@ export type Database = {
       sweep_expired_comparisons: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      topic_key_for: {
+        Args: { p_labels: string[]; p_post_type?: string; p_prompt?: string }
+        Returns: string
       }
     }
     Enums: {

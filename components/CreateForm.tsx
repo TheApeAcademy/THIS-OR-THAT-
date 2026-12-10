@@ -12,6 +12,7 @@ import {
   type ComparisonVisibility,
   type PostType,
   type SimilarComparison,
+  type DuplicateTopic,
 } from "@/lib/actions/createComparison";
 import { PLAY_SUBJECTS } from "@/lib/playFeed";
 import { Button } from "@/components/ui/Button";
@@ -136,6 +137,8 @@ export function CreateForm({ categories, anonymousMode = false }: { categories: 
   const [error, setError] = useState<string | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [similar, setSimilar] = useState<SimilarComparison[] | null>(null);
+  const [duplicate, setDuplicate] = useState<DuplicateTopic | null>(null);
+  const [angle, setAngle] = useState("");
   const [checkingSimilar, setCheckingSimilar] = useState(false);
   const [dismissedSimilarFor, setDismissedSimilarFor] = useState<string | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
@@ -206,7 +209,7 @@ export function CreateForm({ categories, anonymousMode = false }: { categories: 
     // Skip for hot takes (no real "question" text to compare) and skip
     // re-checking once the user has already seen and dismissed this exact
     // prompt's similar-debates warning.
-    if (!isHotTake && prompt.trim() && prompt.trim() !== dismissedSimilarFor) {
+    if (!duplicate && !isHotTake && prompt.trim() && prompt.trim() !== dismissedSimilarFor) {
       setCheckingSimilar(true);
       const found = await checkSimilarComparisonsAction(prompt).catch(() => []);
       setCheckingSimilar(false);
@@ -251,8 +254,14 @@ export function CreateForm({ categories, anonymousMode = false }: { categories: 
         sensitiveContent,
         isAnonymous,
         postType,
+        angle: duplicate ? angle.trim() || null : null,
       });
 
+      if (result.error !== undefined && result.duplicate) {
+        setDuplicate(result.duplicate);
+        setError(result.duplicateIsAngle ? result.error : null);
+        return;
+      }
       if (result.error !== undefined) throw new Error(result.error);
       track("debate_created");
       router.push(`/comparison/${result.id}`);
@@ -378,6 +387,47 @@ export function CreateForm({ categories, anonymousMode = false }: { categories: 
                 </Button>
                 <Button size="sm" variant="secondary" onClick={() => setAiSuggestion(null)}>
                   Keep mine
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {duplicate && (
+            <div className="space-y-3 rounded-2xl border border-accent/40 bg-accent-soft/40 p-3">
+              <div>
+                <p className="text-sm font-bold text-text-primary">
+                  This one&apos;s already live {duplicate.verified ? "✓" : duplicate.trending ? "🔥" : ""}
+                </p>
+                <p className="text-xs text-text-secondary">
+                  {duplicate.prompt || "Same matchup"}
+                  {duplicate.angle ? ` · ${duplicate.angle}` : ""} · {duplicate.votes} votes. One debate per topic keeps
+                  the votes in one place.
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <a
+                  href={`/comparison/${duplicate.id}`}
+                  className="tap-scale flex-1 rounded-full bg-accent py-2 text-center text-sm font-semibold text-white"
+                >
+                  Vote / repost it
+                </a>
+              </div>
+              <div className="space-y-1.5">
+                <p className="text-xs font-semibold text-text-primary">Or add your own angle</p>
+                <input
+                  value={angle}
+                  onChange={(e) => setAngle(e.target.value)}
+                  maxLength={60}
+                  placeholder="e.g. career goals only, prime vs prime, in 2026"
+                  className="w-full rounded-lg bg-surface px-3 py-2 text-sm text-text-primary focus:outline-none"
+                />
+                <Button
+                  size="sm"
+                  className="w-full"
+                  onClick={handleSubmit}
+                  disabled={angle.trim().length < 2 || isSubmitting}
+                >
+                  Post as a new angle
                 </Button>
               </div>
             </div>

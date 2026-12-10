@@ -54,8 +54,12 @@ export interface FeedComparisonData {
   repostedBy: string | null;
   hashtags: string[];
   isSponsored: boolean;
-  /** Auto-verified once it got popular. */
+  /** Verified topic: stayed hot for weeks (see 0107). */
   verified: boolean;
+  /** One of the hottest debates right now. */
+  trending: boolean;
+  /** Set when this debate is an angle on a bigger topic ("career goals only"). */
+  angle: string | null;
   sponsorLabel: string | null;
   createdAt: string;
   isPinned: boolean;
@@ -80,6 +84,8 @@ export interface RawFeedComparison {
   comparison_hashtags?: { hashtags: { tag: string } | null }[];
   is_anonymous?: boolean;
   verified_at?: string | null;
+  trending_since?: string | null;
+  angle?: string | null;
   creator: {
     id: string;
     username: string;
@@ -156,6 +162,8 @@ export function toFeedComparisonData(
     hashtags: (raw.comparison_hashtags ?? []).map((ch) => ch.hashtags?.tag).filter((tag): tag is string => !!tag),
     isSponsored: raw.is_sponsored ?? false,
     verified: !!raw.verified_at,
+    trending: !!raw.trending_since,
+    angle: raw.angle ?? null,
     sponsorLabel: raw.sponsor_label ?? null,
     createdAt: raw.created_at,
     isPinned: !!raw.pinned_at,

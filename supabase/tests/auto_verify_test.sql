@@ -14,19 +14,10 @@ begin
 end $$;
 reset role;
 
--- Counters are maintained by definer triggers in real life; simulate that.
-update public.comparisons set vote_count = 249, comment_count = 10 where id = '70000000-0000-0000-0000-000000000001';
+-- Big counters alone no longer verify (heat over weeks does - see topic_heat_test).
+update public.comparisons set vote_count = 999, comment_count = 99 where id = '70000000-0000-0000-0000-000000000001';
 do $$ begin
-  assert (select verified_at from public.comparisons where id = '70000000-0000-0000-0000-000000000001') is null, 'verified too early';
-end $$;
-update public.comparisons set vote_count = 250 where id = '70000000-0000-0000-0000-000000000001';
-do $$ begin
-  assert (select verified_at from public.comparisons where id = '70000000-0000-0000-0000-000000000001') is not null, 'not verified at threshold';
-  assert (select count(*) from public.notifications where recipient_id = '00000000-0000-0000-0000-0000000000d1' and type = 'debate_verified') = 1, 'creator not notified';
-end $$;
-update public.comparisons set vote_count = 251 where id = '70000000-0000-0000-0000-000000000001';
-do $$ begin
-  assert (select count(*) from public.notifications where type = 'debate_verified' and entity_id = '70000000-0000-0000-0000-000000000001') = 1, 'notified twice';
+  assert (select verified_at from public.comparisons where id = '70000000-0000-0000-0000-000000000001') is null, 'one-shot rule still verifying';
 end $$;
 \echo auto_verify_test: ok
 

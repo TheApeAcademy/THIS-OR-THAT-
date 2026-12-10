@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { ComparisonCard, type ComparisonCardData } from "@/components/ComparisonCard";
 import { PrivatePickToggle } from "@/components/PrivatePickToggle";
-import { VerifiedDebateBadge } from "@/components/VerifiedDebateBadge";
+import { AngleChip, TrendingBadge, VerifiedDebateBadge } from "@/components/VerifiedDebateBadge";
 import { SideSplitComments, type SideData } from "@/components/SideSplitComments";
 import { ReportButton } from "@/components/ReportButton";
 import { ShareSheet } from "@/components/ShareSheet";
@@ -44,8 +44,14 @@ interface ComparisonDetailProps {
   rivalry?: RivalryRecord | null;
   isAdmin?: boolean;
   isSponsored?: boolean;
-  /** Auto-verified after getting popular. */
+  /** Verified topic (sustained heat, see 0107). */
   verified?: boolean;
+  verifiedSince?: string | null;
+  trending?: boolean;
+  /** This debate is an angle on a bigger topic. */
+  angle?: string | null;
+  parentTopic?: { id: string; prompt: string | null } | null;
+  angles?: { id: string; angle: string; votes: number }[];
   /** Trivia explanation / fun fact, revealed after voting. */
   funFact?: string | null;
   sponsorLabel?: string | null;
@@ -73,6 +79,11 @@ export function ComparisonDetail({
   isAdmin = false,
   isSponsored = false,
   verified = false,
+  verifiedSince = null,
+  trending = false,
+  angle = null,
+  parentTopic = null,
+  angles = [],
   funFact = null,
   sponsorLabel = null,
   initialAiOpinion = null,
@@ -105,10 +116,20 @@ export function ComparisonDetail({
 
   return (
     <div className="mx-auto max-w-md space-y-4 px-4 py-4">
-      {verified && (
-        <div className="flex justify-center">
-          <VerifiedDebateBadge />
+      {(verified || trending || angle) && (
+        <div className="flex flex-wrap justify-center gap-2">
+          {verified && <VerifiedDebateBadge since={verifiedSince} />}
+          {trending && <TrendingBadge />}
+          {angle && <AngleChip angle={angle} />}
         </div>
+      )}
+      {parentTopic && (
+        <a
+          href={`/comparison/${parentTopic.id}`}
+          className="block text-center text-xs text-text-secondary underline-offset-2 hover:underline"
+        >
+          An angle on: <span className="font-semibold text-text-primary">{parentTopic.prompt || "the original debate"}</span> →
+        </a>
       )}
       {rivalry && (
         <div className="flex items-center justify-center gap-2 rounded-full border border-border bg-surface-raised px-4 py-2 text-sm font-semibold text-text-primary">
@@ -121,6 +142,23 @@ export function ComparisonDetail({
           {rivalry.ties > 0 && (
             <span className="text-xs font-normal text-text-secondary">({rivalry.ties} tied)</span>
           )}
+        </div>
+      )}
+
+      {angles.length > 0 && (
+        <div className="space-y-1.5">
+          <p className="text-xs font-semibold text-text-secondary">More angles on this topic</p>
+          <div className="flex flex-wrap gap-1.5">
+            {angles.map((a) => (
+              <a
+                key={a.id}
+                href={`/comparison/${a.id}`}
+                className="tap-scale rounded-full border border-border px-2.5 py-1 text-xs font-semibold text-text-primary"
+              >
+                {a.angle} <span className="text-text-secondary">· {a.votes}</span>
+              </a>
+            ))}
+          </div>
         </div>
       )}
 

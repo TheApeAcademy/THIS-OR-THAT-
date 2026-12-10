@@ -17,6 +17,10 @@ interface RawComparisonDetailRow extends RawComparisonWithOptions {
   created_at: string;
   is_anonymous: boolean;
   verified_at: string | null;
+  trending_since: string | null;
+  angle: string | null;
+  parent_id: string | null;
+  parent: { id: string; prompt: string | null } | null;
   fun_fact: string | null;
   comment_count: number;
   repost_count: number;
@@ -36,7 +40,7 @@ export default async function ComparisonPage({ params }: { params: Promise<{ id:
     supabase
       .from("comparisons")
       .select(
-        "id, prompt, creator_id, created_at, is_anonymous, verified_at, fun_fact, view_count, comment_count, repost_count, ai_opinion, post_type, is_sponsored, sponsor_label, comparison_hashtags(hashtags(tag)), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, media_url, media_type, vote_count, claimed_by, statement, claimant:profiles!comparison_options_claimed_by_fkey(username, avatar_url, profile_photo_url))"
+        "id, prompt, creator_id, created_at, is_anonymous, verified_at, trending_since, angle, parent_id, parent:comparisons!comparisons_parent_id_fkey(id, prompt), fun_fact, view_count, comment_count, repost_count, ai_opinion, post_type, is_sponsored, sponsor_label, comparison_hashtags(hashtags(tag)), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, media_url, media_type, vote_count, claimed_by, statement, claimant:profiles!comparison_options_claimed_by_fkey(username, avatar_url, profile_photo_url))"
       )
       .eq("id", id)
       .single<RawComparisonDetailRow>(),
@@ -86,6 +90,18 @@ export default async function ComparisonPage({ params }: { params: Promise<{ id:
   const isOwner =
     comparison.creator_id === user.id ||
     (comparison.is_anonymous && !!(await supabase.rpc("owns_comparison", { p_comparison_id: id })).data);
+
+  // Angles people have added on this topic, hottest first.
+  const { data: angleRows } = comparison.parent_id
+    ? { data: [] }
+    : await supabase
+        .from("comparisons")
+        .select("id, angle, vote_count")
+        .eq("parent_id", id)
+        .eq("status", "active")
+        .order("heat", { ascending: false })
+        .order("vote_count", { ascending: false })
+        .limit(6);
 
   // Typo window: 10 minutes after posting, until the first vote lands.
   const editDeadline = new Date(comparison.created_at).getTime() + 10 * 60_000;
@@ -160,6 +176,11 @@ export default async function ComparisonPage({ params }: { params: Promise<{ id:
       rivalry={rivalry}
       isAdmin={isAdmin}
       verified={!!comparison.verified_at}
+      verifiedSince={comparison.verified_at}
+      trending={!!comparison.trending_since}
+      angle={comparison.angle}
+      parentTopic={comparison.parent}
+      angles={(angleRows ?? []).map((a) => ({ id: a.id, angle: a.angle ?? "", votes: a.vote_count }))}
       funFact={comparison.fun_fact}
       isSponsored={comparison.is_sponsored ?? false}
       sponsorLabel={comparison.sponsor_label ?? null}

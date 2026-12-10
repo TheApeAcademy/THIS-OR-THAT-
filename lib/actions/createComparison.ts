@@ -23,6 +23,28 @@ export interface CreateComparisonInput {
   postType?: PostType;
   /** Post without your name. The author is stored privately (see 0097). */
   isAnonymous?: boolean;
+  /** A new angle on a topic that's already live ("career goals only"). */
+  angle?: string | null;
+}
+
+/** The live debate that already covers this topic (see 0107). */
+export interface DuplicateTopic {
+  id: string;
+  prompt: string | null;
+  angle: string | null;
+  verified: boolean;
+  trending: boolean;
+  votes: number;
+}
+
+class DuplicateTopicError extends Error {
+  constructor(public duplicate: DuplicateTopic, public isAngle: boolean) {
+    super(
+      isAngle
+        ? "That angle is already being debated - jump in there, or try a different angle."
+        : "This debate is already live. Vote on it, repost it, or add your own angle."
+    );
+  }
 }
 
 const MAX_LABEL_LENGTH = 60;
@@ -88,12 +110,17 @@ export async function checkSimilarComparisonsAction(prompt: string): Promise<Sim
 
 // Production builds replace thrown server-action messages with a generic
 // one, so user-facing errors are returned, not thrown.
-export type CreateComparisonResult = { id: string; error?: undefined } | { id?: undefined; error: string };
+export type CreateComparisonResult =
+  | { id: string; error?: undefined }
+  | { id?: undefined; error: string; duplicate?: DuplicateTopic; duplicateIsAngle?: boolean };
 
 export async function createComparisonAction(input: CreateComparisonInput): Promise<CreateComparisonResult> {
   try {
     return { id: await createComparison(input) };
   } catch (e) {
+    if (e instanceof DuplicateTopicError) {
+      return { error: e.message, duplicate: e.duplicate, duplicateIsAngle: e.isAngle };
+    }
     return { error: e instanceof Error ? e.message : "Something went wrong." };
   }
 }
@@ -146,6 +173,22 @@ async function createComparison(input: CreateComparisonInput): Promise<string> {
     expiresAt = parsed.toISOString();
   }
 
+  // One live debate per topic (and per angle of it). Followers-only posts
+  // are your own circle, so they're exempt.
+  const angle = input.angle?.trim().slice(0, 60) || null;
+  let parentId: string | null = null;
+  if ((input.visibility ?? "public") === "public") {
+    const { data: topic } = await supabase.rpc("find_topic_conflict", {
+      p_labels: labels,
+      p_prompt: prompt ?? undefined,
+      p_post_type: input.postType ?? "this_or_that",
+      p_angle: angle ?? undefined,
+    });
+    const t = topic as { conflict: DuplicateTopic | null; root_id: string | null } | null;
+    if (t?.conflict) throw new DuplicateTopicError(t.conflict, !!angle);
+    if (angle && t?.root_id) parentId = t.root_id;
+  }
+
   const funFact = input.funFact?.trim().slice(0, MAX_FUN_FACT_LENGTH) || null;
   const subject = input.subject?.trim() || null;
   const correctSide =
@@ -179,6 +222,8 @@ async function createComparison(input: CreateComparisonInput): Promise<string> {
       visibility: isAnonymous ? "public" : (input.visibility ?? "public"),
       sensitive_content: input.sensitiveContent ?? false,
       post_type: input.postType ?? "this_or_that",
+      parent_id: parentId,
+      angle: parentId ? angle : null,
     })
     .select("id")
     .single();
