@@ -2,11 +2,12 @@
 
 import { useEffect } from "react";
 import { Button } from "@/components/ui/Button";
+import { StateTitle, TippedSplit } from "@/components/ui/StateArt";
 import { reportClientError } from "@/lib/reportClientError";
 
 export function ErrorScreen({
-  title = "Something went wrong",
-  message = "That didn't work. Your data is safe - try again.",
+  title = "That didn't load.",
+  message = "Something went wrong on our side. Your votes are safe.",
   onRetry,
   error,
 }: {
@@ -24,11 +25,12 @@ export function ErrorScreen({
   }, [error]);
 
   return (
-    <div className="flex h-full min-h-[50vh] flex-col items-center justify-center gap-3 px-8 text-center">
-      <p className="text-xl font-semibold text-text-primary">{title}</p>
-      <p className="text-sm text-text-secondary">{message}</p>
+    <div className="mx-auto flex h-full min-h-[60vh] w-full max-w-sm flex-col items-center justify-center gap-3 px-6 text-center">
+      <TippedSplit className="mb-5" />
+      <StateTitle text={title} />
+      <p className="text-[15px] leading-relaxed text-text-secondary">{message}</p>
       {onRetry && (
-        <Button variant="secondary" onClick={onRetry} className="mt-2">
+        <Button onClick={onRetry} className="mt-4 w-full !bg-this !text-this-contrast">
           Try again
         </Button>
       )}

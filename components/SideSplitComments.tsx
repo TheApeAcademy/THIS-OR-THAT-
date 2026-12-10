@@ -6,7 +6,6 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { clsx } from "clsx";
 import { Avatar } from "@/components/ui/Avatar";
-import { Button } from "@/components/ui/Button";
 import { MentionText } from "@/components/MentionText";
 import { HeartIcon } from "@/components/ui/icons";
 import { ReportButton } from "@/components/ReportButton";

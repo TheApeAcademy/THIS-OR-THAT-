@@ -27,8 +27,16 @@ export function OfflineVoteSync() {
   if (!syncing && pending === 0) return null;
 
   return (
-    <div className="glass fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-full px-4 py-2 text-xs font-semibold text-text-secondary shadow-lg">
-      {syncing ? "Syncing votes…" : `${pending} vote${pending === 1 ? "" : "s"} waiting to sync`}
+    <div
+      className="fixed inset-x-3 z-50 mx-auto flex max-w-md items-center gap-2.5 rounded-full bg-surface-raised px-4 py-2.5"
+      style={{ top: "calc(var(--safe-top) + 8px)" }}
+      role="status"
+    >
+      <span className={syncing ? "h-2 w-2 animate-pulse rounded-full bg-accent" : "h-2 w-2 rounded-full bg-danger"} />
+      <span className="flex-1 text-[13px] text-text-primary">
+        {syncing ? "Back online. Syncing your votes…" : "You're offline. Votes will sync later."}
+      </span>
+      {!syncing && <span className="label-mono text-text-muted">{pending} queued</span>}
     </div>
   );
 }

@@ -20,7 +20,9 @@ import { Toggle } from "@/components/ui/Toggle";
 import { CreateDuelForm } from "@/components/CreateDuelForm";
 import { CreatePreview } from "@/components/CreatePreview";
 import { StockPhotoPicker } from "@/components/StockPhotoPicker";
-import { CameraIcon } from "@/components/ui/icons";
+import { CameraIcon, SparkleIcon } from "@/components/ui/icons";
+import { resolveLayout } from "@/components/poll/PollOptions";
+import type { PollLayout } from "@/lib/pollLayout";
 
 interface Category {
   id: string;
@@ -81,12 +83,28 @@ async function uploadClip(file: File): Promise<string> {
 const MIN_OPTIONS = 2;
 const MAX_OPTIONS = 8;
 
+// Poll covers 2-8 options (stored as multi_choice above 2); Duel is its
+// own form. Create.dc.html: Poll · Hot take · Ranked · Duel.
 const POST_TYPES: { value: PostType; label: string; description: string }[] = [
-  { value: "this_or_that", label: "This or That", description: "The classic — pick one." },
-  { value: "multi_choice", label: "Multi-choice", description: "Up to 8 options." },
+  { value: "this_or_that", label: "Poll", description: "Pick one - 2 to 8 options." },
   { value: "hot_take", label: "Hot take", description: "One statement, agree or disagree." },
-  { value: "ranked_choice", label: "Ranked choice", description: "Voters rank every option." },
+  { value: "ranked_choice", label: "Ranked", description: "Voters rank every option." },
 ];
+
+const LAYOUT_CHOICES: { value: PollLayout; label: string; glyph: string; hint: string }[] = [
+  { value: "auto", label: "Auto", glyph: "A", hint: "" },
+  { value: "grid", label: "Grid", glyph: "▦", hint: "Equal 2-column grid. Best for 3–4 photos." },
+  { value: "mosaic", label: "Mosaic", glyph: "▚", hint: "One hero tile and smaller ones. Photo polls only - every option needs a photo." },
+  { value: "carousel", label: "Carousel", glyph: "⇆", hint: "Next option bleeds in from the right. Swipe or tap the arrow." },
+  { value: "bars", label: "Bars", glyph: "☰", hint: "Text list that fills as results come in. Good for text-only or 5+ options." },
+];
+const LAYOUT_HINTS: Record<string, string> = {
+  split: "Two halves, swipe to vote.",
+  grid: "Equal 2-column grid. Best for 3–4 photos.",
+  mosaic: "One hero tile and smaller ones. Photo polls only.",
+  carousel: "Next option bleeds in from the right. Swipe or tap the arrow.",
+  bars: "Text list that fills as results come in.",
+};
 
 const EXPIRY_OPTIONS = [
   { label: "No limit", hours: null },
@@ -113,7 +131,15 @@ async function uploadImage(file: File): Promise<string> {
   return data.publicUrl;
 }
 
-export function CreateForm({ categories, anonymousMode = false }: { categories: Category[]; anonymousMode?: boolean }) {
+export function CreateForm({
+  categories,
+  anonymousMode = false,
+  username = null,
+}: {
+  categories: Category[];
+  anonymousMode?: boolean;
+  username?: string | null;
+}) {
   const router = useRouter();
   const makeKey = useId();
   const [mode, setMode] = useState<"comparison" | "duel">("comparison");
@@ -144,6 +170,7 @@ export function CreateForm({ categories, anonymousMode = false }: { categories: 
   const [aiLoading, setAiLoading] = useState(false);
   const [aiSuggestion, setAiSuggestion] = useState<string | null>(null);
   const [aiError, setAiError] = useState<string | null>(null);
+  const [pollLayout, setPollLayout] = useState<PollLayout>("auto");
 
   const selectedCategory = useMemo(() => categories.find((c) => c.id === categoryId), [categories, categoryId]);
   const isTriviaCategory = selectedCategory?.slug === "trivia";
@@ -151,7 +178,8 @@ export function CreateForm({ categories, anonymousMode = false }: { categories: 
 
   const trimmedLabels = options.map((o) => o.label.trim());
   const allFilled = trimmedLabels.every((l) => l.length > 0);
-  const noDuplicates = new Set(trimmedLabels.map((l) => l.toLowerCase())).size === trimmedLabels.length;
+  const filledLabels = trimmedLabels.filter(Boolean).map((l) => l.toLowerCase());
+  const noDuplicates = new Set(filledLabels).size === filledLabels.length;
   const triviaValid = !isTriviaCategory || !isTrivia || (funFact.trim().length > 0 && correctIndex !== null);
   const canSubmit = isHotTake
     ? hotTakeStatement.trim().length > 0 && !isSubmitting
@@ -253,8 +281,9 @@ export function CreateForm({ categories, anonymousMode = false }: { categories: 
         visibility,
         sensitiveContent,
         isAnonymous,
-        postType,
+        postType: postType === "this_or_that" && options.length > 2 ? "multi_choice" : postType,
         angle: duplicate ? angle.trim() || null : null,
+        pollLayout: postType === "ranked_choice" || isHotTake ? "auto" : pollLayout,
       });
 
       if (result.error !== undefined && result.duplicate) {
@@ -271,110 +300,115 @@ export function CreateForm({ categories, anonymousMode = false }: { categories: 
     }
   };
 
-  return (
-    <div className="mx-auto max-w-md space-y-5 px-4 py-4">
-      <h1 className="page-title">Create</h1>
+  const n = options.length;
+  const everyHasPhoto = options.every((o) => o.file || o.stockImageUrl);
+  const layoutAllowed = (l: PollLayout) =>
+    l === "auto" || l === "bars" || (l === "grid" && n >= 3 && n <= 6) || (l === "mosaic" && n >= 3 && n <= 6 && everyHasPhoto) || (l === "carousel" && n >= 3);
+  const effectiveLayout = resolveLayout(
+    layoutAllowed(pollLayout) ? pollLayout : "auto",
+    options.map((o) => ({ imageUrl: o.file || o.stockImageUrl ? "x" : null }))
+  );
+  const layoutHint =
+    (pollLayout === "auto" ? `Auto → ${effectiveLayout}. ` : "") + (LAYOUT_HINTS[effectiveLayout] ?? "");
+  const canPreview = canSubmit && !checkingSimilar;
+  const primaryAction = () => (isHotTake ? handleSubmit() : setPreviewOpen(true));
 
-      <div className="flex gap-2 rounded-full bg-surface p-1">
-        <button
-          type="button"
-          onClick={() => setMode("comparison")}
-          className={`flex-1 rounded-full py-2 text-sm font-semibold transition-colors ${
-            mode === "comparison" ? "bg-accent text-accent-contrast" : "text-text-secondary"
-          }`}
-        >
-          Comparison
+  return (
+    <div className="mx-auto max-w-md px-4 pb-8">
+      <div
+        className="sticky top-0 z-20 -mx-4 flex items-center justify-between gap-2 bg-background/90 px-4 pb-3 backdrop-blur-xl"
+        style={{ paddingTop: "calc(var(--safe-top) * 0 + 12px)" }}
+      >
+        <button type="button" onClick={() => router.back()} className="tap-scale text-base text-text-secondary">
+          Cancel
         </button>
-        <button
-          type="button"
-          onClick={() => setMode("duel")}
-          className={`flex-1 rounded-full py-2 text-sm font-semibold transition-colors ${
-            mode === "duel" ? "bg-accent text-accent-contrast" : "text-text-secondary"
-          }`}
-        >
-          Duel
-        </button>
+        <div className="flex gap-0.5 rounded-full bg-surface-raised p-1">
+          {POST_TYPES.map((t) => (
+            <button
+              key={t.value}
+              type="button"
+              title={t.description}
+              onClick={() => {
+                setMode("comparison");
+                setPostType(t.value);
+              }}
+              className={clsx(
+                "tap-scale whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-medium transition-colors",
+                mode === "comparison" && postType === t.value ? "bg-this text-this-contrast" : "text-text-secondary"
+              )}
+            >
+              {t.label}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => setMode("duel")}
+            className={clsx(
+              "tap-scale whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-medium transition-colors",
+              mode === "duel" ? "bg-this text-this-contrast" : "text-text-secondary"
+            )}
+          >
+            Duel
+          </button>
+        </div>
+        {mode === "duel" ? (
+          <span className="w-[42px]" aria-hidden />
+        ) : (
+          <button
+            type="button"
+            onClick={primaryAction}
+            disabled={!canPreview}
+            className="tap-scale text-base font-semibold text-accent disabled:opacity-35"
+          >
+            {isSubmitting ? "…" : "Post"}
+          </button>
+        )}
       </div>
 
       {mode === "duel" ? (
-        <CreateDuelForm categories={categories} />
-      ) : (
-        <>
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-        {POST_TYPES.map((t) => (
-          <button
-            key={t.value}
-            type="button"
-            onClick={() => setPostType(t.value)}
-            title={t.description}
-            className={`tap-scale shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium ${
-              postType === t.value
-                ? "border-accent bg-accent text-accent-contrast"
-                : "border-border text-text-secondary"
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-
-      {categories.length > 0 && !isHotTake && (
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-          {categories.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => setCategoryId(c.id)}
-              className={`tap-scale shrink-0 rounded-full border px-3.5 py-2 text-sm font-semibold ${
-                categoryId === c.id
-                  ? "border-accent bg-accent/15 text-accent"
-                  : "border-border text-text-secondary"
-              }`}
-            >
-              {c.emoji} {c.label}
-            </button>
-          ))}
+        <div className="pt-2">
+          <CreateDuelForm categories={categories} />
         </div>
-      )}
-
-      {isHotTake ? (
-        <textarea
-          value={hotTakeStatement}
-          onChange={(e) => setHotTakeStatement(e.target.value)}
-          placeholder="State your hot take…"
-          maxLength={200}
-          rows={3}
-          className="w-full resize-none rounded-md border border-border bg-surface px-3 py-2.5 text-text-primary outline-none focus:border-accent"
-        />
       ) : (
-        <>
-          <input
-            value={prompt}
-            onChange={(e) => {
-              setPrompt(e.target.value);
-              setAiSuggestion(null);
-              setSimilar(null);
-            }}
-            placeholder="Question (optional)"
-            maxLength={200}
-            className="w-full rounded-md border border-border bg-surface px-3 py-2.5 text-text-primary outline-none focus:border-accent"
-          />
-
-          {prompt.trim().length > 0 && trimmedLabels.filter(Boolean).length >= 2 && !aiSuggestion && (
-            <button
-              type="button"
-              onClick={improveQuestion}
-              disabled={aiLoading}
-              className="tap-scale text-xs font-semibold text-accent disabled:opacity-50"
-            >
-              {aiLoading ? "Thinking…" : "✨ Improve my question"}
-            </button>
+        <div className="space-y-5 pt-3">
+          {isHotTake ? (
+            <AutoGrowTextarea
+              value={hotTakeStatement}
+              onChange={setHotTakeStatement}
+              placeholder="State your hot take…"
+              maxLength={200}
+            />
+          ) : (
+            <div>
+              <AutoGrowTextarea
+                value={prompt}
+                onChange={(v) => {
+                  setPrompt(v);
+                  setAiSuggestion(null);
+                  setSimilar(null);
+                }}
+                placeholder="Ask something…"
+                maxLength={200}
+              />
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={improveQuestion}
+                  disabled={aiLoading || !prompt.trim() || trimmedLabels.filter(Boolean).length < 2}
+                  title={!prompt.trim() ? "Write a question and two options first" : undefined}
+                  className="tap-scale inline-flex items-center gap-1.5 rounded-full bg-surface-raised px-3 py-1.5 text-[13px] font-semibold text-accent disabled:opacity-45"
+                >
+                  <SparkleIcon size={12} /> {aiLoading ? "Thinking…" : "Improve with AI"}
+                </button>
+              </div>
+            </div>
           )}
+
           {aiError && <p className="text-xs text-text-secondary">{aiError}</p>}
           {aiSuggestion && aiSuggestion !== prompt.trim() && (
-            <div className="space-y-2 rounded-lg border border-border bg-surface p-3">
-              <p className="text-xs font-semibold text-text-secondary">Suggested rewrite</p>
-              <p className="text-sm text-text-primary">{aiSuggestion}</p>
+            <div className="space-y-2.5 rounded-[20px] bg-surface-raised p-4">
+              <p className="label-mono text-accent">Suggested rewrite</p>
+              <p className="text-[15px] text-text-primary">{aiSuggestion}</p>
               <div className="flex gap-2">
                 <Button
                   size="sm"
@@ -393,40 +427,33 @@ export function CreateForm({ categories, anonymousMode = false }: { categories: 
           )}
 
           {duplicate && (
-            <div className="space-y-3 rounded-2xl border border-accent/40 bg-accent-soft/40 p-3">
+            <div className="space-y-3 rounded-[20px] bg-surface-raised p-4">
               <div>
-                <p className="text-sm font-semibold text-text-primary">
-                  This one&apos;s already live {duplicate.verified ? "✓" : duplicate.trending ? "🔥" : ""}
+                <p className="text-lg font-semibold text-text-primary">
+                  Already <span className="serif-or">live</span> {duplicate.verified ? "✓" : ""}
                 </p>
-                <p className="text-xs text-text-secondary">
+                <p className="mt-1 text-sm text-text-secondary">
                   {duplicate.prompt || "Same matchup"}
-                  {duplicate.angle ? ` · ${duplicate.angle}` : ""} · {duplicate.votes} votes. One debate per topic keeps
-                  the votes in one place.
+                  {duplicate.angle ? ` · ${duplicate.angle}` : ""}. One debate per topic keeps the votes in one place.
                 </p>
+                <p className="label-mono mt-1.5 text-text-muted">{duplicate.votes.toLocaleString()} votes</p>
               </div>
-              <div className="flex gap-2">
-                <a
-                  href={`/comparison/${duplicate.id}`}
-                  className="tap-scale flex-1 rounded-full bg-accent py-2 text-center text-sm font-semibold text-white"
-                >
-                  Vote / repost it
-                </a>
-              </div>
-              <div className="space-y-1.5">
-                <p className="text-xs font-semibold text-text-primary">Or add your own angle</p>
+              <a
+                href={`/comparison/${duplicate.id}`}
+                className="tap-scale flex h-11 items-center justify-center rounded-full bg-this text-sm font-semibold text-this-contrast"
+              >
+                Vote / repost it
+              </a>
+              <div className="space-y-2">
+                <p className="label-mono text-text-muted">Or add your own angle</p>
                 <input
                   value={angle}
                   onChange={(e) => setAngle(e.target.value)}
                   maxLength={60}
                   placeholder="e.g. career goals only, prime vs prime, in 2026"
-                  className="w-full rounded-lg bg-surface px-3 py-2 text-sm text-text-primary focus:outline-none"
+                  className="h-11 w-full rounded-[14px] border border-border bg-surface px-3.5 text-sm text-text-primary outline-none placeholder:text-text-muted focus:border-accent"
                 />
-                <Button
-                  size="sm"
-                  className="w-full"
-                  onClick={handleSubmit}
-                  disabled={angle.trim().length < 2 || isSubmitting}
-                >
+                <Button size="md" className="w-full" onClick={handleSubmit} disabled={angle.trim().length < 2 || isSubmitting}>
                   Post as a new angle
                 </Button>
               </div>
@@ -434,222 +461,258 @@ export function CreateForm({ categories, anonymousMode = false }: { categories: 
           )}
 
           {similar && similar.length > 0 && (
-            <div className="space-y-2 rounded-lg border border-border bg-surface p-3">
-              <p className="text-sm font-semibold text-text-primary">Similar debates already exist</p>
-              <ul className="space-y-1">
-                {similar.map((s) => (
-                  <li key={s.id}>
-                    <a href={`/comparison/${s.id}`} target="_blank" rel="noreferrer" className="text-sm text-accent underline">
-                      {s.prompt}
+            <div className="space-y-3 rounded-[24px] bg-surface-raised p-5">
+              <div>
+                <p className="text-xl font-semibold tracking-tight text-text-primary">
+                  Similar debates <span className="serif-or">already exist</span>
+                </p>
+                <p className="mt-1 text-sm text-text-secondary">Joining one gets you more votes. You can still post yours.</p>
+              </div>
+              <ul className="space-y-2">
+                {similar.map((sim) => (
+                  <li key={sim.id}>
+                    <a
+                      href={`/comparison/${sim.id}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-3"
+                    >
+                      <span className="text-sm font-semibold text-text-primary">{sim.prompt}</span>
+                      <span className="shrink-0 text-sm font-semibold text-accent">Open</span>
                     </a>
                   </li>
                 ))}
               </ul>
               <div className="flex gap-2 pt-1">
-                <Button size="sm" onClick={createAnyway} disabled={isSubmitting}>
-                  Create anyway
+                <Button variant="secondary" className="flex-1" onClick={createAnyway} disabled={isSubmitting}>
+                  Post mine anyway
                 </Button>
-                <Button size="sm" variant="secondary" onClick={() => setSimilar(null)}>
-                  Cancel
+                <Button className="flex-1 !bg-this !text-this-contrast" onClick={() => setSimilar(null)}>
+                  Edit
                 </Button>
               </div>
             </div>
           )}
 
-          {postType === "ranked_choice" && (
-            <p className="text-xs text-text-secondary">
-              Voters will rank these options instead of picking just one.
-            </p>
-          )}
-
-          {options.map((option, i) => (
-            <OptionField
-              key={option.key}
-              label={`Option ${String.fromCharCode(65 + i)}`}
-              value={option.label}
-              onChange={(v) => updateOption(option.key, { label: v })}
-              file={option.file}
-              onFile={(f) => updateOption(option.key, { file: f, stockImageUrl: f ? null : option.stockImageUrl })}
-              stockImageUrl={option.stockImageUrl}
-              onStockImageUrl={(url) => updateOption(option.key, { stockImageUrl: url, file: null })}
-              mediaFile={option.mediaFile ?? null}
-              onMediaFile={(f) => updateOption(option.key, { mediaFile: f })}
-              onRemove={options.length > MIN_OPTIONS ? () => removeOption(option.key) : undefined}
-            />
-          ))}
-
-          {options.length < MAX_OPTIONS && (
-            <button
-              type="button"
-              onClick={addOption}
-              className="tap-scale w-full rounded-xl border border-dashed border-border py-3 text-sm font-semibold text-accent"
-            >
-              + Add another option
-            </button>
-          )}
-
-          {!noDuplicates && (
-            <p className="text-sm text-danger">Options need to be different from each other.</p>
-          )}
-        </>
-      )}
-
-      <button
-        type="button"
-        onClick={() => !anonymousMode && setIsAnonymous((v) => !v)}
-        aria-pressed={isAnonymous}
-        className="tap-scale flex w-full items-center justify-between gap-3 rounded-xl border p-4 text-left"
-        style={{
-          borderColor: isAnonymous ? "var(--accent)" : "var(--border)",
-          backgroundColor: isAnonymous ? "var(--accent-soft)" : "var(--surface-raised)",
-        }}
-      >
-        <div>
-          <p className="text-sm font-medium text-text-primary">🎭 Post anonymously</p>
-          <p className="text-xs text-text-secondary">
-            {anonymousMode
-              ? "Anonymous mode is on - all your posts go out without your name."
-              : "Your name won't show anywhere on this debate. You can still edit or delete it."}
-          </p>
-        </div>
-        <span
-          className="flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors"
-          style={{ backgroundColor: isAnonymous ? "var(--accent)" : "var(--border)" }}
-        >
-          <span
-            className="h-5 w-5 rounded-full bg-white shadow transition-transform"
-            style={{ transform: isAnonymous ? "translateX(20px)" : "translateX(0)" }}
-          />
-        </span>
-      </button>
-
-      <div
-        className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-raised p-4"
-        style={isAnonymous ? { opacity: 0.5, pointerEvents: "none" } : undefined}
-      >
-        <div>
-          <p className="text-sm font-medium text-text-primary">Who can see this</p>
-          <p className="text-xs text-text-secondary">Followers-only debates skip Discover and search.</p>
-        </div>
-        <select
-          value={isAnonymous ? "public" : visibility}
-          onChange={(e) => setVisibility(e.target.value as ComparisonVisibility)}
-          className="shrink-0 rounded-md border border-border bg-surface px-2 py-1.5 text-sm text-text-primary outline-none focus:border-accent"
-        >
-          <option value="public">Everyone</option>
-          <option value="followers">Followers only</option>
-        </select>
-      </div>
-
-      <label className="flex items-center gap-2 rounded-xl border border-border bg-surface-raised p-4 text-sm font-medium text-text-primary">
-        <input
-          type="checkbox"
-          checked={sensitiveContent}
-          onChange={(e) => setSensitiveContent(e.target.checked)}
-          className="h-4 w-4"
-        />
-        Mark as sensitive content
-      </label>
-
-      {!isHotTake && (
-        <div>
-          <p className="mb-1.5 text-xs font-semibold text-text-secondary">
-            Ends in - time-box it so it stops mattering after a deadline
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {EXPIRY_OPTIONS.map((opt) => (
-              <button
-                key={opt.label}
-                type="button"
-                onClick={() => setExpiryHours(opt.hours)}
-                className={`tap-scale rounded-full border px-3 py-1.5 text-sm font-medium ${
-                  expiryHours === opt.hours
-                    ? "border-accent bg-accent/15 text-accent"
-                    : "border-border text-text-secondary"
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {isTriviaCategory && !isHotTake && (
-        <div className="space-y-3 rounded-xl border border-border bg-surface-raised p-4">
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-sm font-semibold text-text-primary">Make this a trivia question</p>
-            <Toggle checked={isTrivia} onChange={setIsTrivia} label="Make this a trivia question" />
-          </div>
-
-          {isTrivia && (
+          {!isHotTake && (
             <>
+              {postType === "ranked_choice" && (
+                <p className="text-sm text-text-secondary">Voters will rank these options instead of picking just one.</p>
+              )}
+
+              <div
+                className={clsx("grid gap-1 overflow-hidden rounded-[28px]", n === 2 ? "grid-cols-2" : "grid-cols-2")}
+                style={{ gridAutoRows: n === 2 ? "300px" : "200px" }}
+              >
+                {options.map((option, i) => (
+                  <OptionField
+                    key={option.key}
+                    index={i}
+                    count={n}
+                    value={option.label}
+                    onChange={(v) => updateOption(option.key, { label: v })}
+                    file={option.file}
+                    onFile={(f) => updateOption(option.key, { file: f, stockImageUrl: f ? null : option.stockImageUrl })}
+                    stockImageUrl={option.stockImageUrl}
+                    onStockImageUrl={(url) => updateOption(option.key, { stockImageUrl: url, file: null })}
+                    mediaFile={option.mediaFile ?? null}
+                    onMediaFile={(f) => updateOption(option.key, { mediaFile: f })}
+                    onRemove={n > MIN_OPTIONS ? () => removeOption(option.key) : undefined}
+                  />
+                ))}
+              </div>
+
+              {n < MAX_OPTIONS && (
+                <button type="button" onClick={addOption} className="tap-scale -mt-1 text-sm text-text-secondary">
+                  <span className="font-semibold text-text-primary">+ Add option</span> · up to {MAX_OPTIONS}
+                </button>
+              )}
+              {!noDuplicates && <p className="text-sm text-danger">Options need to be different from each other.</p>}
+
+              {postType !== "ranked_choice" && n > 2 && (
+                <div>
+                  <p className="section-label mb-2.5">Layout · {n} options</p>
+                  <div className="grid grid-cols-5 gap-1.5">
+                    {LAYOUT_CHOICES.map((l) => {
+                      const allowed = layoutAllowed(l.value);
+                      const active = pollLayout === l.value;
+                      return (
+                        <button
+                          key={l.value}
+                          type="button"
+                          disabled={!allowed}
+                          onClick={() => setPollLayout(l.value)}
+                          className="tap-scale flex flex-col items-center gap-1.5 disabled:opacity-30"
+                        >
+                          <span
+                            className={clsx(
+                              "flex aspect-square w-full items-center justify-center rounded-[14px] bg-surface-raised font-mono text-base font-semibold",
+                              active ? "text-accent ring-2 ring-accent" : "text-text-secondary"
+                            )}
+                          >
+                            {l.glyph}
+                          </span>
+                          <span className={clsx("text-[11px]", active ? "text-text-primary" : "text-text-secondary")}>{l.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-2.5 text-[13px] leading-snug text-text-secondary">{layoutHint}</p>
+                </div>
+              )}
+
               <div>
-                <p className="mb-1.5 text-xs font-semibold text-text-secondary">Which option is correct?</p>
+                <p className="section-label mb-2.5">Time limit</p>
                 <div className="flex flex-wrap gap-2">
-                  {options.map((o, i) => (
+                  {EXPIRY_OPTIONS.map((opt) => (
                     <button
-                      key={o.key}
+                      key={opt.label}
                       type="button"
-                      onClick={() => setCorrectIndex(i)}
-                      className={`tap-scale rounded-full border px-3 py-1.5 text-sm font-medium ${
-                        correctIndex === i
-                          ? "border-accent bg-accent/15 text-accent"
+                      onClick={() => setExpiryHours(opt.hours)}
+                      className={clsx(
+                        "tap-scale h-9 rounded-full border px-3.5 text-[13px] font-medium transition-colors",
+                        expiryHours === opt.hours
+                          ? "border-transparent bg-this text-this-contrast"
                           : "border-border text-text-secondary"
-                      }`}
+                      )}
                     >
-                      {o.label.trim() || `Option ${String.fromCharCode(65 + i)}`}
+                      {opt.label}
                     </button>
                   ))}
                 </div>
               </div>
 
-              <textarea
-                value={funFact}
-                onChange={(e) => setFunFact(e.target.value)}
-                placeholder="Explain the answer - this shows after voting (required)"
-                maxLength={500}
-                rows={3}
-                className="w-full resize-none rounded-md border border-border bg-surface px-3 py-2.5 text-sm text-text-primary outline-none focus:border-accent"
-              />
-
-              <select
-                value={subject}
-                onChange={(e) => setSubject(e.target.value)}
-                className="w-full rounded-md border border-border bg-surface px-3 py-2.5 text-sm text-text-primary outline-none focus:border-accent"
-              >
-                <option value="">No subject (shows under &quot;All&quot; in Play)</option>
-                {PLAY_SUBJECTS.map((s) => (
-                  <option key={s.slug} value={s.slug}>
-                    {s.emoji} {s.label}
-                  </option>
-                ))}
-              </select>
+              {categories.length > 0 && (
+                <label className="flex h-[52px] items-center justify-between gap-3 rounded-2xl bg-surface-raised px-4">
+                  <span className="text-[15px] text-text-primary">Category</span>
+                  <span className="relative flex items-center gap-1 text-[15px] text-text-secondary">
+                    <select
+                      value={categoryId}
+                      onChange={(e) => setCategoryId(e.target.value)}
+                      className="cursor-pointer appearance-none bg-transparent pr-4 text-right text-text-secondary outline-none"
+                    >
+                      {categories.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.label}
+                        </option>
+                      ))}
+                    </select>
+                    <span className="pointer-events-none absolute right-0">›</span>
+                  </span>
+                </label>
+              )}
             </>
           )}
-        </div>
-      )}
 
-      {error && <p className="text-sm text-danger">{error}</p>}
+          <div className="divide-y divide-border overflow-hidden rounded-2xl bg-surface-raised">
+            <SettingRow
+              title="Post anonymously"
+              body={
+                anonymousMode
+                  ? "Anonymous mode is on - all your posts go out without your name."
+                  : "Your name won't show anywhere on this debate. You can still edit or delete it."
+              }
+            >
+              <Toggle checked={isAnonymous} onChange={(v) => !anonymousMode && setIsAnonymous(v)} disabled={anonymousMode} label="Post anonymously" />
+            </SettingRow>
+            <SettingRow title="Who can see this" body="Followers-only debates skip Discover and search." dim={isAnonymous}>
+              <select
+                value={isAnonymous ? "public" : visibility}
+                onChange={(e) => setVisibility(e.target.value as ComparisonVisibility)}
+                className="shrink-0 cursor-pointer bg-transparent text-right text-sm text-text-secondary outline-none"
+              >
+                <option value="public">Everyone</option>
+                <option value="followers">Followers only</option>
+              </select>
+            </SettingRow>
+            <SettingRow title="Sensitive content" body="Blurred for people who hide sensitive posts.">
+              <Toggle checked={sensitiveContent} onChange={setSensitiveContent} label="Mark as sensitive content" />
+            </SettingRow>
+          </div>
 
-      {isHotTake ? (
-        <Button className="w-full" disabled={!canSubmit} onClick={handleSubmit}>
-          {isSubmitting ? "Publishing…" : "Publish"}
-        </Button>
-      ) : checkingSimilar ? (
-        <Button className="w-full" disabled>
-          Checking for similar debates…
-        </Button>
-      ) : (
-        <>
-          <Button className="w-full" disabled={!canSubmit} onClick={() => setPreviewOpen(true)}>
-            Preview
-          </Button>
+          {isTriviaCategory && !isHotTake && (
+            <div className="space-y-3 rounded-2xl bg-surface-raised p-4">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-[15px] font-semibold text-text-primary">Make this a trivia question</p>
+                <Toggle checked={isTrivia} onChange={setIsTrivia} label="Make this a trivia question" />
+              </div>
+
+              {isTrivia && (
+                <>
+                  <div>
+                    <p className="section-label mb-2">Which option is correct?</p>
+                    <div className="flex flex-wrap gap-2">
+                      {options.map((o, i) => (
+                        <button
+                          key={o.key}
+                          type="button"
+                          onClick={() => setCorrectIndex(i)}
+                          className={clsx(
+                            "tap-scale h-9 rounded-full border px-3.5 text-[13px] font-medium",
+                            correctIndex === i ? "border-transparent bg-accent text-white" : "border-border text-text-secondary"
+                          )}
+                        >
+                          {o.label.trim() || `Option ${i + 1}`}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <textarea
+                    value={funFact}
+                    onChange={(e) => setFunFact(e.target.value)}
+                    placeholder="Explain the answer - this shows after voting (required)"
+                    maxLength={500}
+                    rows={3}
+                    className="w-full resize-none rounded-[14px] border border-border bg-surface px-3.5 py-3 text-sm text-text-primary outline-none placeholder:text-text-muted focus:border-accent"
+                  />
+                  <select
+                    value={subject}
+                    onChange={(e) => setSubject(e.target.value)}
+                    className="h-11 w-full rounded-[14px] border border-border bg-surface px-3 text-sm text-text-primary outline-none focus:border-accent"
+                  >
+                    <option value="">No subject (shows under &quot;All&quot; in Play)</option>
+                    {PLAY_SUBJECTS.map((sub) => (
+                      <option key={sub.slug} value={sub.slug}>
+                        {sub.emoji} {sub.label}
+                      </option>
+                    ))}
+                  </select>
+                </>
+              )}
+            </div>
+          )}
+
+          {error && <p className="text-sm text-danger">{error}</p>}
+
+          <div className="flex items-center justify-between gap-3 pt-1">
+            <p className="min-w-0 truncate text-sm text-text-secondary">
+              {isAnonymous ? (
+                "Posting anonymously"
+              ) : (
+                <>
+                  Posting as <b className="font-semibold text-text-primary">@{username ?? "you"}</b>
+                  {!anonymousMode && (
+                    <>
+                      {" "}·{" "}
+                      <button type="button" onClick={() => setIsAnonymous(true)} className="text-accent">
+                        Go anonymous
+                      </button>
+                    </>
+                  )}
+                </>
+              )}
+            </p>
+            <Button className="shrink-0" disabled={!canPreview} onClick={primaryAction}>
+              {checkingSimilar ? "Checking…" : isSubmitting ? "Posting…" : isHotTake ? "Post" : "Post poll"}
+            </Button>
+          </div>
 
           {previewOpen && (
             <CreatePreview
               prompt={prompt}
               options={options}
+              layout={layoutAllowed(pollLayout) ? pollLayout : "auto"}
+              username={isAnonymous ? "Anonymous" : username}
               funFact={isTriviaCategory && isTrivia ? funFact.trim() : null}
               onEdit={() => setPreviewOpen(false)}
               onPublish={handleSubmit}
@@ -657,16 +720,64 @@ export function CreateForm({ categories, anonymousMode = false }: { categories: 
               error={error}
             />
           )}
-        </>
-      )}
-        </>
+        </div>
       )}
     </div>
   );
 }
 
+function SettingRow({
+  title,
+  body,
+  children,
+  dim,
+}: {
+  title: string;
+  body: string;
+  children: React.ReactNode;
+  dim?: boolean;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-4 px-4 py-3.5" style={dim ? { opacity: 0.5, pointerEvents: "none" } : undefined}>
+      <div className="min-w-0">
+        <p className="text-[15px] text-text-primary">{title}</p>
+        <p className="mt-0.5 text-xs leading-snug text-text-muted">{body}</p>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function AutoGrowTextarea({
+  value,
+  onChange,
+  placeholder,
+  maxLength,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  placeholder: string;
+  maxLength: number;
+}) {
+  return (
+    <textarea
+      value={value}
+      onChange={(e) => {
+        onChange(e.target.value);
+        e.currentTarget.style.height = "auto";
+        e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`;
+      }}
+      placeholder={placeholder}
+      maxLength={maxLength}
+      rows={2}
+      className="poll-title block w-full resize-none overflow-hidden bg-transparent text-[30px] text-text-primary caret-accent outline-none placeholder:text-text-muted"
+    />
+  );
+}
+
 function OptionField({
-  label,
+  index,
+  count,
   value,
   onChange,
   file,
@@ -677,7 +788,8 @@ function OptionField({
   onMediaFile,
   onRemove,
 }: {
-  label: string;
+  index: number;
+  count: number;
   value: string;
   onChange: (v: string) => void;
   file: File | null;
@@ -713,80 +825,72 @@ function OptionField({
     };
   }, [uploadPreviewUrl]);
   const previewUrl = uploadPreviewUrl ?? stockImageUrl;
+  const kicker = count === 2 ? (index === 0 ? "THIS" : "THAT") : `OPTION ${index + 1}`;
+  const placeholder = count === 2 ? (index === 0 ? "This…" : "That…") : `Option ${index + 1}…`;
 
   return (
-    <div className="flex gap-3">
-      <label
-        htmlFor={inputId}
-        className={clsx(
-          "tap-scale relative flex h-24 w-24 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-2xl",
-          !previewUrl && "text-tile"
-        )}
-      >
-        {previewUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={previewUrl} alt="" className="h-full w-full object-cover" />
-        ) : (
-          <CameraIcon size={26} className="text-white/70" />
-        )}
-        {previewUrl && (
-          <span
-            role="button"
-            tabIndex={0}
-            onClick={(e) => {
-              e.preventDefault();
-              onFile(null);
-              onStockImageUrl(null);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
+    <div
+      className={clsx(
+        "relative flex flex-col overflow-hidden",
+        !previewUrl && "border border-dashed border-border-strong",
+        count === 2 && index === 0 && "rounded-l-[28px] rounded-r-lg",
+        count === 2 && index === 1 && "rounded-l-lg rounded-r-[28px]",
+        count > 2 && "rounded-lg",
+        count % 2 === 1 && index === 0 && count > 2 && "col-span-2"
+      )}
+      style={{ background: previewUrl ? "var(--surface-raised)" : "var(--surface)" }}
+    >
+      {previewUrl && (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={previewUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/75" />
+        </>
+      )}
+
+      <div className="relative flex items-start justify-between p-3">
+        <span className={clsx("label-mono", previewUrl ? "text-white/80" : "text-text-muted")}>{kicker}</span>
+        <div className="flex gap-1.5">
+          {previewUrl && (
+            <button
+              type="button"
+              aria-label="Remove photo"
+              onClick={() => {
                 onFile(null);
                 onStockImageUrl(null);
-              }
-            }}
-            className="tap-scale absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-xs font-semibold text-white"
-          >
-            ×
-          </span>
-        )}
-        <input
-          id={inputId}
-          type="file"
-          accept="image/*"
-          onChange={(e) => onFile(e.target.files?.[0] ?? null)}
-          className="sr-only"
-        />
-      </label>
-
-      <div className="flex flex-1 flex-col justify-center gap-1.5">
-        <div className="flex items-center justify-between">
-          <p className="text-xs font-semibold text-text-secondary">{label}</p>
+              }}
+              className="tap-scale flex h-7 items-center rounded-full bg-black/50 px-2.5 text-[11px] font-semibold text-white backdrop-blur"
+            >
+              Photo ×
+            </button>
+          )}
           {onRemove && (
-            <button type="button" onClick={onRemove} className="tap-scale text-xs font-medium text-danger">
-              Remove
+            <button
+              type="button"
+              aria-label="Remove option"
+              onClick={onRemove}
+              className="tap-scale flex h-7 w-7 items-center justify-center rounded-full bg-black/50 text-sm text-white backdrop-blur"
+            >
+              ×
             </button>
           )}
         </div>
-        <input
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder="e.g. BMW"
-          maxLength={60}
-          className="w-full rounded-md border border-border bg-surface px-3 py-2.5 text-text-primary outline-none focus:border-accent"
-        />
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setPickerOpen(true)}
-            className="tap-scale text-xs font-semibold text-accent"
-          >
-            Find a photo
+      </div>
+
+      {!previewUrl && (
+        <div className="relative flex flex-1 flex-col items-center justify-center gap-1.5 px-2 text-center">
+          <label htmlFor={inputId} className="tap-scale flex cursor-pointer flex-col items-center gap-1.5 text-[13px] text-text-secondary">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-raised">
+              <CameraIcon size={16} />
+            </span>
+            Add photo
+          </label>
+          <button type="button" onClick={() => setPickerOpen(true)} className="tap-scale text-[13px] font-semibold text-accent">
+            Search stock images
           </button>
           {mediaFile ? (
-            <span className="flex items-center gap-1.5 rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent">
-              {clipKind(mediaFile) === "video" ? "🎬" : "🎵"}
-              <span className="max-w-[110px] truncate">{mediaFile.name}</span>
+            <span className="flex items-center gap-1.5 rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent">
+              {clipKind(mediaFile) === "video" ? "Video" : "Sound"}
               {clipSeconds !== null && <span>· {clipSeconds}s</span>}
               <button
                 type="button"
@@ -801,22 +905,46 @@ function OptionField({
               </button>
             </span>
           ) : (
-            <label htmlFor={clipInputId} className="tap-scale cursor-pointer text-xs font-semibold text-accent">
-              Add video / sound
+            <label htmlFor={clipInputId} className="tap-scale cursor-pointer text-[11px] font-medium text-text-muted">
+              + video / sound
             </label>
           )}
-          <input
-            id={clipInputId}
-            type="file"
-            accept="video/mp4,video/webm,video/quicktime,audio/*"
-            onChange={(e) => {
-              void pickClip(e.target.files?.[0] ?? null);
-              e.target.value = "";
-            }}
-            className="sr-only"
-          />
         </div>
-        {clipError && <p className="text-xs text-danger">{clipError}</p>}
+      )}
+      {previewUrl && <div className="flex-1" />}
+
+      <input
+        id={inputId}
+        type="file"
+        accept="image/*"
+        onChange={(e) => onFile(e.target.files?.[0] ?? null)}
+        className="sr-only"
+      />
+      <input
+        id={clipInputId}
+        type="file"
+        accept="video/mp4,video/webm,video/quicktime,audio/*"
+        onChange={(e) => {
+          void pickClip(e.target.files?.[0] ?? null);
+          e.target.value = "";
+        }}
+        className="sr-only"
+      />
+
+      <div className="relative p-3 pt-0">
+        {clipError && <p className="mb-1 text-[11px] text-danger">{clipError}</p>}
+        <input
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          maxLength={60}
+          aria-label={`Option ${index + 1}`}
+          className={clsx(
+            "w-full bg-transparent font-semibold tracking-tight outline-none",
+            count === 2 ? "text-[22px]" : "text-base",
+            previewUrl ? "text-white placeholder:text-white/60" : "text-text-primary placeholder:text-text-muted"
+          )}
+        />
       </div>
 
       <StockPhotoPicker

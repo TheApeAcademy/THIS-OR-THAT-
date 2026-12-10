@@ -1,5 +1,7 @@
 "use server";
 
+import { toPollLayout } from "@/lib/pollLayout";
+
 import { createClient } from "@/lib/supabase/server";
 import { assertImagesAllowed } from "@/lib/moderateImages";
 import { checkTextAllowed } from "@/lib/moderateText";
@@ -25,6 +27,8 @@ export interface CreateComparisonInput {
   isAnonymous?: boolean;
   /** A new angle on a topic that's already live ("career goals only"). */
   angle?: string | null;
+  /** Feed layout override (Poll Layouts.dc.html); validated against POLL_LAYOUTS. */
+  pollLayout?: string | null;
 }
 
 /** The live debate that already covers this topic (see 0107). */
@@ -227,6 +231,7 @@ async function createComparison(input: CreateComparisonInput): Promise<string> {
       post_type: input.postType ?? "this_or_that",
       parent_id: parentId,
       angle: parentId ? angle : null,
+      poll_layout: toPollLayout(input.pollLayout),
     })
     .select("id")
     .single();
