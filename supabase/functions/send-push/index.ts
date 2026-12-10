@@ -23,6 +23,7 @@ function textFor(type: string, who: string): string | null {
     case "follow": return `${who} started following you`;
     case "mention": return `${who} mentioned you`;
     case "debate_result": return "The results are in on a debate you voted on";
+    case "content_removed": return "We removed one of your comments";
     case "debate_verified": return "Your debate blew up and got verified ✓";
     case "duel_challenge_received": return `${who} challenged you to a duel ⚔️`;
     case "duel_challenge_accepted": return `${who} accepted your duel`;
@@ -91,6 +92,8 @@ Deno.serve(async (req: Request) => {
   } else if (n.type === "follow") {
     url = "/notifications";
   }
+
+  if (n.type === "content_removed") body = "It broke the Community Guidelines - tap to see the debate";
 
   const { data: subs } = await admin
     .from("push_subscriptions").select("id, endpoint, p256dh, auth").eq("user_id", n.recipient_id);

@@ -1,5 +1,7 @@
 "use client";
 
+import { track } from "@/lib/analytics";
+
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -591,6 +593,7 @@ function CommentsPreview({
         setDraft("");
         setLocalCount((c) => c + 1);
         buzz(HAPTIC.tap);
+        track("comment_posted", { from: "feed" });
       })
       .catch(() => setError("Couldn't post that - check your connection."))
       .finally(() => setPosting(false));

@@ -2,6 +2,7 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { assertImagesAllowed } from "@/lib/moderateImages";
+import { checkTextAllowed } from "@/lib/moderateText";
 import { attachHashtags } from "@/lib/actions/hashtags";
 import { parseHashtags } from "@/lib/hashtags";
 
@@ -128,6 +129,9 @@ async function createComparison(input: CreateComparisonInput): Promise<string> {
   if (prompt && prompt.length > MAX_PROMPT_LENGTH) {
     throw new Error(`The question must be ${MAX_PROMPT_LENGTH} characters or fewer.`);
   }
+
+  const textBlocked = await checkTextAllowed(supabase, [prompt, ...labels]);
+  if (textBlocked) throw new Error(textBlocked);
 
   let expiresAt: string | null = null;
   if (input.expiresAt) {

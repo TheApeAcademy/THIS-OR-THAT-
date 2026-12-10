@@ -20,6 +20,7 @@ type NotificationType =
   | "card_view"
   | "debate_result"
   | "debate_verified"
+  | "content_removed"
   | "duel_challenge_received"
   | "duel_challenge_accepted"
   | "duel_challenge_declined";
@@ -132,6 +133,8 @@ export default async function NotificationsPage() {
         return `${who} viewed your card`;
       case "debate_result":
         return "The results are in on a debate you voted on";
+      case "content_removed":
+        return "We removed one of your comments - it broke the Community Guidelines";
       case "debate_verified":
         return "Your debate blew up and got verified ✓";
       case "duel_challenge_received":

@@ -1,5 +1,7 @@
 "use client";
 
+import { track } from "@/lib/analytics";
+
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Sheet } from "@/components/ui/Sheet";
@@ -110,6 +112,7 @@ export function ShareSheet({
       navigator.clipboard?.writeText(link).catch(() => {});
       try {
         await navigator.share({ files, text: `${text}\n${link}` });
+        track("share", { kind: "story_card" });
         flashCardLabel("Link copied - add it as a sticker");
       } catch (err) {
         if ((err as Error)?.name !== "AbortError") flashCardLabel("Couldn't open share");
@@ -164,6 +167,7 @@ export function ShareSheet({
     if (!navigator.share) return;
     try {
       await navigator.share({ title: heading, text, url });
+      track("share", { kind: "link" });
     } catch {
       // user cancelled - no-op
     }

@@ -47,6 +47,8 @@ export async function proxy(request: NextRequest) {
     pathname === "/terms" ||
     pathname === "/privacy" ||
     pathname === "/guidelines" ||
+    pathname === "/sitemap.xml" ||
+    pathname === "/robots.txt" ||
     pathname.startsWith("/reset-password");
 
   if (!user && !isAuthRoute && !isPublicRoute) {

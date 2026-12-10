@@ -1,6 +1,9 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const GEMINI_MODEL = "gemini-2.0-flash";
+// "-latest" alias so a model retirement can never silently switch AI off
+// again (2.0-flash was retired and every call 404d). Override with the
+// GEMINI_MODEL function secret to pin one.
+const GEMINI_MODEL = Deno.env.get("GEMINI_MODEL") ?? "gemini-flash-latest";
 const MIN_ANSWERS = 3;
 
 function json(body: unknown, status = 200) {

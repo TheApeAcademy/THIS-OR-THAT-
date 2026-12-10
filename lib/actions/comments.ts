@@ -21,6 +21,7 @@ export async function postCommentAction(
 
   const trimmed = body.trim().slice(0, MAX_COMMENT_LENGTH);
   if (!trimmed) return { error: "Comment can't be empty." };
+  // Moderated after posting (DB trigger → moderate-text), so nobody waits.
 
   const { error } = await supabase.from("comments").insert({
     comparison_id: comparisonId,
@@ -43,15 +44,15 @@ export async function postCommentAction(
 }
 
 
-export async function editCommentAction(commentId: string, body: string) {
+export async function editCommentAction(commentId: string, body: string): Promise<{ error?: string }> {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) throw new Error("Not authenticated");
+  if (!user) return { error: "Log in to edit." };
 
   const trimmed = body.trim().slice(0, MAX_COMMENT_LENGTH);
-  if (!trimmed) throw new Error("Comment can't be empty.");
+  if (!trimmed) return { error: "Comment can't be empty." };
 
   const { data: comment, error } = await supabase
     .from("comments")
@@ -59,9 +60,10 @@ export async function editCommentAction(commentId: string, body: string) {
     .eq("id", commentId)
     .select("comparison_id")
     .single();
-  if (error) throw error;
+  if (error) return { error: friendlyDbError(error, "Couldn't save that edit.") };
 
   revalidatePath(`/comparison/${comment.comparison_id}`);
+  return {};
 }
 
 export async function deleteCommentAction(commentId: string) {

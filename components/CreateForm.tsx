@@ -1,5 +1,7 @@
 "use client";
 
+import { track } from "@/lib/analytics";
+
 import { useEffect, useId, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { clsx } from "clsx";
@@ -252,6 +254,7 @@ export function CreateForm({ categories, anonymousMode = false }: { categories: 
       });
 
       if (result.error !== undefined) throw new Error(result.error);
+      track("debate_created");
       router.push(`/comparison/${result.id}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong.");

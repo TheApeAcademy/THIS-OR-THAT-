@@ -1,5 +1,7 @@
 "use client";
 
+import { track } from "@/lib/analytics";
+
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { clsx } from "clsx";
@@ -227,6 +229,7 @@ function Composer({
           return;
         }
         setDraft("");
+        track("comment_posted", { from: "debate" });
         onPosted?.();
       } catch (e) {
         setError(e instanceof Error ? e.message : "Couldn't post that - try again.");
@@ -361,10 +364,12 @@ function CommentItem({
     setEditedAt(new Date().toISOString());
     setEditing(false);
     startTransition(async () => {
-      await editCommentAction(comment.id, next).catch(() => {
+      const res = await editCommentAction(comment.id, next).catch(() => ({ error: "Couldn't save that edit." }));
+      if (res?.error) {
         setBody(comment.body);
         setEditedAt(comment.editedAt);
-      });
+        alert(res.error);
+      }
     });
   };
 

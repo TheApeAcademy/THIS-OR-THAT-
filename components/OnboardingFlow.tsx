@@ -1,5 +1,7 @@
 "use client";
 
+import { track } from "@/lib/analytics";
+
 import { useRef, useState, useTransition } from "react";
 import { motion } from "framer-motion";
 import { useRouter } from "next/navigation";
@@ -44,6 +46,7 @@ export function OnboardingFlow({
         const built = await buildOnboardingDeckAction(categoryIds);
         setDeck(built);
         setPhase("voting");
+        track("onboarding_deck_started", { categories: categoryIds.length });
       } catch {
         setDeckError("Couldn't build your deck - try again.");
       }
@@ -51,12 +54,13 @@ export function OnboardingFlow({
   };
 
   if (phase === "age") {
-    return <AgeGate onConfirmed={() => setPhase("categories")} />;
+    return <AgeGate onConfirmed={() => { track("onboarding_age_confirmed"); setPhase("categories"); }} />;
   }
 
   const goReview = () => {
     setVotesSettled(Promise.allSettled(pendingVotes.current));
     setPhase("review");
+    track("onboarding_swipes_done");
   };
 
   if (phase === "categories" || !deck) {
@@ -74,6 +78,7 @@ export function OnboardingFlow({
             startTransition(async () => {
               const res = await completeOnboardingAction(next).catch(() => ({ error: "Couldn't finish - check your connection and try again." }));
               if (res && "redirectTo" in res && res.redirectTo) {
+                track("onboarding_completed");
                 router.replace(res.redirectTo);
                 router.refresh();
               }

@@ -88,7 +88,8 @@ export function CardEngagement({
     setLocalCount((c) => c + 1);
     if (!parentCommentId) setDraft("");
     try {
-      await postCardCommentAction(cardId, shareSlug, trimmed, parentCommentId);
+      const res = await postCardCommentAction(cardId, shareSlug, trimmed, parentCommentId);
+      if (res?.error) throw new Error(res.error);
     } catch (e) {
       setLocalComments((prev) => removeNode(prev, optimistic.id));
       setLocalCount((c) => c - 1);

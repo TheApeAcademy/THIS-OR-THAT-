@@ -1,5 +1,7 @@
 "use client";
 
+import { track } from "@/lib/analytics";
+
 import { voteAction } from "@/lib/actions/vote";
 
 // Client-side wrapper: the server action returns { error } (so the message
@@ -8,4 +10,5 @@ import { voteAction } from "@/lib/actions/vote";
 export async function castVote(comparisonId: string, optionId: string): Promise<void> {
   const result = await voteAction(comparisonId, optionId);
   if (result?.error) throw new Error(result.error);
+  track("vote");
 }

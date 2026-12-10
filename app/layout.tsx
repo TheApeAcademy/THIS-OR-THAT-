@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { ClientErrorReporter } from "@/components/ClientErrorReporter";
+import { Analytics } from "@vercel/analytics/next";
 import { SplashScreen } from "@/components/SplashScreen";
 import "./globals.css";
 import { SITE_URL } from "@/lib/siteUrl";
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
           <ServiceWorkerRegister />
           <ClientErrorReporter />
+          <Analytics />
         </ThemeProvider>
       </body>
     </html>

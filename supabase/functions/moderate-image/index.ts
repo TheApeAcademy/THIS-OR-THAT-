@@ -8,7 +8,10 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 // Fails open (returns ok) if the AI check is unavailable, so an outage
 // doesn't stop people posting - reports + moderators still backstop it.
 
-const GEMINI_MODEL = "gemini-2.0-flash";
+// "-latest" alias so a model retirement can never silently switch AI off
+// again (2.0-flash was retired and every call 404d). Override with the
+// GEMINI_MODEL function secret to pin one.
+const GEMINI_MODEL = Deno.env.get("GEMINI_MODEL") ?? "gemini-flash-latest";
 const BUCKETS = ["comparison-images", "profile-photos", "avatars"];
 const MAX_BYTES = 6_000_000;
 
@@ -84,6 +87,9 @@ Deno.serve(async (req: Request) => {
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
+            // A slow model must not hang the upload - timeout throws and the
+            // outer catch fails open.
+            signal: AbortSignal.timeout(20000),
             body: JSON.stringify({
               contents: [
                 { parts: [{ text: PROMPT }, { inline_data: { mime_type: mime, data: toBase64(await file.arrayBuffer()) } }] },
