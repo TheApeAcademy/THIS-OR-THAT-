@@ -75,12 +75,12 @@ export function CreatePreview({
         >
           <ChevronLeftIcon size={18} />
         </button>
-        <p className="flex-1 text-center text-sm font-bold text-text-secondary">Preview</p>
+        <p className="flex-1 text-center text-sm font-semibold text-text-secondary">Preview</p>
         <div className="h-9 w-9 shrink-0" aria-hidden />
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4">
-        <span className="w-fit rounded-full bg-accent-soft px-2.5 py-1 text-xs font-bold text-accent">
+        <span className="w-fit rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent">
           This is how your post will look
         </span>
 
@@ -97,7 +97,7 @@ export function CreatePreview({
           </div>
         )}
 
-        <p className="text-3xl font-black leading-[1.1] tracking-tight text-text-primary">{heading}</p>
+        <p className="text-3xl font-semibold leading-[1.1] tracking-tight text-text-primary">{heading}</p>
 
         {funFact && (
           <p className="flex items-start gap-1.5 text-sm text-text-secondary">

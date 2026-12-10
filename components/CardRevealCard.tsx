@@ -75,7 +75,7 @@ export function CardRevealCard({
 
         <div className="relative flex items-center gap-1.5 opacity-80">
           <div className="h-2.5 w-2.5 rounded-full bg-white" />
-          <span className="text-[11px] font-bold tracking-[0.15em]">THIS OR THAT</span>
+          <span className="text-[11px] font-semibold tracking-[0.15em]">THIS OR THAT</span>
         </div>
 
         <div className="relative mt-6 flex flex-1 flex-col items-center justify-center gap-3 text-center">
@@ -93,12 +93,12 @@ export function CardRevealCard({
           )}
 
           <div>
-            <p className="text-2xl font-extrabold leading-tight tracking-tight">{displayName || username}</p>
+            <p className="text-2xl font-semibold leading-tight tracking-tight">{displayName || username}</p>
             <p className="text-sm font-medium text-white/60">@{username}</p>
           </div>
 
           {archetype && (
-            <p className="flex items-center gap-1.5 text-sm font-extrabold" style={{ color: "#7dd3fc" }}>
+            <p className="flex items-center gap-1.5 text-sm font-semibold" style={{ color: "#7dd3fc" }}>
               <SparkleIcon size={14} />
               {archetype}
             </p>

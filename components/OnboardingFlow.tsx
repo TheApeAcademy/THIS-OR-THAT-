@@ -115,7 +115,7 @@ export function OnboardingFlow({
         >
           <CheckIcon size={28} />
         </motion.div>
-        <p className="text-2xl font-bold text-text-primary">Your This or That profile is ready.</p>
+        <p className="text-2xl font-semibold text-text-primary">Your This or That profile is ready.</p>
         <Button onClick={goReview}>Continue</Button>
       </div>
     );

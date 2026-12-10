@@ -48,7 +48,7 @@ export function CategoryPicker({
       style={{ paddingTop: "calc(var(--safe-top) + 40px)" }}
     >
       <div>
-        <p className="text-2xl font-extrabold tracking-tight text-text-primary">
+        <p className="text-2xl font-semibold tracking-tight text-text-primary">
           What are you into?
         </p>
         <p className="mt-2 text-text-secondary">

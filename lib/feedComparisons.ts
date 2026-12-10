@@ -70,11 +70,8 @@ export interface FeedComparisonData {
   category: string | null;
 }
 
-export type PollLayout = "auto" | "grid" | "mosaic" | "carousel" | "bars";
-const POLL_LAYOUTS: PollLayout[] = ["auto", "grid", "mosaic", "carousel", "bars"];
-export function toPollLayout(v: string | null | undefined): PollLayout {
-  return POLL_LAYOUTS.includes(v as PollLayout) ? (v as PollLayout) : "auto";
-}
+import { toPollLayout, type PollLayout } from "@/lib/pollLayout";
+export { toPollLayout, type PollLayout };
 
 export interface RawFeedComparison {
   id: string;

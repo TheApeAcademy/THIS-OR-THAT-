@@ -17,8 +17,13 @@ function LoginForm() {
   const signupHref = next ? `/signup?next=${encodeURIComponent(next)}` : "/signup";
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
-      <h1 className="text-3xl font-extrabold tracking-tight text-text-primary">Welcome back</h1>
+    <form action={formAction} className="flex flex-1 flex-col gap-2.5">
+      <div className="mb-3">
+        <h1 className="page-title !text-[40px]">
+          Welcome <span className="serif-or">back.</span>
+        </h1>
+        <p className="mt-2 text-[15px] text-text-secondary">Your DNA has been waiting.</p>
+      </div>
       {next && <input type="hidden" name="next" value={next} />}
       <FormField
         label="Email"
@@ -43,22 +48,22 @@ function LoginForm() {
           initial={{ x: 0 }}
           animate={{ x: [0, -6, 6, -4, 4, 0] }}
           transition={{ duration: 0.4 }}
-          className="flex items-center gap-2 rounded-lg border border-danger/20 bg-danger/10 px-4 py-3 text-sm text-danger"
+          className="flex items-center gap-2 rounded-[14px] bg-danger/10 px-4 py-3 text-sm text-danger"
         >
           <AlertIcon size={16} />
           {state.error}
         </motion.p>
       )}
-      <Link href="/forgot-password" className="text-right text-sm font-medium text-accent">
+      <Link href="/forgot-password" className="-mt-1 text-right text-sm text-text-secondary">
         Forgot password?
       </Link>
-      <Button type="submit" disabled={isPending}>
+      <Button type="submit" disabled={isPending} className="!bg-this !text-this-contrast">
         {isPending ? "Signing in…" : "Sign in"}
       </Button>
-      <p className="text-center text-sm text-text-secondary">
-        No account?{" "}
-        <Link href={signupHref} className="font-medium text-accent">
-          Sign up
+      <p className="mt-auto pt-10 text-center text-sm text-text-secondary">
+        New here?{" "}
+        <Link href={signupHref} className="font-semibold text-text-primary">
+          Create an account
         </Link>
       </p>
     </form>

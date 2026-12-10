@@ -70,7 +70,7 @@ export function StockPhotoPicker({
   return (
     <Sheet open={open} onClose={onClose}>
       <div className="space-y-3">
-        <p className="text-sm font-bold text-text-primary">Find a photo</p>
+        <p className="text-sm font-semibold text-text-primary">Find a photo</p>
         <div className="flex gap-2">
           <input
             value={query}
@@ -101,7 +101,7 @@ export function StockPhotoPicker({
               >
                 <Image src={c.thumbUrl} alt={c.attribution} fill className="object-cover" unoptimized />
                 {pickingUrl === c.url && (
-                  <span className="absolute inset-0 flex items-center justify-center bg-black/50 text-xs font-bold text-white">
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/50 text-xs font-semibold text-white">
                     Using…
                   </span>
                 )}

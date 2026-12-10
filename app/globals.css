@@ -160,59 +160,30 @@ button {
 }
 
 .accent-gradient {
-  background: var(--accent-gradient);
+  background: var(--accent);
 }
 
-/* True glass: transparent fill + a bright refractive edge, no frosting.
-   No backdrop-filter blur on purpose - the point is to see clearly through
-   it, like a pane of glass, not behind a milky/frosted panel. */
+/* Flat raised surface (the redesign drops frosted glass for solid #1a1a1f
+   cards); the name stays so existing call sites pick up the new look. */
 .glass {
-  background: var(--glass-bg);
-  backdrop-filter: blur(24px) saturate(1.6);
-  -webkit-backdrop-filter: blur(24px) saturate(1.6);
-  border: 1px solid var(--glass-border);
-  box-shadow:
-    inset 0 1px 0 var(--glass-highlight),
-    0 8px 24px rgba(0, 0, 0, 0.18);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+}
+:root:not(.dark) .glass {
+  border-color: var(--border);
+  box-shadow: 0 1px 2px rgba(11, 11, 13, 0.04);
 }
 
-.dark .glass {
-  box-shadow:
-    inset 0 1px 0 var(--glass-highlight),
-    0 8px 28px rgba(0, 0, 0, 0.55);
-}
-
-/* Text-only option tiles: a light-catching black "onyx" card in light mode
-   for contrast against a bright page - a diagonal specular band standing in
-   for a reflection off polished black stone - and the existing frosted
-   glass card in dark mode. */
 .text-tile {
-  background:
-    linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.22) 48%, rgba(255, 255, 255, 0.05) 52%, transparent 68%),
-    linear-gradient(160deg, #0a0a0a 0%, #1c1c1e 50%, #050505 100%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 10px 26px rgba(0, 0, 0, 0.4);
+  background: var(--surface-2);
+  color: var(--text-primary);
 }
 
-.dark .text-tile {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  box-shadow:
-    inset 0 1px 0 var(--glass-highlight),
-    0 8px 28px rgba(0, 0, 0, 0.55);
-}
-
-/* Chrome glass: real frosted blur, reserved for the two persistent
-   structural bars (top header, bottom tab bar). There are only ever two
-   instances on screen at once, so the blur cost that ruled out .glass for
-   the many floating cards inside a scrolling feed doesn't apply here. */
 .glass-chrome {
-  background: var(--glass-bg);
+  background: var(--island-bg);
   backdrop-filter: blur(20px) saturate(1.6);
   -webkit-backdrop-filter: blur(20px) saturate(1.6);
-  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  border: 1px solid var(--glass-border);
 }
 
 @keyframes splash-fade {
@@ -316,4 +287,23 @@ button {
   font-family: var(--font-display);
   font-weight: 800;
   letter-spacing: -0.035em;
+}
+
+/* Inner page headline: "Saved", "Afrobeats", "My feeds" */
+.page-title {
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  color: var(--text-primary);
+}
+
+/* Section kicker above lists: "PEOPLE", "POLLS", "TOPICS YOU FOLLOW" */
+.section-label {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
 }

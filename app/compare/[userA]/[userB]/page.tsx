@@ -110,7 +110,7 @@ export default async function ComparePage({
           <Avatar name={profileA.username} src={profileA.profile_photo_url ?? profileA.avatar_url} size={56} />
           <p className="text-sm font-medium text-text-primary">@{profileA.username}</p>
         </div>
-        <p className="text-2xl font-bold text-text-secondary">×</p>
+        <p className="text-2xl font-semibold text-text-secondary">×</p>
         <div className="flex flex-col items-center gap-2">
           <Avatar name={profileB.username} src={profileB.profile_photo_url ?? profileB.avatar_url} size={56} />
           <p className="text-sm font-medium text-text-primary">@{profileB.username}</p>
@@ -125,7 +125,7 @@ export default async function ComparePage({
         <>
           <div className="rounded-xl border border-border bg-surface-raised p-6 text-center shadow-sm">
             <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">Vote agreement</p>
-            <p className="text-4xl font-bold text-accent">
+            <p className="text-4xl font-semibold text-accent">
               {compare.compatibility_pct !== null ? `${compare.compatibility_pct}%` : "-"}
             </p>
             <p className="mt-1 text-sm text-text-secondary">
@@ -138,7 +138,7 @@ export default async function ComparePage({
           {dna && (
             <div className="rounded-xl border border-border bg-surface-raised p-6 text-center shadow-sm">
               <p className="text-xs font-semibold uppercase tracking-wide text-text-secondary">Interest overlap</p>
-              <p className="text-4xl font-bold text-accent-2">
+              <p className="text-4xl font-semibold text-accent-2">
                 {dna.dna_similarity_pct !== null ? `${dna.dna_similarity_pct}%` : "-"}
               </p>
               <p className="mt-1 text-sm text-text-secondary">based on what you each vote on most</p>

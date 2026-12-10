@@ -22,7 +22,7 @@ export function PushPrompt({ reason = "Know the moment someone replies, follows 
 
   return (
     <div className="glass space-y-2 rounded-2xl p-4">
-      <p className="text-sm font-bold text-text-primary">Turn on notifications 🔔</p>
+      <p className="text-sm font-semibold text-text-primary">Turn on notifications 🔔</p>
       <p className="text-xs text-text-secondary">{reason}</p>
       {error && <p className="text-xs text-danger">{error}</p>}
       <div className="flex gap-2">

@@ -28,9 +28,9 @@ export function VoteResultBar({ options }: { options: VoteResultBarOption[] }) {
       <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5">
         {options.map((option, i) => (
           <span key={option.id} className="flex items-center gap-1 text-xs text-text-secondary">
-            <span className="font-bold text-text-primary/70">{i + 1}</span>
+            <span className="font-semibold text-text-primary/70">{i + 1}</span>
             <span className="max-w-[110px] truncate">{option.label}</span>
-            <span className={clsx("font-bold", option.isWinner ? "text-accent" : "text-text-secondary")}>
+            <span className={clsx("font-semibold", option.isWinner ? "text-accent" : "text-text-secondary")}>
               <AnimatedNumber value={option.pct} />%
             </span>
           </span>

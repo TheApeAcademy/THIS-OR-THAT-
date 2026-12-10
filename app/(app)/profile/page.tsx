@@ -221,7 +221,7 @@ export default async function ProfilePage() {
       {/* Onboarding skips bio + "about you" now, so nudge here until done. */}
       {(!profile?.bio?.trim() || Object.keys(initialAnswers).length === 0) && (
         <div className="space-y-1 rounded-2xl border border-accent/40 bg-accent-soft/40 p-2">
-          <p className="px-3 pt-2 text-sm font-bold text-text-primary">Finish your card ✨</p>
+          <p className="px-3 pt-2 text-sm font-semibold text-text-primary">Finish your card ✨</p>
           <p className="px-3 pb-1 text-xs text-text-secondary">Cards with a bio get opened way more when shared.</p>
           {Object.keys(initialAnswers).length === 0 && (
             <ProfileActionRow
@@ -284,7 +284,7 @@ export default async function ProfilePage() {
           }
         />
         <ProfileActionRow
-          icon={<span className="text-sm font-bold">@</span>}
+          icon={<span className="text-sm font-semibold">@</span>}
           label="Change username"
           content={<UsernameSettings currentUsername={profile?.username ?? ""} />}
         />
@@ -308,7 +308,7 @@ export default async function ProfilePage() {
           href="/profile/connections"
           trailing={
             !!unreadConnections && (
-              <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-accent-contrast">
+              <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-accent-contrast">
                 {unreadConnections}
               </span>
             )
@@ -392,7 +392,7 @@ export default async function ProfilePage() {
         <div className="mb-3 flex items-center gap-2">
           <p className="text-lg font-semibold text-text-primary">Preference DNA</p>
           {archetype && (
-            <span className="flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-1 text-xs font-bold text-accent">
+            <span className="flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent">
               <SparkleIcon size={12} />
               {archetype}
             </span>

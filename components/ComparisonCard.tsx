@@ -1,22 +1,18 @@
 "use client";
 
 import { useEffect } from "react";
-import { OptionMedia } from "@/components/OptionMedia";
-import Image from "next/image";
 import Link from "next/link";
 import { clsx } from "clsx";
-import { motion } from "framer-motion";
-import { Avatar } from "@/components/ui/Avatar";
-import { ProgressBar } from "@/components/ui/ProgressBar";
-import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
-import { VerdictBadge, type VerdictState } from "@/components/VerdictBadge";
+import type { VerdictState } from "@/components/VerdictBadge";
 import { VerdictBanner } from "@/components/VerdictBanner";
+import { PollOptions } from "@/components/poll/PollOptions";
+import { PollTitle, pollTitleSize } from "@/components/poll/PollTitle";
 import { buzz } from "@/lib/haptics";
-import { tileGridClass, tileSpanClass } from "@/lib/tileLayout";
 import { computeVerdict } from "@/lib/verdict";
-import { formatCount } from "@/lib/formatCount";
 import { formatTimeLeft, isExpired } from "@/lib/countdown";
 import { incrementComparisonViewAction } from "@/lib/actions/viewComparison";
+import type { PollLayout } from "@/lib/pollLayout";
+import type { FeedOptionData } from "@/lib/feedComparisons";
 
 export interface ComparisonOptionData {
   id: string;
@@ -40,33 +36,30 @@ export interface ComparisonCardData {
   hashtags?: string[];
   isSponsored?: boolean;
   sponsorLabel?: string | null;
+  pollLayout?: PollLayout;
+  category?: string | null;
 }
 
 interface ComparisonCardProps {
   comparison: ComparisonCardData;
   onVote: (optionId: string) => void;
+  /** "detail" drops the card chrome and meta line (the page's top bar shows them) and shows compact results once voted. */
+  variant?: "card" | "detail";
 }
 
-const BAR_COLORS = [
-  "var(--accent)",
-  "var(--accent-2)",
-  "var(--chart-3)",
-  "var(--chart-4)",
-  "var(--chart-5)",
-  "var(--chart-6)",
-];
-
-export function ComparisonCard({ comparison, onVote }: ComparisonCardProps) {
-  const { id, prompt, options, votedOptionId, viewCount = 0, expiresAt, hashtags, isSponsored, sponsorLabel } =
-    comparison;
+export function ComparisonCard({ comparison, onVote, variant = "card" }: ComparisonCardProps) {
+  const { id, prompt, options, votedOptionId, expiresAt, hashtags, isSponsored, sponsorLabel } = comparison;
   const hasVoted = !!votedOptionId;
   const total = options.reduce((sum, o) => sum + o.voteCount, 0);
   const timeLeft = expiresAt ? formatTimeLeft(expiresAt) : null;
   const expired = isExpired(expiresAt ?? null);
   const verdict = computeVerdict(options);
-  const verdictFor = (optionId: string): VerdictState =>
-    verdict.winnerIds.includes(optionId) ? (verdict.isTie ? "tied" : "winning") : undefined;
-  const engagement = total + viewCount;
+  const verdictFor = (o: FeedOptionData): VerdictState =>
+    verdict.winnerIds.includes(o.id) ? (verdict.isTie ? "tied" : "winning") : undefined;
+  const pctFor = (o: FeedOptionData) => (total > 0 ? Math.round((o.voteCount / total) * 100) : 0);
+  const heading = prompt || options.map((o) => o.label).join(" or ") + "?";
+  const isDetail = variant === "detail";
+  const pollOptions: FeedOptionData[] = options.map((o) => ({ ...o, imageUrl: o.imageUrl ?? null }));
 
   useEffect(() => {
     const key = `viewed:${id}`;
@@ -75,168 +68,73 @@ export function ComparisonCard({ comparison, onVote }: ComparisonCardProps) {
     incrementComparisonViewAction(id).catch(() => {});
   }, [id]);
 
+  // After voting, the detail page shrinks the poll to a results strip so
+  // the discussion gets the room (Detail.dc.html 1a).
+  const compactResults = isDetail && hasVoted;
+  const layout: PollLayout = compactResults ? (options.length === 2 ? "auto" : "bars") : (comparison.pollLayout ?? "auto");
+  const height = compactResults
+    ? options.length === 2
+      ? "150px"
+      : undefined
+    : isDetail
+      ? undefined
+      : "clamp(240px, 42dvh, 380px)";
+
   return (
-    <div className="glass overflow-hidden rounded-xl">
-      {isSponsored && (
-        <div className="mx-4 mt-4">
-          <span className="glass inline-block rounded-full px-2.5 py-1 text-xs font-bold text-text-secondary">
-            Sponsored{sponsorLabel ? ` · ${sponsorLabel}` : ""}
-          </span>
-        </div>
-      )}
-      {expiresAt && (
-        <div className="mx-4 mt-4">
-          {expired ? (
-            <VerdictBanner comparisonId={id} options={options} />
-          ) : (
-            timeLeft && (
-              <span className="inline-block w-fit rounded-full bg-danger/15 px-2.5 py-1 text-xs font-bold text-danger">
-                ⏱ {timeLeft}
-              </span>
-            )
-          )}
-        </div>
-      )}
-      {prompt && (
-        <p
-          className={clsx(
-            "px-4 text-xl font-extrabold leading-snug tracking-tight text-text-primary",
-            timeLeft || expired ? "pt-2" : "pt-4"
-          )}
-        >
-          {prompt}
+    <div className={clsx(!isDetail && "overflow-hidden rounded-[28px] bg-surface px-3 pb-4 pt-4")}>
+      {!isDetail && (
+        <p className="label-mono px-2 text-text-muted">
+          {[comparison.category ? `#${comparison.category}` : null, total > 0 ? `${total.toLocaleString()} votes` : null]
+            .filter(Boolean)
+            .join(" · ") || "New poll"}
         </p>
       )}
+      {(isSponsored || timeLeft || (expiresAt && expired)) && (
+        <div className={clsx("flex flex-wrap gap-1.5", !isDetail && "px-2", "mt-3")}>
+          {isSponsored && <span className="tag-pill">Sponsored{sponsorLabel ? ` · ${sponsorLabel}` : ""}</span>}
+          {timeLeft && !expired && <span className="tag-pill !border-danger/40 !text-danger">Ends {timeLeft.replace(/ left$/, "")}</span>}
+        </div>
+      )}
+      {expiresAt && expired && (
+        <div className={clsx("mt-3", !isDetail && "px-2")}>
+          <VerdictBanner comparisonId={id} options={options} />
+        </div>
+      )}
+      {isDetail ? (
+        <PollTitle text={heading} size={pollTitleSize(heading, 30)} className="mb-4 mt-2 px-1" />
+      ) : (
+        <Link href={`/comparison/${id}`}>
+          <PollTitle text={heading} size={pollTitleSize(heading, 26)} className="mb-4 mt-2.5 px-2" />
+        </Link>
+      )}
+      <PollOptions
+        options={pollOptions}
+        layout={layout}
+        hasVoted={hasVoted}
+        votedOptionId={votedOptionId ?? null}
+        pctFor={pctFor}
+        verdictFor={verdictFor}
+        onVote={(optionId) => {
+          if (optionId === votedOptionId) return;
+          buzz(18);
+          onVote(optionId);
+        }}
+        height={height}
+      />
       {hashtags && hashtags.length > 0 && (
-        <div className="flex flex-wrap gap-x-2 px-4 pt-1 text-sm font-semibold text-accent">
+        <div className={clsx("mt-3 flex flex-wrap gap-x-2.5 font-mono text-xs font-medium uppercase tracking-[0.06em] text-text-muted", !isDetail && "px-2")}>
           {hashtags.map((tag) => (
-            <Link key={tag} href={`/hashtag/${tag}`}>
+            <Link key={tag} href={`/hashtag/${tag}`} className="hover:text-accent">
               #{tag}
             </Link>
           ))}
         </div>
       )}
-      {engagement > 0 && (
-        <p className="px-4 pt-1.5 flex items-baseline gap-1 text-sm font-bold text-text-primary">
-          <AnimatedNumber value={engagement} />
-          <span className="font-semibold text-text-secondary">people debating this</span>
-        </p>
+      {!isDetail && hasVoted && (
+        <Link href={`/comparison/${id}`} className="mt-3 block px-2 text-sm font-semibold text-accent">
+          Discussion →
+        </Link>
       )}
-      {(viewCount > 0 || total > 0) && (
-        <p className="px-4 pt-1 text-xs font-medium text-text-secondary">
-          {viewCount > 0 ? `${formatCount(viewCount)} view${viewCount === 1 ? "" : "s"}` : null}
-          {viewCount > 0 && total > 0 ? " · " : null}
-          {total > 0 ? `${formatCount(total)} vote${total === 1 ? "" : "s"}` : null}
-        </p>
-      )}
-      <div
-        className={clsx("grid gap-3 p-3", tileGridClass(options.length))}
-        style={
-          options.length > 2
-            ? { aspectRatio: options.length === 6 ? "1 / 2" : options.length === 5 ? "2 / 3" : "1" }
-            : undefined
-        }
-      >
-        {options.map((option, i) => (
-          <OptionTile
-            key={option.id}
-            option={option}
-            hasVoted={hasVoted}
-            voted={votedOptionId === option.id}
-            onVote={onVote}
-            spanClass={tileSpanClass(options.length, i)}
-            pct={total > 0 ? Math.round((option.voteCount / total) * 100) : Math.round(100 / options.length)}
-            verdict={verdictFor(option.id)}
-          />
-        ))}
-      </div>
-      {hasVoted && (
-        <div className="space-y-3 px-4 pb-4">
-          <div className="space-y-1.5">
-            {options.map((option, i) => {
-              const pct = total > 0 ? (option.voteCount / total) * 100 : 100 / options.length;
-              return (
-                <div key={option.id} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs font-semibold text-text-secondary">
-                    <span className="truncate pr-2 text-text-primary">{option.label}</span>
-                    <span>{Math.round(pct)}%</span>
-                  </div>
-                  <ProgressBar percentage={pct} color={BAR_COLORS[i % BAR_COLORS.length]} />
-                </div>
-              );
-            })}
-          </div>
-          <Link
-            href={`/comparison/${comparison.id}`}
-            className="block text-center text-sm font-semibold text-accent"
-          >
-            Why? View discussion →
-          </Link>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function OptionTile({
-  option,
-  hasVoted,
-  voted,
-  onVote,
-  spanClass,
-  pct,
-  verdict,
-}: {
-  option: ComparisonOptionData;
-  hasVoted: boolean;
-  voted: boolean;
-  onVote: (optionId: string) => void;
-  spanClass?: string;
-  pct?: number;
-  verdict?: VerdictState;
-}) {
-  return (
-    <div className={clsx("flex flex-col gap-2", spanClass, spanClass && "h-full")}>
-      <motion.button
-        whileTap={{ scale: 0.94 }}
-        className={clsx(
-          "tap-scale relative w-full overflow-hidden rounded-[28px]",
-          spanClass ? "min-h-0 flex-1" : "aspect-square",
-          !option.imageUrl && option.mediaType !== "video" && "text-tile",
-          voted && "ring-4 ring-accent"
-        )}
-        onClick={() => {
-          buzz(18);
-          onVote(option.id);
-        }}
-      >
-        {option.mediaUrl && option.mediaType === "audio" && <OptionMedia url={option.mediaUrl} type="audio" />}
-        {option.mediaUrl && option.mediaType === "video" ? (
-          <OptionMedia url={option.mediaUrl} type="video" poster={option.imageUrl} />
-        ) : option.imageUrl ? (
-          <Image src={option.imageUrl} alt={option.label} fill className="object-cover" />
-        ) : (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 p-3 text-center">
-            {option.claimant && (
-              <Avatar name={option.claimant.username} src={option.claimant.avatarUrl} size={32} />
-            )}
-            <span
-              className="line-clamp-3 text-base font-extrabold leading-tight tracking-tight text-white"
-              style={{ textShadow: "0 1px 6px rgba(0,0,0,0.35)" }}
-            >
-              {option.claimant ? `@${option.claimant.username}` : option.label}
-            </span>
-            {option.statement && (
-              <span className="line-clamp-3 text-xs font-medium text-white/85">&ldquo;{option.statement}&rdquo;</span>
-            )}
-            {hasVoted && pct !== undefined && <span className="text-xl font-black text-white">{pct}%</span>}
-          </div>
-        )}
-        <VerdictBadge state={hasVoted ? verdict : undefined} />
-      </motion.button>
-      <p className="line-clamp-2 text-center text-base font-extrabold leading-tight tracking-tight text-text-primary">
-        {option.label}
-      </p>
     </div>
   );
 }

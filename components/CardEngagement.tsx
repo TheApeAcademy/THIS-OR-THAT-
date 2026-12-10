@@ -147,7 +147,7 @@ export function CardEngagement({
       </div>
 
       <div className="glass flex flex-col gap-3 rounded-xl px-4 py-4">
-        <p className="text-sm font-bold text-text-primary">
+        <p className="text-sm font-semibold text-text-primary">
           Comments{localCount > 0 ? ` (${localCount})` : ""}
         </p>
 

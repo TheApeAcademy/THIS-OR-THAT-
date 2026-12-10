@@ -65,7 +65,7 @@ export default async function HashtagPage({ params }: { params: Promise<{ tag: s
     <div className="mx-auto max-w-md space-y-6 px-4 py-4">
       {!user && <PublicTopBar next={`/hashtag/${hashtag.tag}`} />}
       <div>
-        <h1 className="text-2xl font-bold text-text-primary">#{hashtag.tag}</h1>
+        <h1 className="page-title">#{hashtag.tag}</h1>
         <p className="text-sm text-text-secondary">{hashtag.use_count} debates</p>
       </div>
 

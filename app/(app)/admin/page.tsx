@@ -144,7 +144,7 @@ export default async function AdminPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6 px-4 py-4">
-      <h1 className="text-2xl font-bold text-text-primary">Admin</h1>
+      <h1 className="page-title">Admin</h1>
       <AdminTabs
         reports={
           <div className="space-y-3">
@@ -166,7 +166,7 @@ export default async function AdminPage() {
             {(errorEvents ?? []).map((e) => (
               <div key={e.id} className="rounded-xl border border-border bg-surface-raised p-3 text-xs">
                 <div className="flex justify-between text-text-secondary">
-                  <span className="font-bold uppercase">{e.source}</span>
+                  <span className="font-semibold uppercase">{e.source}</span>
                   <span>{new Date(e.created_at).toLocaleString()}</span>
                 </div>
                 <p className="mt-1 break-words font-mono text-text-primary">{e.message}</p>

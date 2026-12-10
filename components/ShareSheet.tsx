@@ -236,12 +236,12 @@ export function ShareSheet({
             🔁
           </motion.span>
           <div className="min-w-0 flex-1">
-            <p className={reposted ? "font-bold text-accent" : "font-semibold text-text-primary"}>
+            <p className={reposted ? "font-semibold text-accent" : "font-semibold text-text-primary"}>
               {reposted ? "Reposted" : "Repost"}
             </p>
             <p className="text-xs text-text-secondary">Share this to your followers&apos; feed</p>
           </div>
-          {repostCount > 0 && <span className="text-sm font-bold text-text-secondary">{repostCount}</span>}
+          {repostCount > 0 && <span className="text-sm font-semibold text-text-secondary">{repostCount}</span>}
         </button>
 
         <div className="flex items-center gap-3 rounded-xl px-3 py-3">
@@ -275,7 +275,7 @@ export function ShareSheet({
               type="button"
               onClick={() => setShowPick((v) => !v)}
               aria-pressed={showPick}
-              className="tap-scale shrink-0 rounded-full border border-border px-2.5 py-1 text-[11px] font-bold"
+              className="tap-scale shrink-0 rounded-full border border-border px-2.5 py-1 text-[11px] font-semibold"
               style={showPick ? { backgroundColor: "var(--accent-soft)", color: "var(--accent)" } : undefined}
             >
               {showPick ? "✓ My pick" : "My pick"}

@@ -1,3 +1,4 @@
+import { toPollLayout } from "@/lib/pollLayout";
 import type { ComparisonCardData } from "@/components/ComparisonCard";
 
 interface RawOption {
@@ -23,6 +24,8 @@ export interface RawComparisonWithOptions {
   is_sponsored?: boolean;
   sponsor_label?: string | null;
   comparison_hashtags?: { hashtags: { tag: string } | null }[];
+  poll_layout?: string | null;
+  category?: { label: string } | null;
   comparison_options: RawOption[];
 }
 
@@ -60,5 +63,7 @@ export function toComparisonCardData(
         : null,
     })),
     votedOptionId: votedOptionId ?? null,
+    pollLayout: toPollLayout(raw.poll_layout),
+    category: raw.category?.label ?? null,
   };
 }

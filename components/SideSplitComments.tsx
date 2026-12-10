@@ -129,19 +129,19 @@ export function SideSplitComments({
             setLiveCount(null);
             router.refresh();
           }}
-          className="tap-scale rounded-full bg-accent/15 py-2 text-center text-sm font-semibold text-accent"
+          className="tap-scale rounded-full bg-accent-soft py-2 text-center text-sm font-semibold text-accent"
         >
           {newCommentCount} new {newCommentCount === 1 ? "comment" : "comments"} — tap to see
         </button>
       )}
-      <div className="flex gap-1 rounded-lg bg-surface p-1">
+      <div className="flex gap-1 rounded-full bg-surface-raised p-1">
         {sides.map((side, i) => (
           <button
             key={side.optionId}
             onClick={() => setActiveIndex(i)}
             className={clsx(
-              "tap-scale flex-1 rounded-md py-2 text-sm font-semibold",
-              i === activeIndex ? "bg-surface-raised text-text-primary shadow-sm" : "text-text-secondary"
+              "tap-scale min-w-0 flex-1 truncate rounded-full px-3 py-2 text-sm font-medium transition-colors",
+              i === activeIndex ? "bg-accent text-white" : "text-text-secondary"
             )}
           >
             {side.label} · {side.comments.length}
@@ -166,8 +166,8 @@ export function SideSplitComments({
               key={o.value}
               onClick={() => setSortMode(o.value)}
               className={clsx(
-                "tap-scale rounded-full px-2.5 py-1 text-xs font-semibold",
-                sortMode === o.value ? "bg-accent/15 text-accent" : "text-text-secondary"
+                "tap-scale label-mono rounded-full px-2.5 py-1.5",
+                sortMode === o.value ? "bg-surface-2 text-text-primary" : "text-text-muted"
               )}
             >
               {o.label}
@@ -269,7 +269,7 @@ function Composer({
                 : "Tap to post masked"
           }
           className={clsx(
-            "tap-scale flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-base transition-colors",
+            "tap-scale flex h-11 w-11 shrink-0 items-center justify-center rounded-full border text-base transition-colors",
             isMasked ? "border-text-primary bg-text-primary text-surface" : "border-border text-text-secondary"
           )}
         >
@@ -285,16 +285,24 @@ function Composer({
             isMasked
               ? parentCommentId
                 ? "Reply masked…"
-                : `Why ${label}? (masked)`
+                : `Defend “${label}” (masked)…`
               : parentCommentId
                 ? "Reply…"
-                : `Why ${label}?`
+                : `Defend “${label}”…`
           }
-          className="flex-1 rounded-md border border-border bg-surface px-3 py-2 text-sm text-text-primary outline-none focus:border-accent"
+          className="h-11 min-w-0 flex-1 rounded-full bg-surface-raised px-4 text-sm text-text-primary outline-none placeholder:text-text-muted focus:ring-2 focus:ring-accent/50"
         />
-        <Button size="sm" onClick={submit} disabled={isPending || !draft.trim()}>
-          Post
-        </Button>
+        <button
+          type="button"
+          onClick={submit}
+          disabled={isPending || !draft.trim()}
+          aria-label="Post"
+          className="tap-scale flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-white disabled:opacity-40"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <path d="M4 12 20 4l-6 16-2.5-7L4 12Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
       </div>
       {isMasked && !parentCommentId && (
         <p className="mt-1.5 text-xs text-text-secondary">
@@ -444,8 +452,8 @@ function CommentItem({
   const votedLabel = labelByOption.get(comment.optionId);
 
   return (
-    <div className="flex gap-3">
-      <Avatar name={displayName} src={author?.avatarUrl} masked={!author} size={32} />
+    <div className="flex gap-3 border-b border-border/70 pb-4 last:border-0">
+      <Avatar name={displayName} src={author?.avatarUrl} masked={!author} size={28} />
       <div className="flex-1">
         <p className="text-sm">
           <span className="font-semibold text-text-primary">{displayName}</span>{" "}
@@ -480,7 +488,7 @@ function CommentItem({
             </span>
           )}
         </p>
-        <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-text-secondary">
+        <div className="mt-1.5 flex flex-wrap items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-text-muted">
           <span>{formatRelativeTime(comment.createdAt)}</span>
           {editedAt && <span>· Edited</span>}
           <button onClick={toggleLike} className="tap-scale flex items-center gap-1">

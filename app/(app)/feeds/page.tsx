@@ -17,7 +17,7 @@ export default async function FeedsPage() {
 
   return (
     <div className="mx-auto max-w-md space-y-4 px-4 py-4">
-      <h1 className="text-2xl font-bold text-text-primary">My Feeds</h1>
+      <h1 className="page-title">My Feeds</h1>
       <CustomFeedManager initialFeeds={feeds} followedTopics={followedTopics} />
     </div>
   );

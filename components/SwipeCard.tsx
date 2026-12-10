@@ -86,7 +86,7 @@ function Half({
         <Image src={option.imageUrl} alt={option.label} fill className="object-cover" />
       ) : (
         <div className="absolute inset-0" style={{ background: gradientForLabel(option.label) }}>
-          <span className="absolute inset-0 flex items-center justify-center text-7xl font-black text-white/25">
+          <span className="absolute inset-0 flex items-center justify-center text-7xl font-semibold text-white/25">
             {letterForLabel(option.label)}
           </span>
         </div>
@@ -96,7 +96,7 @@ function Half({
         style={{ opacity: glow }}
         className="pointer-events-none absolute inset-0 bg-accent mix-blend-overlay"
       />
-      <span className="relative w-full text-xl font-extrabold leading-tight tracking-tight text-white">
+      <span className="relative w-full text-xl font-semibold leading-tight tracking-tight text-white">
         {option.label}
       </span>
     </motion.button>

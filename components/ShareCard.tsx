@@ -249,7 +249,7 @@ function CardFront({
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex items-center gap-1.5 opacity-80">
             <div className="h-2.5 w-2.5 rounded-full bg-white" />
-            <span className="text-[11px] font-bold tracking-[0.15em]">THIS OR THAT</span>
+            <span className="text-[11px] font-semibold tracking-[0.15em]">THIS OR THAT</span>
           </div>
 
           <div className="mt-5 flex items-center gap-3">
@@ -260,7 +260,7 @@ function CardFront({
               className="shrink-0 border border-white/20"
             />
             <div className="min-w-0">
-              <p className="truncate text-2xl font-extrabold leading-tight tracking-tight">
+              <p className="truncate text-2xl font-semibold leading-tight tracking-tight">
                 {displayName || username}
               </p>
               <div className="flex items-center gap-1.5">
@@ -274,7 +274,7 @@ function CardFront({
           </div>
 
           {archetype && (
-            <p className="mt-2 flex items-center gap-1.5 text-sm font-extrabold" style={{ color: palette.accent }}>
+            <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold" style={{ color: palette.accent }}>
               <SparkleIcon size={14} />
               {archetype}
             </p>
@@ -285,17 +285,17 @@ function CardFront({
           {(streak > 0 || (showPlayScore && playScore.total > 0)) && (
             <div className="mt-3 flex flex-wrap gap-1.5">
               {streak > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold">
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold">
                   <FlameIcon size={12} /> {streak} day{streak === 1 ? "" : "s"}
                 </span>
               )}
               {showPlayScore && playScore.total > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold">
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold">
                   <BrainIcon size={12} /> {playScore.correct}/{playScore.total}
                 </span>
               )}
               {showPlayScore && !!triviaRank && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold">
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold">
                   <TrophyIcon size={12} /> #{triviaRank} in Trivia
                 </span>
               )}
@@ -381,7 +381,7 @@ function CardFront({
               <Image src={avatarUrl} alt={username} fill className="object-cover" />
             )
           ) : (
-            <div className="flex h-full w-full items-center justify-center text-6xl font-black text-white/30">
+            <div className="flex h-full w-full items-center justify-center text-6xl font-semibold text-white/30">
               {username.charAt(0).toUpperCase()}
             </div>
           )}
@@ -413,11 +413,11 @@ function CardBack({
     <CardShell palette={palette}>
       <div className="relative flex items-center gap-1.5 opacity-80">
         <div className="h-2.5 w-2.5 rounded-full bg-white" />
-        <span className="text-[11px] font-bold tracking-[0.15em]">PREFERENCE DNA</span>
+        <span className="text-[11px] font-semibold tracking-[0.15em]">PREFERENCE DNA</span>
       </div>
 
       {archetype && (
-        <p className="relative mt-3 flex items-center gap-1.5 text-sm font-extrabold" style={{ color: palette.accent }}>
+        <p className="relative mt-3 flex items-center gap-1.5 text-sm font-semibold" style={{ color: palette.accent }}>
           <SparkleIcon size={14} />
           {archetype}
         </p>

@@ -82,7 +82,7 @@ export function OnboardingReview({
       style={{ paddingTop: "var(--safe-top)" }}
     >
       <div className="text-center">
-        <p className="text-2xl font-extrabold tracking-tight text-text-primary">Meet your TOT card</p>
+        <p className="text-2xl font-semibold tracking-tight text-text-primary">Meet your TOT card</p>
         <p className="mt-1 text-sm text-text-secondary">
           {revealData ? "This is you - share it instead of a phone number." : "Reading your picks…"}
         </p>

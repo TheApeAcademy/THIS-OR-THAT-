@@ -16,13 +16,13 @@ export function PublicTopBar({ next }: { next?: string }) {
     <div className="sticky top-0 z-20 -mx-4 mb-1 flex items-center justify-between bg-background/80 px-4 py-3 backdrop-blur-xl">
       <Link href="/explore" className="flex items-center gap-1.5">
         <Image src="/icons/icon-512.png" alt="" width={22} height={22} className="overflow-hidden rounded-[26%]" />
-        <span className="text-sm font-bold tracking-tight text-text-primary">This or That</span>
+        <span className="text-sm font-semibold tracking-tight text-text-primary">This or That</span>
       </Link>
       <div className="flex items-center gap-2">
-        <Link href={`/login${suffix}`} className="tap-scale px-2 py-1.5 text-xs font-bold text-text-secondary">
+        <Link href={`/login${suffix}`} className="tap-scale px-2 py-1.5 text-xs font-semibold text-text-secondary">
           Log in
         </Link>
-        <Link href={`/signup${suffix}`} className="tap-scale glass rounded-full px-3.5 py-1.5 text-xs font-bold text-accent">
+        <Link href={`/signup${suffix}`} className="tap-scale glass rounded-full px-3.5 py-1.5 text-xs font-semibold text-accent">
           Sign up
         </Link>
       </div>

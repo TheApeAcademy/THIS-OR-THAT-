@@ -40,7 +40,7 @@ function StockPhotoBackfill() {
         type="button"
         onClick={run}
         disabled={running}
-        className="tap-scale rounded-full bg-accent px-4 py-2 text-sm font-bold text-accent-contrast disabled:opacity-50"
+        className="tap-scale rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-contrast disabled:opacity-50"
       >
         {running ? "Running…" : "Run stock-photo backfill"}
       </button>
@@ -79,7 +79,7 @@ export function AdminFeatureFlags({ flags }: { flags: FeatureFlagRow[] }) {
         <div key={flag.key} className="space-y-2 rounded-xl border border-border bg-surface-raised p-4">
           <div className="flex items-center justify-between gap-2">
             <p className="text-sm font-semibold text-text-primary">{flag.key}</p>
-            <span className="text-sm font-bold text-accent">
+            <span className="text-sm font-semibold text-accent">
               {flag.enabledPct}% {savedKey === flag.key && <span className="text-success">✓</span>}
             </span>
           </div>

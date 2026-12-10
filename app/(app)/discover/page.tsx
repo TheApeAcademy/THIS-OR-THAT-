@@ -122,30 +122,30 @@ export default async function DiscoverPage({
   return (
     <div className="mx-auto max-w-md space-y-6 px-4 py-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-text-primary">Discover</h1>
+        <h1 className="page-title">Discover</h1>
         <div className="flex gap-2">
           <Link
             href="/search"
-            className="tap-scale rounded-full bg-accent-soft px-3 py-1.5 text-sm font-bold text-accent"
+            className="tap-scale rounded-full bg-accent-soft px-3 py-1.5 text-sm font-semibold text-accent"
           >
             🔍 Search
           </Link>
           <Link
             href="/duels"
-            className="tap-scale rounded-full bg-accent-soft px-3 py-1.5 text-sm font-bold text-accent"
+            className="tap-scale rounded-full bg-accent-soft px-3 py-1.5 text-sm font-semibold text-accent"
           >
             ⚔️ Duels
           </Link>
           <Link
             href="/groups"
-            className="tap-scale rounded-full bg-accent-soft px-3 py-1.5 text-sm font-bold text-accent"
+            className="tap-scale rounded-full bg-accent-soft px-3 py-1.5 text-sm font-semibold text-accent"
           >
             👥 Groups
           </Link>
           {user && (
             <Link
               href="/feeds"
-              className="tap-scale rounded-full bg-accent-soft px-3 py-1.5 text-sm font-bold text-accent"
+              className="tap-scale rounded-full bg-accent-soft px-3 py-1.5 text-sm font-semibold text-accent"
             >
               📌 My Feeds
             </Link>

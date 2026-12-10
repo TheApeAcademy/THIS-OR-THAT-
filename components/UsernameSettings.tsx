@@ -102,14 +102,14 @@ export function UsernameSettings({ currentUsername, onClose }: { currentUsername
           >
             <span
               className={clsx(
-                "rounded-full px-2.5 py-1 text-xs font-bold",
+                "rounded-full px-2.5 py-1 text-xs font-semibold",
                 check.valid && check.available ? "bg-green-500/15 text-green-600" : "bg-red-500/15 text-red-600"
               )}
             >
               {check.valid && check.available ? "Available" : (check.reason ?? "Unavailable")}
             </span>
             {check.valid && check.tier !== "free" && (
-              <span className="rounded-full bg-accent/15 px-2.5 py-1 text-xs font-bold text-accent">
+              <span className="rounded-full bg-accent/15 px-2.5 py-1 text-xs font-semibold text-accent">
                 {TIER_LABEL[check.tier]} · ${check.price}
               </span>
             )}

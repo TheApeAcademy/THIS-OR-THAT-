@@ -8,7 +8,6 @@ import { AngleChip, TrendingBadge, VerifiedDebateBadge } from "@/components/Veri
 import { SideSplitComments, type SideData } from "@/components/SideSplitComments";
 import { ReportButton } from "@/components/ReportButton";
 import { ShareSheet } from "@/components/ShareSheet";
-import { ShareIcon } from "@/components/ui/icons";
 import { DebateAiOpinion } from "@/components/DebateAiOpinion";
 import { SponsorToggle } from "@/components/SponsorToggle";
 import { GlobalPulse, type GlobalPulseRow } from "@/components/GlobalPulse";
@@ -117,10 +116,41 @@ export function ComparisonDetail({
 
   const isRankedChoice = postType === "ranked_choice";
 
+  const totalVotes = liveCardData.options.reduce((n, o) => n + o.voteCount, 0);
+  const meta = [
+    cardData.category ? `#${cardData.category.replace(/\s+/g, "")}` : null,
+    `${totalVotes.toLocaleString()} votes`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
   return (
-    <div className="mx-auto max-w-md space-y-4 px-4 py-4">
+    <div className="mx-auto max-w-md space-y-4 px-4 pb-6">
+      <div className="sticky top-0 z-10 -mx-4 flex items-center justify-between bg-background/90 px-4 py-2.5 backdrop-blur-xl">
+        <button
+          type="button"
+          onClick={() => (window.history.length > 1 ? router.back() : router.push("/home"))}
+          aria-label="Back"
+          className="tap-scale -ml-1.5 flex h-9 w-9 items-center justify-center rounded-full text-text-primary"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <path d="m15 5-7 7 7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+        <span className="label-mono truncate px-2 text-text-muted">{meta}</span>
+        <button
+          type="button"
+          onClick={() => setShareOpen(true)}
+          aria-label="Share"
+          className="tap-scale -mr-1.5 flex h-9 w-9 items-center justify-center rounded-full text-text-primary"
+        >
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <path d="M4 12 20 4l-6 16-2.5-7L4 12Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      </div>
       {(verified || trending || angle) && (
-        <div className="flex flex-wrap justify-center gap-2">
+        <div className="flex flex-wrap gap-1.5">
           {verified && <VerifiedDebateBadge since={verifiedSince} />}
           {trending && <TrendingBadge />}
           {angle && <AngleChip angle={angle} />}
@@ -129,13 +159,13 @@ export function ComparisonDetail({
       {parentTopic && (
         <a
           href={`/comparison/${parentTopic.id}`}
-          className="block text-center text-xs text-text-secondary underline-offset-2 hover:underline"
+          className="block text-xs text-text-secondary underline-offset-2 hover:underline"
         >
           An angle on: <span className="font-semibold text-text-primary">{parentTopic.prompt || "the original debate"}</span> →
         </a>
       )}
       {rivalry && (
-        <div className="flex items-center justify-center gap-2 rounded-full border border-border bg-surface-raised px-4 py-2 text-sm font-semibold text-text-primary">
+        <div className="flex items-center justify-center gap-2 rounded-full bg-surface-raised px-4 py-2 text-sm font-semibold text-text-primary">
           <span>⚔️</span>
           <span>
             @{rivalry.usernameA} <span className="text-accent">{rivalry.winsA}</span>
@@ -149,18 +179,18 @@ export function ComparisonDetail({
       )}
 
       {photoCredits.length > 0 && (
-        <p className="text-[10px] leading-snug text-text-secondary">Photos - {photoCredits.join(" · ")}</p>
+        <p className="font-mono text-[10px] leading-snug text-text-muted">Photos · {photoCredits.join(" · ")}</p>
       )}
 
       {angles.length > 0 && (
         <div className="space-y-1.5">
-          <p className="text-xs font-semibold text-text-secondary">More angles on this topic</p>
+          <p className="label-mono text-text-muted">More angles on this topic</p>
           <div className="flex flex-wrap gap-1.5">
             {angles.map((a) => (
               <a
                 key={a.id}
                 href={`/comparison/${a.id}`}
-                className="tap-scale rounded-full border border-border px-2.5 py-1 text-xs font-semibold text-text-primary"
+                className="tap-scale rounded-full bg-surface-raised px-3 py-1.5 text-xs font-semibold text-text-primary"
               >
                 {a.angle} <span className="text-text-secondary">· {a.votes}</span>
               </a>
@@ -189,12 +219,12 @@ export function ComparisonDetail({
           onSubmitted={() => router.refresh()}
         />
       ) : (
-        <ComparisonCard comparison={liveCardData} onVote={handleVote} />
+        <ComparisonCard comparison={liveCardData} onVote={handleVote} variant="detail" />
       )}
 
       {isRankedChoice && hasRanked && (
-        <div className="rounded-xl border border-border bg-surface-raised p-4">
-          <p className="mb-2 text-sm font-semibold text-text-secondary">Runoff results</p>
+        <div className="rounded-[20px] bg-surface-raised p-4">
+          <p className="label-mono mb-3 text-text-muted">Runoff results</p>
           <RankedChoiceResults rounds={rankedResults} />
         </div>
       )}
@@ -205,9 +235,9 @@ export function ComparisonDetail({
         </p>
       )}
       {cardData.votedOptionId && funFact && (
-        <div className="glass rounded-xl px-4 py-3">
-          <p className="text-xs font-bold uppercase tracking-wide text-accent">💡 Did you know?</p>
-          <p className="mt-1 text-sm leading-relaxed text-text-primary">{funFact}</p>
+        <div className="rounded-[20px] bg-surface-raised p-4">
+          <p className="label-mono text-accent">Did you know</p>
+          <p className="mt-2 text-[15px] leading-relaxed text-text-primary">{funFact}</p>
         </div>
       )}
       {cardData.votedOptionId && (
@@ -227,13 +257,7 @@ export function ComparisonDetail({
           initialCommentCount={commentCount}
         />
       )}
-      <div className="flex items-center justify-center gap-6">
-        <button
-          onClick={() => setShareOpen(true)}
-          className="tap-scale flex items-center gap-1.5 text-sm font-semibold text-accent"
-        >
-          <ShareIcon size={16} /> Share
-        </button>
+      <div className="flex items-center justify-center gap-6 pt-2">
         <ReportButton targetType="comparison" targetId={comparisonId} />
       </div>
       <ShareSheet

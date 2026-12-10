@@ -16,7 +16,7 @@ export default async function GroupsPage() {
 
   return (
     <div className="mx-auto max-w-md space-y-6 px-4 py-4">
-      <h1 className="text-2xl font-bold text-text-primary">Groups</h1>
+      <h1 className="page-title">Groups</h1>
       <p className="text-sm text-text-secondary">
         Join a fan club, banter on its wall, and back it in group-vs-group debates.
       </p>

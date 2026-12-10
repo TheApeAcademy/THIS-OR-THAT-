@@ -149,7 +149,7 @@ export function ProfileHero({
         <ProfilePhotoUpload username={username} photoUrl={photoUrl} size={104} />
 
         <div>
-          <p className="flex items-center gap-1.5 text-xl font-bold text-white">
+          <p className="flex items-center gap-1.5 text-xl font-semibold text-white">
             {displayName || username}
             {verificationType !== "none" && <VerifiedBadge type={verificationType} />}
           </p>
@@ -193,7 +193,7 @@ export function ProfileHero({
               <div className="relative flex items-center gap-2 rounded-full bg-black/60 px-5 py-2.5 backdrop-blur-sm">
                 <Confetti count={16} radius={90} />
                 <span className="text-2xl">🔥</span>
-                <p className="text-sm font-black text-white">{celebrateMilestone}-day streak!</p>
+                <p className="text-sm font-semibold text-white">{celebrateMilestone}-day streak!</p>
               </div>
             </motion.div>
           )}

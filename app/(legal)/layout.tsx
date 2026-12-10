@@ -11,7 +11,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
       <header className="sticky top-0 z-10 -mx-5 flex items-center justify-between bg-background/80 px-5 py-3 backdrop-blur-xl">
         <Link href="/explore" className="flex items-center gap-1.5">
           <Image src="/icons/icon-512.png" alt="" width={22} height={22} className="rounded-[26%]" />
-          <span className="text-sm font-bold tracking-tight text-text-primary">This or That</span>
+          <span className="text-sm font-semibold tracking-tight text-text-primary">This or That</span>
         </Link>
         <nav className="flex gap-3 text-xs font-semibold text-text-secondary">
           <Link href="/terms">Terms</Link>

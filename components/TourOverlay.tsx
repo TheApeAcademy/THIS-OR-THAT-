@@ -60,7 +60,7 @@ export function TourOverlay({
         className="glass fixed inset-x-4 mx-auto max-w-sm rounded-2xl p-4"
         style={{ bottom: "calc(var(--safe-bottom) + 84px)" }}
       >
-        <p className="text-sm font-bold text-text-primary">{step.title}</p>
+        <p className="text-sm font-semibold text-text-primary">{step.title}</p>
         <p className="mt-1 text-sm text-text-secondary">{step.body}</p>
         <div className="mt-3 flex items-center justify-between">
           <div className="flex gap-1">

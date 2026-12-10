@@ -17,7 +17,7 @@ export function SplashScreen() {
         <Image src="/icons/icon-512.png" alt="" width={104} height={104} priority />
       </div>
       <div className="flex flex-col items-center gap-1.5">
-        <p className="text-2xl font-extrabold tracking-tight text-text-primary">THIS OR THAT</p>
+        <p className="text-2xl font-semibold tracking-tight text-text-primary">THIS OR THAT</p>
         <p className="text-sm text-text-secondary">Every choice tells a story.</p>
       </div>
     </div>

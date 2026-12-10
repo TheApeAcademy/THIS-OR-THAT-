@@ -42,8 +42,13 @@ function SignupForm() {
   }
 
   return (
-    <form action={formAction} className="flex flex-col gap-4">
-      <h1 className="text-3xl font-extrabold tracking-tight text-text-primary">Let&rsquo;s figure you out</h1>
+    <form action={formAction} className="flex flex-1 flex-col gap-2.5">
+      <div className="mb-3">
+        <h1 className="page-title !text-[40px]">
+          Let&rsquo;s figure <span className="serif-or">you out.</span>
+        </h1>
+        <p className="mt-2 text-[15px] text-text-secondary">Make an account to keep your votes and start your Preference DNA.</p>
+      </div>
       {next && <input type="hidden" name="next" value={next} />}
       <UsernameField />
       <FormField
@@ -70,24 +75,24 @@ function SignupForm() {
           initial={{ x: 0 }}
           animate={{ x: [0, -6, 6, -4, 4, 0] }}
           transition={{ duration: 0.4 }}
-          className="flex items-center gap-2 rounded-lg border border-danger/20 bg-danger/10 px-4 py-3 text-sm text-danger"
+          className="flex items-center gap-2 rounded-[14px] bg-danger/10 px-4 py-3 text-sm text-danger"
         >
           <AlertIcon size={16} />
           {state.error}
         </motion.p>
       )}
-      <Button type="submit" disabled={isPending}>
+      <Button type="submit" disabled={isPending} className="mt-1.5">
         {isPending ? "Creating account…" : "Create account"}
       </Button>
-      <p className="text-center text-xs text-text-secondary">
+      <p className="text-xs leading-relaxed text-text-muted">
         By signing up you agree to our{" "}
-        <Link href="/terms" className="font-medium text-accent">Terms</Link>,{" "}
-        <Link href="/privacy" className="font-medium text-accent">Privacy Policy</Link> and{" "}
-        <Link href="/guidelines" className="font-medium text-accent">Guidelines</Link>. You must be 13 or older.
+        <Link href="/terms" className="text-text-secondary underline-offset-2 hover:underline">Terms</Link>,{" "}
+        <Link href="/privacy" className="text-text-secondary underline-offset-2 hover:underline">Privacy Policy</Link> and{" "}
+        <Link href="/guidelines" className="text-text-secondary underline-offset-2 hover:underline">Guidelines</Link>. You must be 13 or older.
       </p>
-      <p className="text-center text-sm text-text-secondary">
+      <p className="mt-auto pt-10 text-center text-sm text-text-secondary">
         Already have an account?{" "}
-        <Link href={loginHref} className="font-medium text-accent">
+        <Link href={loginHref} className="font-semibold text-text-primary">
           Sign in
         </Link>
       </p>

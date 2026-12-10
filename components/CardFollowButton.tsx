@@ -41,7 +41,7 @@ export function CardFollowButton({
       onClick={toggle}
       whileTap={{ scale: 0.94 }}
       className={clsx(
-        "mx-auto flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-bold transition-colors",
+        "mx-auto flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors",
         following ? "glass text-text-primary" : "accent-gradient text-white"
       )}
     >

@@ -273,13 +273,13 @@ export function CreateForm({ categories, anonymousMode = false }: { categories: 
 
   return (
     <div className="mx-auto max-w-md space-y-5 px-4 py-4">
-      <h1 className="text-2xl font-bold text-text-primary">Create</h1>
+      <h1 className="page-title">Create</h1>
 
       <div className="flex gap-2 rounded-full bg-surface p-1">
         <button
           type="button"
           onClick={() => setMode("comparison")}
-          className={`flex-1 rounded-full py-2 text-sm font-bold transition-colors ${
+          className={`flex-1 rounded-full py-2 text-sm font-semibold transition-colors ${
             mode === "comparison" ? "bg-accent text-accent-contrast" : "text-text-secondary"
           }`}
         >
@@ -288,7 +288,7 @@ export function CreateForm({ categories, anonymousMode = false }: { categories: 
         <button
           type="button"
           onClick={() => setMode("duel")}
-          className={`flex-1 rounded-full py-2 text-sm font-bold transition-colors ${
+          className={`flex-1 rounded-full py-2 text-sm font-semibold transition-colors ${
             mode === "duel" ? "bg-accent text-accent-contrast" : "text-text-secondary"
           }`}
         >
@@ -395,7 +395,7 @@ export function CreateForm({ categories, anonymousMode = false }: { categories: 
           {duplicate && (
             <div className="space-y-3 rounded-2xl border border-accent/40 bg-accent-soft/40 p-3">
               <div>
-                <p className="text-sm font-bold text-text-primary">
+                <p className="text-sm font-semibold text-text-primary">
                   This one&apos;s already live {duplicate.verified ? "✓" : duplicate.trending ? "🔥" : ""}
                 </p>
                 <p className="text-xs text-text-secondary">
@@ -745,7 +745,7 @@ function OptionField({
                 onStockImageUrl(null);
               }
             }}
-            className="tap-scale absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-xs font-bold text-white"
+            className="tap-scale absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-xs font-semibold text-white"
           >
             ×
           </span>
@@ -795,7 +795,7 @@ function OptionField({
                   onMediaFile(null);
                   setClipSeconds(null);
                 }}
-                className="tap-scale font-bold"
+                className="tap-scale font-semibold"
               >
                 ×
               </button>

@@ -48,12 +48,12 @@ export function VerdictBanner({
   if (!hasVotes) {
     return (
       <div className="mb-2 space-y-1.5 rounded-2xl bg-surface px-4 py-2.5">
-        <p className="text-sm font-bold text-text-secondary">🏁 FINAL - no one voted in time</p>
+        <p className="text-sm font-semibold text-text-secondary">🏁 FINAL - no one voted in time</p>
         <button
           type="button"
           onClick={runItBack}
           disabled={isPending}
-          className="tap-scale rounded-full border border-border px-3 py-1 text-xs font-bold text-text-primary disabled:opacity-60"
+          className="tap-scale rounded-full border border-border px-3 py-1 text-xs font-semibold text-text-primary disabled:opacity-60"
         >
           {rematchLabel}
         </button>
@@ -73,18 +73,18 @@ export function VerdictBanner({
       style={{ background: "linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%)" }}
     >
       <Confetti />
-      <p className="relative flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-white/80">
+      <p className="relative flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-white/80">
         {isTie ? <ScaleIcon size={13} /> : <TrophyIcon size={13} />}
         Final result
       </p>
-      <p className="relative mt-0.5 text-base font-black text-white">
+      <p className="relative mt-0.5 text-base font-semibold text-white">
         {isTie ? "It's a tie!" : `${winnerLabel} wins with ${winnerPct}%`}
       </p>
       <button
         type="button"
         onClick={runItBack}
         disabled={isPending}
-        className="tap-scale relative mt-2 rounded-full bg-white/20 px-3 py-1 text-xs font-bold text-white disabled:opacity-60"
+        className="tap-scale relative mt-2 rounded-full bg-white/20 px-3 py-1 text-xs font-semibold text-white disabled:opacity-60"
       >
         {rematchLabel}
       </button>

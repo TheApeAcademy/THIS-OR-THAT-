@@ -14,7 +14,7 @@ export default function ResetPasswordPage() {
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
-      <h1 className="text-3xl font-extrabold tracking-tight text-text-primary">Set a new password</h1>
+      <h1 className="page-title mb-2 !text-[36px]">Set a new <span className="serif-or">password.</span></h1>
       <FormField
         label="New password"
         icon={<LockIcon size={18} />}

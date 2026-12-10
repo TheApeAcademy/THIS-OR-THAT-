@@ -7,16 +7,16 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantClasses = {
-  primary: "accent-gradient text-accent-contrast shadow-[0_4px_16px_-4px_var(--accent)]",
-  secondary: "glass text-text-primary",
+  primary: "bg-accent text-accent-contrast",
+  secondary: "border border-border-strong bg-transparent text-text-primary",
   ghost: "bg-transparent text-text-primary",
-  danger: "bg-danger text-white shadow-[0_4px_16px_-4px_var(--danger)]",
+  danger: "bg-danger text-white",
 };
 
 const sizeClasses = {
-  sm: "px-4 py-1.5 text-sm rounded-full",
-  md: "px-5 py-2.5 text-base rounded-full",
-  lg: "px-7 py-3.5 text-lg rounded-full",
+  sm: "h-9 px-4 text-sm rounded-full",
+  md: "h-12 px-5 text-[15px] rounded-full",
+  lg: "h-14 px-7 text-base rounded-full",
 };
 
 export function Button({
@@ -28,7 +28,7 @@ export function Button({
   return (
     <button
       className={clsx(
-        "tap-scale font-semibold disabled:opacity-40",
+        "tap-scale inline-flex items-center justify-center gap-2 font-semibold transition-opacity disabled:opacity-40",
         variantClasses[variant],
         sizeClasses[size],
         className

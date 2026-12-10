@@ -67,7 +67,7 @@ export function DuelChallengeCard({ challenge }: { challenge: DuelChallengeSumma
         <Avatar name={challenge.challenger.username} src={challenge.challenger.avatarUrl} size={32} />
         <p className="text-sm font-semibold text-text-primary">@{challenge.challenger.username} says:</p>
       </div>
-      {challenge.prompt && <p className="text-sm font-bold text-text-primary">{challenge.prompt}</p>}
+      {challenge.prompt && <p className="text-sm font-semibold text-text-primary">{challenge.prompt}</p>}
       <p className="rounded-lg bg-accent-soft px-3 py-2 text-sm font-semibold text-text-primary">
         {challenge.challengerLabel}
         {challenge.challengerStatement && (

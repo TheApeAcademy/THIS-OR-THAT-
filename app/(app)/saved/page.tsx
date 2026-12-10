@@ -52,7 +52,7 @@ export default async function SavedPage() {
 
   return (
     <div className="mx-auto max-w-md space-y-4 px-4 py-4">
-      <h1 className="text-2xl font-bold text-text-primary">Saved</h1>
+      <h1 className="page-title">Saved</h1>
       <SavedBoard initialCollections={collections} initialItems={items} />
     </div>
   );

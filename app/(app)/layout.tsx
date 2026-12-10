@@ -42,8 +42,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       {user && <AppHeader avatarUrl={avatarUrl} username={username} />}
       <SwipeBackGate>
         <ScrollRestoration
+          signedIn={!!user}
           style={{
-            paddingTop: user ? "calc(var(--safe-top) + 56px)" : "var(--safe-top)",
             paddingBottom: "calc(var(--safe-bottom) + 92px)",
           }}
         >

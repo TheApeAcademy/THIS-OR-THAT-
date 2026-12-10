@@ -68,7 +68,7 @@ export default async function ExplorePage({
       <PublicTopBar next="/explore" />
 
       <div>
-        <h1 className="text-2xl font-bold text-text-primary">What are people debating?</h1>
+        <h1 className="page-title">What are people debating?</h1>
         <p className="mt-1 text-sm text-text-secondary">
           Vote, see live results, and join in - create a free account any time.
         </p>
@@ -126,7 +126,7 @@ export default async function ExplorePage({
 
       <div className="glass flex flex-col items-center gap-2 rounded-xl px-6 py-6 text-center">
         <p className="text-sm font-semibold text-text-primary">Ready to vote and see where you stand?</p>
-        <Link href="/signup?next=%2Fexplore" className="tap-scale accent-gradient rounded-full px-5 py-2.5 text-sm font-bold text-accent-contrast">
+        <Link href="/signup?next=%2Fexplore" className="tap-scale accent-gradient rounded-full px-5 py-2.5 text-sm font-semibold text-accent-contrast">
           Create your free account
         </Link>
       </div>

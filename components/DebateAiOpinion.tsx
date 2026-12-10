@@ -47,9 +47,9 @@ export function DebateAiOpinion({
   };
 
   return (
-    <div className="space-y-3 rounded-xl border border-border bg-surface-raised p-4">
-      <p className="text-sm font-semibold text-text-secondary">🤖 AI take</p>
-      {opinion && <p className="text-sm leading-relaxed text-text-primary">{opinion}</p>}
+    <div className="space-y-2.5 rounded-[20px] bg-surface-raised p-4">
+      <p className="label-mono text-accent">AI take</p>
+      {opinion && <p className="text-[15px] leading-relaxed text-text-primary">{opinion}</p>}
       {note && <p className="text-sm text-text-secondary">{note}</p>}
       <Button size="sm" variant="secondary" onClick={() => generate(!!opinion)} disabled={loading}>
         {loading ? "Thinking…" : opinion ? "Regenerate" : "What's the AI take?"}

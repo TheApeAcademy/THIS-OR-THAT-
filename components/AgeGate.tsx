@@ -26,7 +26,7 @@ export function AgeGate({ onConfirmed }: { onConfirmed: () => void }) {
     return (
       <div className="flex h-[100dvh] flex-col items-center justify-center gap-3 px-8 text-center">
         <p className="text-4xl">🙏</p>
-        <p className="text-2xl font-extrabold tracking-tight text-text-primary">Come back when you&apos;re 13</p>
+        <p className="text-2xl font-semibold tracking-tight text-text-primary">Come back when you&apos;re 13</p>
         <p className="text-text-secondary">
           This or That is for people 13 and older. We&apos;ve removed the account and didn&apos;t keep your details.
         </p>
@@ -43,7 +43,7 @@ export function AgeGate({ onConfirmed }: { onConfirmed: () => void }) {
       style={{ paddingTop: "calc(var(--safe-top) + 24px)" }}
     >
       <div>
-        <p className="text-2xl font-extrabold tracking-tight text-text-primary">Quick check 🎂</p>
+        <p className="text-2xl font-semibold tracking-tight text-text-primary">Quick check 🎂</p>
         <p className="mt-2 text-text-secondary">
           When&apos;s your birthday? You need to be 13 or older to use This or That. We only ever show your zodiac
           sign - never the date - and only if you turn that on.

@@ -31,7 +31,7 @@ export function TopicFollowButton({
       type="button"
       onClick={toggle}
       className={clsx(
-        "tap-scale shrink-0 rounded-full px-4 py-1.5 text-sm font-bold transition-colors",
+        "tap-scale shrink-0 rounded-full px-4 py-1.5 text-sm font-semibold transition-colors",
         following ? "glass text-text-primary" : "accent-gradient text-white"
       )}
     >

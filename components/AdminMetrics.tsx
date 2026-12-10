@@ -6,7 +6,7 @@ import type { AdminDailyStat, AdminSummaryStats } from "@/lib/actions/admin";
 function StatTile({ label, value }: { label: string; value: number }) {
   return (
     <div className="rounded-xl border border-border bg-surface-raised p-3 text-center">
-      <p className="text-xl font-bold text-text-primary">{value.toLocaleString()}</p>
+      <p className="text-xl font-semibold text-text-primary">{value.toLocaleString()}</p>
       <p className="text-xs text-text-secondary">{label}</p>
     </div>
   );

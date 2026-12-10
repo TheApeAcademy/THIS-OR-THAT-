@@ -95,7 +95,7 @@ export function PublicComparisonView({
       )}
 
       {verified && <VerifiedDebateBadge className="self-start" />}
-      <p className="text-3xl font-black leading-[1.1] tracking-tight text-text-primary">{heading}</p>
+      <p className="text-3xl font-semibold leading-[1.1] tracking-tight text-text-primary">{heading}</p>
       {hashtags.length > 0 && (
         <div className="-mt-2 flex flex-wrap gap-x-2 text-sm font-semibold text-accent">
           {hashtags.map((tag) => (
@@ -150,7 +150,7 @@ export function PublicComparisonView({
           <p className="text-sm font-semibold text-text-secondary">Comments are locked on this debate</p>
         ) : topComments.length > 0 ? (
           <>
-            <p className="text-sm font-bold text-text-primary">What people are saying</p>
+            <p className="text-sm font-semibold text-text-primary">What people are saying</p>
             <div className="space-y-3">
               {topComments.map((c) => (
                 <div key={c.id} className="flex items-start gap-2.5">

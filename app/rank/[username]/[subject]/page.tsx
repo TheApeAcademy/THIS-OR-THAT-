@@ -108,7 +108,7 @@ export default async function RankPage({
 
       {data.result ? (
         <div className="rounded-xl border border-border bg-surface-raised p-6 text-center shadow-sm">
-          <p className="text-5xl font-bold text-accent">#{data.result.rank_position}</p>
+          <p className="text-5xl font-semibold text-accent">#{data.result.rank_position}</p>
           <p className="mt-1 text-sm text-text-secondary">
             {data.result.correct}/{data.result.total} correct
           </p>

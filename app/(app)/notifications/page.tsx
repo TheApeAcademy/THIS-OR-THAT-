@@ -149,7 +149,7 @@ export default async function NotificationsPage() {
   return (
     <div className="mx-auto max-w-md space-y-4 px-4 py-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-text-primary">Notifications</h1>
+        <h1 className="page-title">Notifications</h1>
         {list.some((n) => !n.read_at) && <MarkAllReadButton />}
       </div>
 

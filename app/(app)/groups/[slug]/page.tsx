@@ -106,7 +106,7 @@ export default async function GroupDetailPage({ params }: { params: Promise<{ sl
       <div className="flex items-center gap-3">
         <Avatar name={group.name} src={group.avatar_url} size={56} />
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-xl font-bold text-text-primary">{group.name}</h1>
+          <h1 className="truncate text-xl font-semibold text-text-primary">{group.name}</h1>
           <p className="text-xs text-text-secondary">
             {group.member_count} member{group.member_count === 1 ? "" : "s"}
             {group.debate_wins + group.debate_losses > 0 ? ` · ${group.debate_wins}-${group.debate_losses} in debates` : ""}

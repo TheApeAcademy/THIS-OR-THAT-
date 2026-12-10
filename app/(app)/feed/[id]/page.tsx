@@ -56,7 +56,7 @@ export default async function CustomFeedPage({ params }: { params: Promise<{ id:
 
   return (
     <div className="mx-auto max-w-md space-y-6 px-4 py-4">
-      <h1 className="text-2xl font-bold text-text-primary">{feed.name}</h1>
+      <h1 className="page-title">{feed.name}</h1>
 
       {cards.length === 0 ? (
         <p className="py-12 text-center text-sm text-text-secondary">Nothing here yet.</p>

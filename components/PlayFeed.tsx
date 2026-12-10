@@ -125,7 +125,7 @@ export function PlayFeed({
         </div>
         <div className="flex items-center gap-2">
           {mode === "trivia" && scoreState.total > 0 && (
-            <span className="glass flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold text-text-primary">
+            <span className="glass flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold text-text-primary">
               <CheckIcon size={13} className="text-success" /> {scoreState.correct}/{scoreState.total}
             </span>
           )}
@@ -137,7 +137,7 @@ export function PlayFeed({
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.6, opacity: 0 }}
                 transition={SPRING_BOUNCY}
-                className="glass flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold text-accent"
+                className="glass flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold text-accent"
               >
                 <FlameIcon size={13} /> {streak}
               </motion.span>
@@ -272,7 +272,7 @@ function PlayCard({ card, onAnswer }: { card: PlayCardData; onAnswer: (optionId:
         />
       </motion.div>
 
-      <p className="text-center text-3xl font-black leading-[1.1] tracking-tight text-text-primary">
+      <p className="text-center text-3xl font-semibold leading-[1.1] tracking-tight text-text-primary">
         {card.prompt || `${a.label} or ${b.label}?`}
       </p>
 
@@ -308,7 +308,7 @@ function PlayCard({ card, onAnswer }: { card: PlayCardData; onAnswer: (optionId:
             transition={{ type: "spring", stiffness: 420, damping: 26, delay: 0.15 }}
             className="glass rounded-xl px-4 py-3"
           >
-            <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-accent">
+            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-accent">
               {result === "correct" ? (
                 <>
                   <CheckIcon size={13} /> Correct!
@@ -354,10 +354,10 @@ function EndOfQueue({
       <div className="flex h-16 w-16 items-center justify-center rounded-full bg-accent-soft text-accent">
         <TrophyIcon size={32} />
       </div>
-      <p className="text-xl font-extrabold text-text-primary">You&apos;re all caught up!</p>
+      <p className="text-xl font-semibold text-text-primary">You&apos;re all caught up!</p>
       {mode === "trivia" && total > 0 && (
         <p className="text-text-secondary">
-          Scored <span className="font-bold text-text-primary">{correct}/{total}</span> this round
+          Scored <span className="font-semibold text-text-primary">{correct}/{total}</span> this round
         </p>
       )}
       {bestStreak > 1 && (
@@ -377,7 +377,7 @@ function ModePill({ active, onClick, children }: { active: boolean; onClick: () 
     <button
       onClick={onClick}
       className={clsx(
-        "tap-scale flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold transition-colors",
+        "tap-scale flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-colors",
         active ? "accent-gradient text-white" : "text-text-secondary"
       )}
     >

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { clsx } from "clsx";
 import { Avatar } from "@/components/ui/Avatar";
 import { LogoMark, Wordmark } from "@/components/brand/Logo";
@@ -11,6 +11,54 @@ import { buzz, HAPTIC } from "@/lib/haptics";
 
 const HIDE_THRESHOLD_PX = 24;
 export const APP_HEADER_HEIGHT = 56;
+
+// Only the tab destinations carry the logo header; inner pages (a poll,
+// a topic, settings...) get their own back-chevron bar per Inner Pages.dc.html.
+const HEADER_ROUTES = ["/home", "/discover", "/play", "/notifications", "/profile", "/groups", "/duels"];
+// Pages that draw their own top bar (poll detail, Create's Back/Post row).
+const BARE_ROUTES = ["/comparison/", "/create"];
+export const BACK_BAR_HEIGHT = 48;
+
+export type HeaderMode = "tab" | "back" | "bare";
+export function useHeaderMode(): HeaderMode {
+  const pathname = usePathname() ?? "";
+  if (HEADER_ROUTES.includes(pathname)) return "tab";
+  if (BARE_ROUTES.some((r) => pathname.startsWith(r))) return "bare";
+  return "back";
+}
+export function useShowsAppHeader() {
+  return useHeaderMode() === "tab";
+}
+
+export function appHeaderPadding(mode: HeaderMode | null) {
+  if (mode === "tab") return `calc(var(--safe-top) + ${APP_HEADER_HEIGHT}px)`;
+  if (mode === "back") return `calc(var(--safe-top) + ${BACK_BAR_HEIGHT}px)`;
+  return "var(--safe-top)";
+}
+
+/** Inner pages: just a back chevron (Inner Pages.dc.html). */
+export function BackBar() {
+  const router = useRouter();
+  return (
+    <header
+      className="fixed inset-x-0 top-0 z-30 bg-background/90 backdrop-blur-xl"
+      style={{ paddingTop: "var(--safe-top)" }}
+    >
+      <div className="flex items-center px-3" style={{ height: BACK_BAR_HEIGHT }}>
+        <button
+          type="button"
+          onClick={() => (window.history.length > 1 ? router.back() : router.push("/home"))}
+          aria-label="Back"
+          className="tap-scale flex h-10 w-10 items-center justify-center rounded-full text-text-primary"
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <path d="m15 5-7 7 7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      </div>
+    </header>
+  );
+}
 
 const FEED_TABS: { key: HomeFeedTab; label: string; wideOnly?: boolean }[] = [
   { key: "forYou", label: "For you" },
@@ -27,6 +75,7 @@ export function AppHeader({ avatarUrl, username }: { avatarUrl: string | null; u
   const pathname = usePathname();
   const onHome = pathname === "/home";
   const tab = useHomeFeedTab();
+  const mode = useHeaderMode();
 
   useEffect(() => {
     // Capture-phase so nested scroll containers (FullScreenFeed) count too.
@@ -41,6 +90,9 @@ export function AppHeader({ avatarUrl, username }: { avatarUrl: string | null; u
     document.addEventListener("scroll", onScroll, { capture: true, passive: true });
     return () => document.removeEventListener("scroll", onScroll, { capture: true });
   }, []);
+
+  if (mode === "back") return <BackBar />;
+  if (mode === "bare") return null;
 
   return (
     <header

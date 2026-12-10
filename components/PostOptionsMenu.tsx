@@ -96,7 +96,7 @@ export function PostOptionsMenu({
 
       <Sheet open={votersOpen} onClose={() => setVotersOpen(false)}>
         <div className="max-h-[60vh] space-y-1 overflow-y-auto py-1">
-          <p className="px-3 pb-2 text-sm font-bold text-text-primary">Voters</p>
+          <p className="px-3 pb-2 text-sm font-semibold text-text-primary">Voters</p>
           {voters === null && <p className="px-3 py-4 text-sm text-text-secondary">Loading…</p>}
           {voters?.length === 0 && <p className="px-3 py-4 text-sm text-text-secondary">No votes yet.</p>}
           {voters?.map((v) => (

@@ -69,7 +69,7 @@ export default async function TopicPage({ params }: { params: Promise<{ slug: st
       {!user && <PublicTopBar next={`/topic/${slug}`} />}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-text-primary">{topic.label}</h1>
+          <h1 className="page-title">{topic.label}</h1>
           <p className="text-sm text-text-secondary">{topic.follower_count} followers</p>
         </div>
         {user && <TopicFollowButton topicId={topic.id} initialFollowing={!!myFollow} />}

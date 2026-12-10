@@ -40,7 +40,7 @@ export function CardViewPopup({
         <p className="truncate text-sm font-semibold text-text-primary">
           {username ? `@${username} viewed your card` : "Someone viewed your card"}
         </p>
-        <p className="text-[11px] font-bold uppercase tracking-wide text-text-secondary">This or That</p>
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-text-secondary">This or That</p>
       </div>
       <button
         type="button"
@@ -49,7 +49,7 @@ export function CardViewPopup({
           e.stopPropagation();
           onDismiss();
         }}
-        className="tap-scale shrink-0 text-sm font-bold text-text-secondary"
+        className="tap-scale shrink-0 text-sm font-semibold text-text-secondary"
       >
         ✕
       </button>

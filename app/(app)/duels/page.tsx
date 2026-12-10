@@ -62,7 +62,7 @@ export default async function DuelsPage() {
 
   return (
     <div className="mx-auto max-w-md space-y-6 px-4 py-4">
-      <h1 className="text-2xl font-bold text-text-primary">Duels</h1>
+      <h1 className="page-title">Duels</h1>
 
       {forYou.length > 0 && (
         <div className="space-y-3">

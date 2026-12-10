@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { UserIcon } from "@/components/ui/icons";
 import { randomHandle } from "@/lib/randomHandle";
 
 /**
@@ -22,13 +21,10 @@ export function UsernameField() {
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor="username" className="text-xs font-medium text-text-secondary">
+      <label htmlFor="username" className="sr-only">
         Username
       </label>
       <div className="relative">
-        <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary">
-          <UserIcon size={18} />
-        </span>
         <input
           id="username"
           name="username"
@@ -40,7 +36,8 @@ export function UsernameField() {
           autoComplete="off"
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          className="w-full rounded-lg border border-border bg-surface py-3 pl-11 pr-14 text-text-primary outline-none focus:border-accent"
+          placeholder="Username"
+          className="h-[52px] w-full rounded-[14px] border border-border bg-surface pl-4 pr-14 text-[15px] text-text-primary outline-none transition-colors placeholder:text-text-muted focus:border-accent"
         />
         <button
           type="button"
@@ -51,7 +48,7 @@ export function UsernameField() {
           🎲
         </button>
       </div>
-      <p className="text-xs text-text-secondary">
+      <p className="px-1 text-xs text-text-muted">
         Tip: skip your real name. Your opinions hit different when nobody&rsquo;s watching.
       </p>
     </div>

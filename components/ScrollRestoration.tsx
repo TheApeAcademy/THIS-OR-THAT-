@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { appHeaderPadding, useHeaderMode } from "@/components/AppHeader";
 
 const STORAGE_PREFIX = "tot:scroll:";
 const SAVE_DEBOUNCE_MS = 150;
@@ -14,8 +15,17 @@ const SAVE_DEBOUNCE_MS = 150;
  * passed straight through to the underlying <main> so the caller keeps
  * control of layout-dependent padding (e.g. whether the header is shown).
  */
-export function ScrollRestoration({ children, style }: { children: ReactNode; style?: CSSProperties }) {
+export function ScrollRestoration({
+  children,
+  style,
+  signedIn = false,
+}: {
+  children: ReactNode;
+  style?: CSSProperties;
+  signedIn?: boolean;
+}) {
   const pathname = usePathname();
+  const headerMode = useHeaderMode();
   const containerRef = useRef<HTMLDivElement>(null);
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -49,7 +59,7 @@ export function ScrollRestoration({ children, style }: { children: ReactNode; st
   }, [pathname]);
 
   return (
-    <main id="app-scroll-container" ref={containerRef} className="flex-1 overflow-y-auto" style={style}>
+    <main id="app-scroll-container" ref={containerRef} className="flex-1 overflow-y-auto" style={{ paddingTop: appHeaderPadding(signedIn ? headerMode : null), ...style }}>
       {children}
     </main>
   );

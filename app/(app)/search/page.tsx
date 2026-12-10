@@ -55,7 +55,7 @@ export default async function SearchPage() {
 
   return (
     <div className="mx-auto max-w-md space-y-4 px-4 py-4">
-      <h1 className="text-2xl font-bold text-text-primary">Search</h1>
+      <h1 className="page-title">Search</h1>
       <SearchPanel
         myUsername={me?.username ?? null}
         initialTrendingCards={trendingCards}

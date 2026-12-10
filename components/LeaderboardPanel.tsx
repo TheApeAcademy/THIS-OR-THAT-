@@ -91,13 +91,13 @@ export function LeaderboardPanel({
                 <span className="flex w-7 shrink-0 items-center justify-center">
                   {i < 3 ? (
                     <span
-                      className="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white"
+                      className="flex h-7 w-7 items-center justify-center rounded-full text-xs font-semibold text-white"
                       style={{ background: MEDAL_TINTS[i] }}
                     >
                       {i + 1}
                     </span>
                   ) : (
-                    <span className="text-sm font-bold text-text-secondary">#{i + 1}</span>
+                    <span className="text-sm font-semibold text-text-secondary">#{i + 1}</span>
                   )}
                 </span>
                 <Avatar name={row.username} src={row.profile_photo_url ?? row.avatar_url} size={36} />
@@ -117,7 +117,7 @@ export function LeaderboardPanel({
                   <p className="truncate text-xs text-text-secondary">@{row.username}</p>
                 </div>
                 <div className="shrink-0 text-right">
-                  <p className="text-sm font-bold text-text-primary">
+                  <p className="text-sm font-semibold text-text-primary">
                     {row.correct}/{row.total}
                   </p>
                   <p className="text-xs text-text-secondary">{pct}%</p>
@@ -136,7 +136,7 @@ function ModePill({ active, onClick, children }: { active: boolean; onClick?: ()
     <button
       onClick={onClick}
       className={clsx(
-        "tap-scale flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold transition-colors",
+        "tap-scale flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-colors",
         active ? "accent-gradient text-white" : "text-text-secondary"
       )}
     >

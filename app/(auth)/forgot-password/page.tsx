@@ -38,7 +38,7 @@ function ForgotPasswordForm() {
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
-      <h1 className="text-3xl font-extrabold tracking-tight text-text-primary">Reset your password</h1>
+      <h1 className="page-title mb-2 !text-[36px]">Reset your <span className="serif-or">password.</span></h1>
       <p className="text-sm text-text-secondary">
         Enter the email on your account and we&rsquo;ll send you a reset link.
       </p>

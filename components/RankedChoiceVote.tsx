@@ -53,7 +53,7 @@ export function RankedChoiceVote({
               className="tap-scale flex w-full items-center gap-3 rounded-xl border border-border bg-surface-raised p-3 text-left"
             >
               <span
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold"
                 style={{
                   background: rank >= 0 ? "var(--accent)" : "var(--surface)",
                   color: rank >= 0 ? "white" : "var(--text-secondary)",
