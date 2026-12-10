@@ -185,7 +185,7 @@ async function checkPhotos(
   const lines = pending
     .map((p, i) =>
       p.fromArticle
-        ? `Image ${i + 1}: the encyclopedia photo for "${p.label}" (${p.desc}). Identity is already confirmed - only check it is a real photo of that kind of thing.`
+        ? `Image ${i + 1}: an already-verified photo. Do NOT try to identify any person or thing in it - just answer true if it is a real, reasonably clear photo.`
         : `Image ${i + 1}: should clearly show "${p.label}" - ${p.desc}`
     )
     .join("\n");

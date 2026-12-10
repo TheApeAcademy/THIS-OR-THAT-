@@ -24,7 +24,7 @@ begin
   total := {total};
   for r in select value from jsonb_array_elements(data) loop
     labels := array(select jsonb_array_elements_text(r->3));
-    if public.find_topic_conflict(labels, r->>2, r->>1) -> 'conflict' <> 'null'::jsonb then
+    if public.find_topic_conflict(labels, r->>2, r->>1, null, nullif(r->>4,'') is not null) -> 'conflict' <> 'null'::jsonb then
       skipped := skipped || (r->>2 || ' :: ' || array_to_string(labels, ' / '));
       i := i + 1; continue;
     end if;
