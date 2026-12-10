@@ -63,6 +63,8 @@ interface ComparisonDetailProps {
   rankedResults?: RankedChoiceLabeledRound[];
   /** Author only: when the typo window closes (ms), null when closed. */
   editDeadline?: number | null;
+  /** Attribution for stock/Wikimedia photos (their licences require it). */
+  photoCredits?: string[];
 }
 
 export function ComparisonDetail({
@@ -93,6 +95,7 @@ export function ComparisonDetail({
   hasRanked = false,
   rankedResults = [],
   editDeadline = null,
+  photoCredits = [],
 }: ComparisonDetailProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -143,6 +146,10 @@ export function ComparisonDetail({
             <span className="text-xs font-normal text-text-secondary">({rivalry.ties} tied)</span>
           )}
         </div>
+      )}
+
+      {photoCredits.length > 0 && (
+        <p className="text-[10px] leading-snug text-text-secondary">Photos - {photoCredits.join(" · ")}</p>
       )}
 
       {angles.length > 0 && (

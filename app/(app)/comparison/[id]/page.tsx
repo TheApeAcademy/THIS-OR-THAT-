@@ -40,7 +40,7 @@ export default async function ComparisonPage({ params }: { params: Promise<{ id:
     supabase
       .from("comparisons")
       .select(
-        "id, prompt, creator_id, created_at, is_anonymous, verified_at, trending_since, angle, parent_id, parent:comparisons!comparisons_parent_id_fkey(id, prompt), fun_fact, view_count, comment_count, repost_count, ai_opinion, post_type, is_sponsored, sponsor_label, comparison_hashtags(hashtags(tag)), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, media_url, media_type, vote_count, claimed_by, statement, claimant:profiles!comparison_options_claimed_by_fkey(username, avatar_url, profile_photo_url))"
+        "id, prompt, creator_id, created_at, is_anonymous, verified_at, trending_since, angle, parent_id, parent:comparisons!comparisons_parent_id_fkey(id, prompt), fun_fact, view_count, comment_count, repost_count, ai_opinion, post_type, is_sponsored, sponsor_label, comparison_hashtags(hashtags(tag)), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, image_credit, media_url, media_type, vote_count, claimed_by, statement, claimant:profiles!comparison_options_claimed_by_fkey(username, avatar_url, profile_photo_url))"
       )
       .eq("id", id)
       .single<RawComparisonDetailRow>(),
@@ -191,6 +191,10 @@ export default async function ComparisonPage({ params }: { params: Promise<{ id:
       hasRanked={hasRanked}
       rankedResults={rankedResults}
       editDeadline={canEdit ? editDeadline : null}
+      photoCredits={[...comparison.comparison_options]
+        .sort((a, b) => a.side.localeCompare(b.side))
+        .filter((o) => o.image_credit && o.image_url)
+        .map((o) => `${o.label}: ${o.image_credit}`)}
     />
   );
 }

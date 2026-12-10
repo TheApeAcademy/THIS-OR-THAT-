@@ -183,6 +183,9 @@ async function createComparison(input: CreateComparisonInput): Promise<string> {
       p_prompt: prompt ?? undefined,
       p_post_type: input.postType ?? "this_or_that",
       p_angle: angle ?? undefined,
+      // Trivia is keyed by question + answers, so two different questions
+      // with the same answer pair aren't duplicates.
+      p_is_quiz: input.correctOptionIndex !== undefined && input.correctOptionIndex !== null,
     });
     const t = topic as { conflict: DuplicateTopic | null; root_id: string | null } | null;
     if (t?.conflict) throw new DuplicateTopicError(t.conflict, !!angle);

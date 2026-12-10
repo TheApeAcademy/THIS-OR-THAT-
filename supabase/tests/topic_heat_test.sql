@@ -105,3 +105,14 @@ do $$ begin
   assert (select trending_since from public.comparisons where id = 'c0000000-0000-0000-0000-000000000001') is null, 'still trending';
 end $$;
 \echo topic_heat_test: ok
+
+-- Trivia keys include the question.
+do $$
+begin
+  assert public.topic_key_for(array['Mercury', 'Venus'], 'Which spins slower?', 'this_or_that', true)
+      <> public.topic_key_for(array['Mercury', 'Venus'], 'Which is hotter?', 'this_or_that', true), 'quiz questions collide';
+  assert public.topic_key_for(array['Mercury', 'Venus'], 'Which spins slower?', 'this_or_that', true)
+      <> public.topic_key_for(array['Mercury', 'Venus'], 'Which spins slower?', 'this_or_that', false), 'quiz vs debate collide';
+  assert public.topic_key_for(array['Venus', 'Mercury'], 'Which spins SLOWER', 'this_or_that', true)
+       = public.topic_key_for(array['mercury', 'venus'], 'which spins slower?', 'this_or_that', true), 'same quiz differs';
+end $$;

@@ -5,6 +5,8 @@ interface RawOption {
   side: string;
   label: string;
   image_url: string | null;
+  /** Credit line for a stock/Wikimedia photo the matcher picked. */
+  image_credit?: string | null;
   media_url?: string | null;
   media_type?: string | null;
   vote_count: number;

@@ -776,6 +776,9 @@ export type Database = {
           comparison_id: string
           group_id: string | null
           id: string
+          image_checked_at: string | null
+          image_credit: string | null
+          image_source: string | null
           image_url: string | null
           label: string
           media_type: string | null
@@ -790,6 +793,9 @@ export type Database = {
           comparison_id: string
           group_id?: string | null
           id?: string
+          image_checked_at?: string | null
+          image_credit?: string | null
+          image_source?: string | null
           image_url?: string | null
           label: string
           media_type?: string | null
@@ -803,6 +809,9 @@ export type Database = {
           comparison_id?: string
           group_id?: string | null
           id?: string
+          image_checked_at?: string | null
+          image_credit?: string | null
+          image_source?: string | null
           image_url?: string | null
           label?: string
           media_type?: string | null
@@ -1558,6 +1567,31 @@ export type Database = {
           id?: string
           tag?: string
           use_count?: number
+        }
+        Relationships: []
+      }
+      image_cache: {
+        Row: {
+          created_at: string
+          credit: string | null
+          key: string
+          source: string | null
+          url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          credit?: string | null
+          key: string
+          source?: string | null
+          url?: string | null
+        }
+        Update: {
+          created_at?: string
+          credit?: string | null
+          key?: string
+          source?: string | null
+          url?: string | null
         }
         Relationships: []
       }
@@ -2947,6 +2981,7 @@ export type Database = {
       find_topic_conflict: {
         Args: {
           p_angle?: string
+          p_is_quiz?: boolean
           p_labels: string[]
           p_post_type?: string
           p_prompt?: string
@@ -3174,6 +3209,7 @@ export type Database = {
       my_comparison_ids: { Args: { p_ids: string[] }; Returns: string[] }
       normalize_topic_text: { Args: { p: string }; Returns: string }
       owns_comparison: { Args: { p_comparison_id: string }; Returns: boolean }
+      photo_queue: { Args: { p_limit?: number }; Returns: string[] }
       recent_comment_count: { Args: { p_user_id: string }; Returns: number }
       recent_comparison_count: {
         Args: Record<PropertyKey, never>
@@ -3229,7 +3265,12 @@ export type Database = {
         Returns: undefined
       }
       topic_key_for: {
-        Args: { p_labels: string[]; p_post_type?: string; p_prompt?: string }
+        Args: {
+          p_is_quiz?: boolean
+          p_labels: string[]
+          p_post_type?: string
+          p_prompt?: string
+        }
         Returns: string
       }
     }
