@@ -81,3 +81,21 @@ export async function getVotersAction(comparisonId: string): Promise<VoterRow[]>
       optionLabel: v.comparison_options?.label ?? "?",
     }));
 }
+
+/** Fix the wording inside the 10-minute, no-votes-yet window. The database
+ * (edit_comparison) enforces the window, ownership and limits. */
+export async function editComparisonAction(
+  comparisonId: string,
+  prompt: string,
+  labels: { id: string; label: string }[]
+): Promise<{ error?: string }> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("edit_comparison", {
+    p_comparison_id: comparisonId,
+    p_prompt: prompt,
+    p_labels: labels,
+  });
+  if (error) return { error: error.code === "P0001" ? error.message : "Couldn't save that edit. Try again." };
+  revalidatePath(`/comparison/${comparisonId}`);
+  return {};
+}

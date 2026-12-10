@@ -211,6 +211,7 @@ export type Database = {
           card_id: string
           created_at: string
           id: string
+          moderation_removed_at: string | null
           parent_comment_id: string | null
           status: string
           user_id: string
@@ -221,6 +222,7 @@ export type Database = {
           card_id: string
           created_at?: string
           id?: string
+          moderation_removed_at?: string | null
           parent_comment_id?: string | null
           status?: string
           user_id: string
@@ -230,6 +232,7 @@ export type Database = {
           card_id?: string
           created_at?: string
           id?: string
+          moderation_removed_at?: string | null
           parent_comment_id?: string | null
           status?: string
           user_id?: string
@@ -570,6 +573,7 @@ export type Database = {
           id: string
           is_anonymous: boolean
           like_count: number
+          moderation_removed_at: string | null
           option_id: string
           parent_comment_id: string | null
           status: string
@@ -589,6 +593,7 @@ export type Database = {
           id?: string
           is_anonymous?: boolean
           like_count?: number
+          moderation_removed_at?: string | null
           option_id: string
           parent_comment_id?: string | null
           status?: string
@@ -607,6 +612,7 @@ export type Database = {
           id?: string
           is_anonymous?: boolean
           like_count?: number
+          moderation_removed_at?: string | null
           option_id?: string
           parent_comment_id?: string | null
           status?: string
@@ -2897,6 +2903,14 @@ export type Database = {
       compare_dna: { Args: { user_a: string; user_b: string }; Returns: Json }
       compare_users: { Args: { user_a: string; user_b: string }; Returns: Json }
       confirm_age: { Args: { p_birthdate: string }; Returns: boolean }
+      current_user_is_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      edit_comparison: {
+        Args: { p_comparison_id: string; p_labels: Json; p_prompt: string }
+        Returns: undefined
+      }
       find_similar_comparisons: {
         Args: { p_limit?: number; p_prompt: string }
         Returns: {

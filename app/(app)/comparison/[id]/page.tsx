@@ -14,6 +14,7 @@ const EMPTY_ID = "00000000-0000-0000-0000-000000000000";
 
 interface RawComparisonDetailRow extends RawComparisonWithOptions {
   creator_id: string | null;
+  created_at: string;
   is_anonymous: boolean;
   verified_at: string | null;
   fun_fact: string | null;
@@ -35,7 +36,7 @@ export default async function ComparisonPage({ params }: { params: Promise<{ id:
     supabase
       .from("comparisons")
       .select(
-        "id, prompt, creator_id, is_anonymous, verified_at, fun_fact, view_count, comment_count, repost_count, ai_opinion, post_type, is_sponsored, sponsor_label, comparison_hashtags(hashtags(tag)), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, media_url, media_type, vote_count, claimed_by, statement, claimant:profiles!comparison_options_claimed_by_fkey(username, avatar_url, profile_photo_url))"
+        "id, prompt, creator_id, created_at, is_anonymous, verified_at, fun_fact, view_count, comment_count, repost_count, ai_opinion, post_type, is_sponsored, sponsor_label, comparison_hashtags(hashtags(tag)), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, media_url, media_type, vote_count, claimed_by, statement, claimant:profiles!comparison_options_claimed_by_fkey(username, avatar_url, profile_photo_url))"
       )
       .eq("id", id)
       .single<RawComparisonDetailRow>(),
@@ -85,6 +86,12 @@ export default async function ComparisonPage({ params }: { params: Promise<{ id:
   const isOwner =
     comparison.creator_id === user.id ||
     (comparison.is_anonymous && !!(await supabase.rpc("owns_comparison", { p_comparison_id: id })).data);
+
+  // Typo window: 10 minutes after posting, until the first vote lands.
+  const editDeadline = new Date(comparison.created_at).getTime() + 10 * 60_000;
+  const totalVotes = comparison.comparison_options.reduce((n, o) => n + (o.vote_count ?? 0), 0);
+  // eslint-disable-next-line react-hooks/purity -- server render, read once
+  const canEdit = isOwner && totalVotes === 0 && editDeadline > Date.now();
 
   const insights: InsightsData | null =
     isOwner
@@ -162,6 +169,7 @@ export default async function ComparisonPage({ params }: { params: Promise<{ id:
       postType={comparison.post_type}
       hasRanked={hasRanked}
       rankedResults={rankedResults}
+      editDeadline={canEdit ? editDeadline : null}
     />
   );
 }

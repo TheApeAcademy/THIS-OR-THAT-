@@ -17,6 +17,7 @@ import { RankedChoiceVote } from "@/components/RankedChoiceVote";
 import { RankedChoiceResults } from "@/components/RankedChoiceResults";
 import { voteWithOfflineSupport } from "@/lib/voteWithOfflineSupport";
 import { useLiveVoteCounts } from "@/lib/useLiveVoteCounts";
+import { EditDebateWindow } from "@/components/EditDebateWindow";
 import { recordRecentlyViewedAction } from "@/lib/actions/recentlyViewed";
 import type { RankedChoiceLabeledRound } from "@/lib/actions/rankedChoice";
 
@@ -54,6 +55,8 @@ interface ComparisonDetailProps {
   postType?: string;
   hasRanked?: boolean;
   rankedResults?: RankedChoiceLabeledRound[];
+  /** Author only: when the typo window closes (ms), null when closed. */
+  editDeadline?: number | null;
 }
 
 export function ComparisonDetail({
@@ -78,6 +81,7 @@ export function ComparisonDetail({
   postType = "this_or_that",
   hasRanked = false,
   rankedResults = [],
+  editDeadline = null,
 }: ComparisonDetailProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -124,6 +128,14 @@ export function ComparisonDetail({
         <SponsorToggle comparisonId={comparisonId} initialSponsored={isSponsored} initialLabel={sponsorLabel} />
       )}
       {insights && <CreatorInsights insights={insights} />}
+      {editDeadline && (
+        <EditDebateWindow
+          comparisonId={comparisonId}
+          deadline={editDeadline}
+          prompt={cardData.prompt ?? ""}
+          options={cardData.options.map((o) => ({ id: o.id, label: o.label }))}
+        />
+      )}
 
       {isRankedChoice && !hasRanked ? (
         <RankedChoiceVote
