@@ -237,12 +237,23 @@ Reply with JSON only: {"matches":[true,false,...]} in image order.`;
   return verdicts;
 }
 
+/** Wikipedia/Commons fetch that backs off when asked to slow down. */
+async function wikiFetch(url: string): Promise<Response | null> {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const res = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(10000) }).catch(() => null);
+    if (res?.ok) return res;
+    if (res && res.status !== 429 && res.status < 500) return null;
+    await new Promise((r) => setTimeout(r, 800 * 2 ** attempt));
+  }
+  return null;
+}
+
 async function wikiPhoto(title: string): Promise<Photo | null> {
   const api =
     `https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages` +
     `&piprop=thumbnail|name&pithumbsize=900&pilicense=free&titles=${encodeURIComponent(title)}`;
-  const res = await fetch(api, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(10000) }).catch(() => null);
-  if (!res?.ok) return null;
+  const res = await wikiFetch(api);
+  if (!res) return null;
   const data = await res.json().catch(() => null);
   const page = Object.values((data?.query?.pages ?? {}) as Record<string, { thumbnail?: { source: string }; pageimage?: string }>)[0];
   if (!page?.thumbnail?.source || !page.pageimage) return null;
@@ -250,12 +261,11 @@ async function wikiPhoto(title: string): Promise<Photo | null> {
 
   // Credit line from the file's metadata (licences require attribution).
   let credit = "Wikimedia Commons";
-  const metaRes = await fetch(
+  const metaRes = await wikiFetch(
     `https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=extmetadata` +
-      `&titles=${encodeURIComponent("File:" + page.pageimage)}`,
-    { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(10000) }
-  ).catch(() => null);
-  if (metaRes?.ok) {
+      `&titles=${encodeURIComponent("File:" + page.pageimage)}`
+  );
+  if (metaRes) {
     const meta = await metaRes.json().catch(() => null);
     const info = Object.values((meta?.query?.pages ?? {}) as Record<string, { imageinfo?: { extmetadata?: Record<string, { value: string }> }[] }>)[0]
       ?.imageinfo?.[0]?.extmetadata;
@@ -304,6 +314,148 @@ async function store(admin: SupabaseClient, file: { bytes: ArrayBuffer; mime: st
   return error ? null : admin.storage.from("comparison-images").getPublicUrl(path).data.publicUrl;
 }
 
+// ---------------------------------------------------------------------------
+// No-AI mode: search Wikipedia for each option and take the article's lead
+// photo. Guard rails instead of a vision check:
+//  - search with a category hint ("Apple" in tech finds Apple Inc., not fruit)
+//  - the article title must BE the option (ignoring a "(qualifier)", "the" and
+//    plurals): "Boli" -> "Boli (plantain)" ok; "Watch" -> "Watch strap" no
+//  - in a category, the article's own one-line description must fit it
+//    ("Dodo" in food is the plantain dish, not "Extinct flightless bird")
+//  - disambiguation pages, SVG logos/diagrams and maps are skipped
+//  - all-or-nothing per debate; a miss leaves the debate for the AI pass
+// ---------------------------------------------------------------------------
+const HINT: Record<string, string> = {
+  sports: "sport", music: "music", food: "food", movies: "film", gaming: "video game",
+  technology: "technology", cars: "car", fashion: "fashion",
+};
+// What the article's short description must mention, per category.
+const FITS: Record<string, RegExp> = {
+  food: /food|dish|cuisine|snack|drink|beverage|fruit|vegetable|sauce|bread|meal|confection|chocolate|candy|spread|soup|stew|rice|noodle|pasta|dessert|cake|pastry|brand|restaurant|fast.food|cereal|juice|soda|tea|coffee|condiment|cheese|meat|chicken|fish|seafood|sandwich|pizza|burger|biscuit|cookie|ice cream|porridge|yam|plantain|bean|pepper/i,
+  music: /music|singer|rapper|musician|band|album|song|genre|record|producer|songwriter|dj|group|artist|vocalist|instrument/i,
+  sports: /sport|footballer|football|player|athlete|club|team|league|basketball|tennis|boxer|sprinter|cricket|golf|racing|driver|olympic|cup|championship|competition|stadium|coach|manager|fighter|wrestler/i,
+  movies: /film|series|television|tv|actor|actress|director|show|franchise|character|sitcom|anime|animated|studio|streaming/i,
+  gaming: /video game|game|console|franchise|platform|esports|handheld/i,
+  technology: /smartphone|phone|laptop|computer|company|software|device|brand|operating system|app|platform|tablet|console|technology|electronics|search engine|social|messaging|website|service|chip|processor|camera|headphone|earbud|watch/i,
+  cars: /car|automobile|vehicle|manufacturer|motorcycle|truck|suv|sedan|automaker|brand|model|engine|racing/i,
+  fashion: /brand|company|clothing|garment|shoe|footwear|accessory|designer|fashion|headgear|hat|eyewear|jewel|sneaker|trouser|dress|shirt|jacket|bag|retailer|luxury|style|wear/i,
+};
+const STOP = new Set(["the", "a", "an"]);
+const words = (s: string) =>
+  s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter((w) => w && !STOP.has(w));
+
+type WikiPage = { title: string; index?: number; description?: string; pageimage?: string; thumbnail?: { source: string }; pageprops?: { disambiguation?: string } };
+
+async function wikiQuery(params: string): Promise<WikiPage[]> {
+  const res = await wikiFetch(
+    `https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageimages|pageprops|description&ppprop=disambiguation` +
+      `&piprop=thumbnail|name&pithumbsize=900&pilicense=free&${params}`
+  );
+  if (!res) return [];
+  const data = await res.json().catch(() => null);
+  const pages = Object.values((data?.query?.pages ?? {}) as Record<string, WikiPage>);
+  return pages.sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
+}
+
+const sing = (w: string) => w.replace(/(es|s)$/, "");
+// "Nike, Inc." is still Nike.
+const CORP = new Set(["inc", "company", "corporation", "corp", "ltd", "plc", "group", "co", "llc", "brand"]);
+const titleWords = (t: string) => {
+  const w = words(t.replace(/\(.*?\)/g, " "));
+  while (w.length > 1 && CORP.has(w[w.length - 1])) w.pop();
+  return w;
+};
+const same = (a: string[], b: string[]) => a.length === b.length && a.every((w, i) => sing(w) === sing(b[i]));
+
+function usable(p: WikiPage | undefined, label: string, category: string): p is WikiPage {
+  if (!p?.thumbnail?.source || !p.pageimage || p.pageprops?.disambiguation !== undefined) return false;
+  if (/\.svg$/i.test(p.pageimage) || /(map|flag|logo|locator|diagram|chart|coat_of_arms)/i.test(p.pageimage)) return false;
+  const need = words(label.replace(/\(.*?\)/g, " "));
+  if (!need.length || !same(titleWords(p.title), need)) return false;
+  const fit = FITS[category];
+  return !fit || fit.test(`${p.description ?? ""} ${p.title.match(/\((.*?)\)/)?.[1] ?? ""}`);
+}
+
+async function wikiFind(label: string, category: string): Promise<{ title: string; photo: Photo } | null> {
+  const hint = HINT[category] ?? "";
+  // Without a category check (travel, trivia, life) only the article named
+  // exactly like the option is trusted - no searching for near meanings.
+  const tries = FITS[category]
+    ? [
+        `titles=${encodeURIComponent(label)}`,
+        `generator=search&gsrlimit=8&gsrsearch=${encodeURIComponent(`${label} ${hint}`)}`,
+        `generator=search&gsrlimit=5&gsrsearch=${encodeURIComponent(label)}`,
+      ]
+    : [`titles=${encodeURIComponent(label.replace(/^the\s+/i, ""))}`];
+  for (const t of tries) {
+    const hit = (await wikiQuery(t)).find((p) => usable(p, label, category));
+    if (hit) {
+      const photo = await wikiPhoto(hit.title); // adds the licence credit
+      if (photo) return { title: hit.title, photo };
+    }
+  }
+  return null;
+}
+
+async function wikiOnly(admin: SupabaseClient, ids: string[]) {
+  const now = new Date().toISOString();
+  const report: { prompt: string; result: string; picks?: Record<string, string> }[] = [];
+  const run = async (id: string) => {
+    const { data: c } = await admin
+      .from("comparisons")
+      .select("id, prompt, post_type, categories(slug), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, image_source)")
+      .eq("id", id)
+      .single<{ prompt: string | null; post_type: string; categories: { slug: string } | null;
+                comparison_options: { id: string; side: string; label: string; image_url: string | null; image_source: string | null }[] }>();
+    await admin.from("photo_wiki_tried").upsert({ comparison_id: id }); // each debate gets one try
+    if (!c || c.post_type === "hot_take") return;
+    const options = [...c.comparison_options].sort((a, b) => a.side.localeCompare(b.side));
+    if (options.every((o) => o.image_source)) return report.push({ prompt: c.prompt ?? "", result: "already-has-photos" });
+    if (options.some((o) => o.image_url && !o.image_url.includes("loremflickr.com") && !o.image_url.includes("/comparison-images/stock/")))
+      return report.push({ prompt: c.prompt ?? "", result: "has-upload" });
+
+    const cat = c.categories?.slug ?? "";
+    const found: Awaited<ReturnType<typeof wikiFind>>[] = [];
+    for (const o of options) {
+      const f = await wikiFind(o.label, cat);
+      found.push(f);
+      if (!f) break; // all-or-nothing: no point looking up the rest
+    }
+    while (found.length < options.length) found.push(null);
+    const titles = found.map((f) => f?.title);
+    if (found.some((f) => !f) || new Set(titles).size < titles.length) {
+      return report.push({
+        prompt: c.prompt ?? "",
+        result: "skipped (left for AI pass)",
+        picks: Object.fromEntries(options.map((o, i) => [o.label, found[i]?.title ?? "no article photo"])),
+      });
+    }
+    const picks: Stored[] = [];
+    for (const f of found) {
+      const hit = await cached(admin, `wiki:${f!.title.toLowerCase()}`);
+      if (hit) { picks.push(hit); continue; }
+      const file = await download(f!.photo.url);
+      const url = file && (await store(admin, file));
+      if (!url) return report.push({ prompt: c.prompt ?? "", result: "download failed (left for AI pass)" });
+      const st = { url, source: "wikimedia", credit: f!.photo.credit };
+      await admin.from("image_cache").upsert({ key: `wiki:${f!.title.toLowerCase()}`, ...st });
+      picks.push(st);
+    }
+    await Promise.all(options.map((o, i) =>
+      admin.from("comparison_options")
+        .update({ image_url: picks[i].url, image_source: "wikimedia", image_credit: picks[i].credit, image_checked_at: now })
+        .eq("id", o.id)));
+    report.push({ prompt: c.prompt ?? "", result: "photos", picks: Object.fromEntries(options.map((o, i) => [o.label, titles[i]!])) });
+  };
+  // one debate at a time - Wikipedia throttles bursts
+  const started = Date.now();
+  for (const id of ids) {
+    if (Date.now() - started > 110_000) break; // stay inside the function time limit
+    await run(id);
+  }
+  return report;
+}
+
 interface Opt {
   d: number; // debate index
   i: number; // option index within the debate
@@ -336,7 +488,21 @@ Deno.serve(async (req: Request) => {
     const pexelsKey = Deno.env.get("PEXELS_API_KEY") ?? undefined;
     if (!geminiKey) return json({ error: "GEMINI_API_KEY is not configured." }, 500);
 
-    const body = (await req.json().catch(() => ({}))) as { ids?: string[] };
+    const body = (await req.json().catch(() => ({}))) as { ids?: string[]; mode?: string };
+    if (body.mode === "wiki") {
+      let ids = (Array.isArray(body.ids) ? body.ids : []).slice(0, 60);
+      if (!ids.length) {
+        const { data } = await admin.rpc("wiki_photo_queue", { p_limit: 25 });
+        ids = ((data as unknown[] | null) ?? []).map((x) => (typeof x === "string" ? x : (x as { wiki_photo_queue: string }).wiki_photo_queue));
+      }
+      const report = await wikiOnly(admin, ids);
+      return json({
+        mode: "wiki",
+        photos: report.filter((r) => r.result === "photos").length,
+        skipped: report.filter((r) => r.result.startsWith("skipped")).length,
+        report,
+      });
+    }
     let ids: string[];
     if (Array.isArray(body.ids) && body.ids.length) {
       ids = body.ids.slice(0, DEBATES_PER_RUN);
