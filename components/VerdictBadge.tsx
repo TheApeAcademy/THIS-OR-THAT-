@@ -31,13 +31,12 @@ export function VerdictBadge({ state, className }: { state: VerdictState; classN
           exit={{ opacity: 0, scale: 0.4 }}
           transition={SPRING_BOUNCY}
           className={clsx(
-            "absolute left-2 top-2 flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-bold text-white",
-            state === "winning" ? "bg-success" : "bg-accent",
-            className
+            "label-mono absolute flex items-center gap-1 rounded-full bg-black/45 px-2 py-1 text-[10px] text-white backdrop-blur-sm",
+            className ?? "left-2 top-2"
           )}
         >
           {state === "winning" ? <TrophyIcon size={11} /> : <ScaleIcon size={11} />}
-          {state === "winning" ? "Winning" : "Tied"}
+          {state === "winning" ? "Leading" : "Tied"}
         </motion.span>
       )}
     </AnimatePresence>

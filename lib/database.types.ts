@@ -911,6 +911,7 @@ export type Database = {
       }
       comparisons: {
         Row: {
+          poll_layout: string
           ai_opinion: string | null
           ai_opinion_generated_at: string | null
           angle: string | null
@@ -950,6 +951,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          poll_layout?: string
           ai_opinion?: string | null
           ai_opinion_generated_at?: string | null
           angle?: string | null
@@ -988,6 +990,7 @@ export type Database = {
           vote_count?: number
         }
         Update: {
+          poll_layout?: string
           ai_opinion?: string | null
           ai_opinion_generated_at?: string | null
           angle?: string | null

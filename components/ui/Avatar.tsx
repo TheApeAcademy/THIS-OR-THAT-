@@ -17,7 +17,7 @@ export function Avatar({ src, name, size = 40, className, masked }: AvatarProps)
         role="img"
         aria-label={`${name} (masked)`}
         className={clsx(
-          "flex shrink-0 items-center justify-center rounded-full bg-text-primary/90 text-surface",
+          "flex shrink-0 items-center justify-center rounded-full bg-surface-2 text-text-primary",
           className
         )}
         style={{ width: size, height: size, fontSize: size * 0.5 }}
@@ -62,10 +62,10 @@ export function Avatar({ src, name, size = 40, className, masked }: AvatarProps)
   return (
     <div
       className={clsx(
-        "accent-gradient flex items-center justify-center rounded-full font-semibold text-accent-contrast",
+        "flex shrink-0 items-center justify-center rounded-full bg-surface-2 font-semibold text-text-primary",
         className
       )}
-      style={{ width: size, height: size, fontSize: size * 0.42 }}
+      style={{ width: size, height: size, fontSize: size * 0.4 }}
     >
       {initial}
     </div>

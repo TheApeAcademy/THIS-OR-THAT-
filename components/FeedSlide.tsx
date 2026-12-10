@@ -15,9 +15,9 @@ import { toggleFollowAction } from "@/lib/actions/follows";
 import { incrementComparisonViewAction } from "@/lib/actions/viewComparison";
 import { Avatar } from "@/components/ui/Avatar";
 import { AngleChip, TrendingBadge, VerifiedDebateBadge } from "@/components/VerifiedDebateBadge";
-import { LightbulbIcon, HeartIcon, SparkleIcon, SaveIcon, ShareIcon, PlusIcon, MoreIcon, SendIcon } from "@/components/ui/icons";
-import { SquircleTile } from "@/components/SquircleTile";
-import { VoteResultBar } from "@/components/VoteResultBar";
+import { LightbulbIcon, SparkleIcon, MoreIcon, SendIcon } from "@/components/ui/icons";
+import { PollOptions } from "@/components/poll/PollOptions";
+import { PollTitle, pollTitleSize } from "@/components/poll/PollTitle";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { VerdictBanner } from "@/components/VerdictBanner";
 import { ShareSheet } from "@/components/ShareSheet";
@@ -25,8 +25,6 @@ import { PostOptionsMenu } from "@/components/PostOptionsMenu";
 import type { VerdictState } from "@/components/VerdictBadge";
 import { SPRING_SNAPPY } from "@/lib/motion";
 import { buzz, HAPTIC } from "@/lib/haptics";
-import { tileGridClass, tileSpanClass } from "@/lib/tileLayout";
-import { glowForId } from "@/lib/tileArt";
 import { computeVerdict } from "@/lib/verdict";
 import { formatCount } from "@/lib/formatCount";
 import { formatTimeLeft, isExpired } from "@/lib/countdown";
@@ -55,7 +53,6 @@ export function FeedSlide({
   const verdictFor = (o: FeedOptionData): VerdictState =>
     verdict.winnerIds.includes(o.id) ? (verdict.isTie ? "tied" : "winning") : undefined;
   const expired = isExpired(comparison.expiresAt);
-  const engagement = total + comparison.commentCount + comparison.viewCount;
 
   const [liked, setLiked] = useState(comparison.likedByMe);
   const [likeCount, setLikeCount] = useState(comparison.likeCount);
@@ -197,25 +194,32 @@ export function FeedSlide({
     setShareOpen(true);
   };
 
+  const pill =
+    options.length > 2
+      ? `${options.length} options`
+      : comparison.category
+        ? `#${comparison.category.replace(/\s*&\s*/g, "&").replace(/\s+/g, "")}`
+        : comparison.hashtags[0]
+          ? `#${comparison.hashtags[0]}`
+          : null;
+  const extraTags = comparison.hashtags.filter((t) => `#${t}`.toLowerCase() !== pill?.toLowerCase());
+  const timeLeft = comparison.expiresAt && !expired ? formatTimeLeft(comparison.expiresAt) : null;
+  const hasBadges = comparison.verified || comparison.trending || !!comparison.angle || comparison.isSponsored || !!timeLeft;
+  const openDetail = () => router.push(`/comparison/${comparison.id}`);
+  const votedLabel = options.find((o) => o.id === votedOptionId)?.label;
+
   return (
     <motion.div
-      className="relative flex w-full shrink-0 overflow-hidden rounded-t-[28px]"
+      className="relative flex w-full shrink-0 flex-col overflow-hidden"
       style={{
-        height: "calc(100% - 30px)",
+        height: "100%",
         scrollSnapAlign: "start",
         touchAction: isBinary ? "pan-y" : undefined,
       }}
       onPan={handlePan}
       onPanEnd={handlePanEnd}
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[140px]"
-        style={{
-          background: `radial-gradient(100% 100% at 50% 0%, ${glowForId(comparison.id)}18, transparent 70%)`,
-        }}
-      />
-      <div className="relative z-10 flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4">
+      <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto pb-4 pt-1">
         <AnimatePresence>
           {toast && (
             <motion.div
@@ -223,7 +227,7 @@ export function FeedSlide({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
               transition={{ type: "spring", stiffness: 500, damping: 26 }}
-              className="glass absolute left-1/2 top-4 z-10 -translate-x-1/2 rounded-full px-4 py-2 text-sm font-semibold text-text-primary"
+              className="island absolute left-1/2 top-3 z-20 -translate-x-1/2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold text-text-primary"
             >
               {toast}
             </motion.div>
@@ -231,194 +235,151 @@ export function FeedSlide({
         </AnimatePresence>
 
         {comparison.repostedBy && (
-          <p className="flex items-center gap-1.5 text-xs font-bold text-text-secondary">
-            <span>🔁</span> Reposted by @{comparison.repostedBy}
-          </p>
-        )}
-        {!comparison.creator && comparison.isAnonymous && (
-          <div className="flex items-center gap-2">
-            <Avatar name="Anonymous" masked size={30} />
-            <span className="text-sm font-bold text-text-primary">Anonymous</span>
-            {comparison.isMine && <span className="text-xs text-text-secondary">(you)</span>}
-            <span className="text-xs text-text-secondary">· {formatRelativeTime(comparison.createdAt)}</span>
-          </div>
-        )}
-        {comparison.creator && (
-          <AuthorRow
-            creator={comparison.creator}
-            followedByMe={comparison.followedByMe}
-            viewerId={viewerId}
-            createdAt={comparison.createdAt}
-            onMore={openOptionsOrShare}
-          />
+          <p className="label-mono mb-3 px-5 text-text-muted">↻ Reposted by @{comparison.repostedBy}</p>
         )}
 
-        <div className="shrink-0">
-          {comparison.verified && <VerifiedDebateBadge className="mb-2 mr-2" />}
-          {comparison.trending && <TrendingBadge className="mb-2 mr-2" />}
-          {comparison.angle && <AngleChip angle={comparison.angle} className="glass mb-2 mr-2" />}
-          {comparison.isSponsored && (
-            <span className="glass mb-2 inline-block rounded-full px-2.5 py-1 text-xs font-bold text-text-secondary">
-              Sponsored{comparison.sponsorLabel ? ` · ${comparison.sponsorLabel}` : ""}
-            </span>
-          )}
-          {comparison.expiresAt && (expired ? (
-            <VerdictBanner comparisonId={comparison.id} options={options} />
-          ) : (
-            formatTimeLeft(comparison.expiresAt) && (
-              <span className="mb-2 inline-block rounded-full bg-danger/15 px-2.5 py-1 text-xs font-bold text-danger">
-                ⏱ {formatTimeLeft(comparison.expiresAt)}
-              </span>
-            )
-          ))}
-          <p
-            onClick={() => router.push(`/comparison/${comparison.id}`)}
-            className="tap-scale cursor-pointer text-xl font-black leading-[1.15] tracking-tight text-text-primary"
-          >
-            {heading}
-          </p>
+        <div className="px-5">
+          {!comparison.creator && comparison.isAnonymous ? (
+            <div className="flex items-center gap-2.5">
+              <Avatar name="Anonymous" masked size={28} />
+              <span className="text-sm font-semibold text-text-primary">Anonymous</span>
+              {comparison.isMine && <span className="text-sm text-text-muted">(you)</span>}
+              <span className="text-sm text-text-muted">{formatRelativeTime(comparison.createdAt)}</span>
+              {pill && <span className="tag-pill ml-auto">{pill}</span>}
+              <MoreButton onClick={openOptionsOrShare} />
+            </div>
+          ) : comparison.creator ? (
+            <AuthorRow
+              creator={comparison.creator}
+              followedByMe={comparison.followedByMe}
+              viewerId={viewerId}
+              createdAt={comparison.createdAt}
+              onMore={openOptionsOrShare}
+              pill={pill}
+            />
+          ) : null}
         </div>
 
-        {isBinary ? (
-          <motion.div style={{ x, rotate }} className="grid shrink-0 grid-cols-2 gap-3">
-            <SquircleTile
-              option={options[0]}
-              onTap={() => vote(options[0].id)}
-              glow={leftGlow}
-              hasVoted={hasVoted}
-              chosen={votedOptionId === options[0].id}
-              pct={pctFor(options[0])}
-              verdict={verdictFor(options[0])}
-              onDoubleTap={likeViaDoubleTap}
-              onLongPress={options[0].imageUrl ? () => setZoomedImage(options[0].imageUrl) : undefined}
-              onExpand={options[0].imageUrl ? () => setZoomedImage(options[0].imageUrl) : undefined}
-              badgeNumber={1}
-            />
-            <SquircleTile
-              option={options[1]}
-              onTap={() => vote(options[1].id)}
-              glow={rightGlow}
-              hasVoted={hasVoted}
-              chosen={votedOptionId === options[1].id}
-              pct={pctFor(options[1])}
-              verdict={verdictFor(options[1])}
-              onDoubleTap={likeViaDoubleTap}
-              onLongPress={options[1].imageUrl ? () => setZoomedImage(options[1].imageUrl) : undefined}
-              onExpand={options[1].imageUrl ? () => setZoomedImage(options[1].imageUrl) : undefined}
-              badgeNumber={2}
-            />
-          </motion.div>
-        ) : (
-          <div
-            className={clsx("grid shrink-0 gap-3", tileGridClass(options.length))}
-            style={{ aspectRatio: options.length === 6 ? "1 / 2" : options.length === 5 ? "2 / 3" : "1" }}
-          >
-            {options.map((option, i) => (
-              <SquircleTile
-                key={option.id}
-                option={option}
-                onTap={() => vote(option.id)}
-                hasVoted={hasVoted}
-                chosen={votedOptionId === option.id}
-                pct={pctFor(option)}
-                verdict={verdictFor(option)}
-                fill
-                className={tileSpanClass(options.length, i)}
-                onDoubleTap={likeViaDoubleTap}
-                onLongPress={option.imageUrl ? () => setZoomedImage(option.imageUrl) : undefined}
-                onExpand={option.imageUrl ? () => setZoomedImage(option.imageUrl) : undefined}
-                badgeNumber={i + 1}
-              />
-            ))}
-          </div>
-        )}
-
-        {hasVoted && (
-          <VoteResultBar
-            options={options.map((o) => ({
-              id: o.id,
-              label: o.label,
-              pct: pctFor(o),
-              isWinner: verdict.winnerIds.includes(o.id),
-            }))}
-          />
-        )}
-
-      <div className="shrink-0">
-        {comparison.hashtags.length > 0 && (
-          <div className="mt-1 flex flex-wrap gap-x-2 text-sm font-semibold text-accent">
-            {comparison.hashtags.map((tag) => (
-              <Link key={tag} href={`/hashtag/${tag}`}>
-                #{tag}
-              </Link>
-            ))}
-          </div>
-        )}
-        {caption && (
-          <p className="mt-2 text-sm text-text-secondary">
-            {captionTruncated ? `${caption.slice(0, 90)}…` : caption}{" "}
-            {caption.length > 90 && (
-              <button
-                onClick={() => setCaptionExpanded((v) => !v)}
-                className="tap-scale font-semibold text-accent"
-              >
-                {captionTruncated ? "more" : "less"}
-              </button>
+        {hasBadges && (
+          <div className="mt-3 flex flex-wrap gap-1.5 px-5">
+            {comparison.verified && <VerifiedDebateBadge />}
+            {comparison.trending && <TrendingBadge />}
+            {comparison.angle && <AngleChip angle={comparison.angle} />}
+            {comparison.isSponsored && (
+              <span className="tag-pill">Sponsored{comparison.sponsorLabel ? ` · ${comparison.sponsorLabel}` : ""}</span>
             )}
-          </p>
+            {timeLeft && <span className="tag-pill !border-danger/40 !text-danger">Ends {timeLeft.replace(/ left$/, "")}</span>}
+          </div>
         )}
-        {hasVoted && comparison.funFact && (
-          <p className="mt-2 flex items-start gap-1.5 text-sm text-text-secondary">
-            <LightbulbIcon size={14} className="mt-0.5 shrink-0 text-accent" />
-            <span>{comparison.funFact}</span>
-          </p>
+        {comparison.expiresAt && expired && (
+          <div className="mt-3 px-5">
+            <VerdictBanner comparisonId={comparison.id} options={options} />
+          </div>
         )}
-      </div>
 
-      <CommentsPreview
-        comparison={comparison}
-        viewerId={viewerId}
-        onOpen={() => router.push(`/comparison/${comparison.id}`)}
-        onRequireLogin={() => router.push("/login")}
-      />
-
-      <div className="flex shrink-0 items-center gap-2">
-        <button
-          onClick={() => router.push(`/comparison/${comparison.id}`)}
-          className="tap-scale flex items-center gap-1 text-sm font-medium text-text-secondary"
-        >
-          {engagement > 0 ? (
-            <>
-              <AnimatedNumber value={engagement} className="font-bold text-text-primary" />
-              <span>people debating this</span>
-            </>
-          ) : (
-            <span className="font-bold text-accent">Be the first to vote</span>
-          )}
-        </button>
-        {comparison.viewCount > 0 && (
-          <span className="text-xs text-text-secondary">· {formatCount(comparison.viewCount)} views</span>
-        )}
-      </div>
-
-      <div className="mt-auto flex shrink-0 items-center gap-0 pt-2">
-        <ActionButton
-          label="Like"
-          onClick={toggleLike}
-          icon={<HeartIcon size={20} filled={liked} />}
-          active={liked}
-          count={likeCount}
+        <PollTitle
+          text={heading}
+          size={pollTitleSize(heading)}
+          onClick={openDetail}
+          className="mx-5 mb-[18px] mt-4 shrink-0"
         />
-        <ActionButton
-          label="Share"
-          onClick={openShare}
-          icon={<ShareIcon size={20} />}
-          active={comparison.repostedByMe}
-          count={comparison.repostCount}
-        />
-        <ActionButton label="Save" onClick={toggleSave} icon={<SaveIcon size={20} filled={saved} />} active={saved} />
-      </div>
 
+        <div className="shrink-0 px-3">
+          <PollOptions
+            options={options}
+            layout={comparison.pollLayout}
+            hasVoted={hasVoted}
+            votedOptionId={votedOptionId}
+            pctFor={pctFor}
+            verdictFor={verdictFor}
+            onVote={vote}
+            onDoubleTap={likeViaDoubleTap}
+            onZoom={setZoomedImage}
+            swipe={isBinary ? { x, rotate, leftGlow, rightGlow } : undefined}
+          />
+        </div>
+
+        <div className="mx-5 mt-3.5 flex shrink-0 items-center justify-between gap-3">
+          <button type="button" onClick={openDetail} className="tap-scale min-w-0 truncate text-left text-sm text-text-secondary">
+            {total > 0 ? (
+              <>
+                <AnimatedNumber value={total} className="font-semibold text-text-primary" /> votes
+                {hasVoted && votedLabel && options.length > 2 ? (
+                  <>
+                    {" "}· you picked <b className="font-semibold text-text-primary">{votedLabel}</b>
+                  </>
+                ) : (
+                  <>
+                    {" "}· <b className="font-semibold text-text-primary">{formatCount(comparison.commentCount)}</b> takes
+                  </>
+                )}
+              </>
+            ) : (
+              <span className="font-semibold text-accent">Be the first to vote</span>
+            )}
+          </button>
+          <div className="flex shrink-0 items-center gap-[18px]">
+            <FooterAction label={liked ? "Unlike" : "Like"} onClick={toggleLike} active={liked} count={likeCount}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill={liked ? "currentColor" : "none"} aria-hidden>
+                <path d="M12 20.5s-7.5-4.6-9.8-9.1C.6 7.9 2.4 4.5 5.9 4c2-.3 3.9.7 6.1 3 2.2-2.3 4.1-3.3 6.1-3 3.5.5 5.3 3.9 3.7 7.4-2.3 4.5-9.8 9.1-9.8 9.1Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+              </svg>
+            </FooterAction>
+            <FooterAction label="Takes" onClick={openDetail}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
+                <path d="M21 12a8 8 0 1 1-3.5-6.6L21 4l-1 4.3A7.96 7.96 0 0 1 21 12Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </FooterAction>
+            <FooterAction label="Share" onClick={openShare} active={comparison.repostedByMe}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
+                <path d="M4 12 20 4l-6 16-2.5-7L4 12Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </FooterAction>
+            <FooterAction label={saved ? "Unsave" : "Save"} onClick={toggleSave} active={saved}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill={saved ? "currentColor" : "none"} aria-hidden>
+                <path d="M6 4h12v16l-6-4-6 4V4Z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+              </svg>
+            </FooterAction>
+          </div>
+        </div>
+
+        {(caption || extraTags.length > 0 || (hasVoted && comparison.funFact)) && (
+          <div className="mx-5 mt-3 shrink-0 space-y-2 text-sm text-text-secondary">
+            {caption && (
+              <p>
+                {captionTruncated ? `${caption.slice(0, 90)}…` : caption}{" "}
+                {caption.length > 90 && (
+                  <button onClick={() => setCaptionExpanded((v) => !v)} className="tap-scale font-semibold text-text-primary">
+                    {captionTruncated ? "more" : "less"}
+                  </button>
+                )}
+              </p>
+            )}
+            {extraTags.length > 0 && (
+              <div className="flex flex-wrap gap-x-2.5 font-mono text-xs font-medium uppercase tracking-[0.06em] text-text-muted">
+                {extraTags.map((tag) => (
+                  <Link key={tag} href={`/hashtag/${tag}`} className="hover:text-accent">
+                    #{tag}
+                  </Link>
+                ))}
+              </div>
+            )}
+            {hasVoted && comparison.funFact && (
+              <p className="flex items-start gap-1.5">
+                <LightbulbIcon size={14} className="mt-0.5 shrink-0 text-accent" />
+                <span>{comparison.funFact}</span>
+              </p>
+            )}
+          </div>
+        )}
+
+        <div className="mx-5 mt-3 shrink-0">
+          <CommentsPreview
+            comparison={comparison}
+            viewerId={viewerId}
+            onOpen={openDetail}
+            onRequireLogin={() => router.push("/login")}
+          />
+        </div>
       </div>
 
       <ShareSheet
@@ -468,18 +429,28 @@ export function FeedSlide({
   );
 }
 
+function MoreButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} aria-label="More options" className="tap-scale -mr-1 shrink-0 p-1 text-text-muted">
+      <MoreIcon size={18} />
+    </button>
+  );
+}
+
 function AuthorRow({
   creator,
   followedByMe,
   viewerId,
   createdAt,
   onMore,
+  pill,
 }: {
   creator: NonNullable<FeedComparisonData["creator"]>;
   followedByMe: boolean;
   viewerId: string | null;
   createdAt: string;
   onMore: () => void;
+  pill: string | null;
 }) {
   const router = useRouter();
   const [following, setFollowing] = useState(followedByMe);
@@ -488,17 +459,16 @@ function AuthorRow({
 
   if (creator.isSeedAccount) {
     return (
-      <div className="flex shrink-0 items-center gap-2">
-        <div className="accent-gradient flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full text-white shadow-[0_2px_10px_-2px_var(--accent)]">
-          <SparkleIcon size={15} />
+      <div className="flex shrink-0 items-center gap-2.5">
+        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-white">
+          <SparkleIcon size={14} />
         </div>
-        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-text-primary">
-          This or That
+        <span className="min-w-0 truncate text-sm font-semibold text-text-primary">This or That</span>
+        <span className="shrink-0 text-sm text-text-muted">{formatRelativeTime(createdAt)}</span>
+        {pill && <span className="tag-pill ml-auto">{pill}</span>}
+        <span className={pill ? undefined : "ml-auto"}>
+          <MoreButton onClick={onMore} />
         </span>
-        <span className="shrink-0 text-xs text-text-secondary">{formatRelativeTime(createdAt)}</span>
-        <button type="button" onClick={onMore} aria-label="More options" className="tap-scale shrink-0 p-1 text-text-secondary">
-          <MoreIcon size={18} />
-        </button>
       </div>
     );
   }
@@ -519,35 +489,27 @@ function AuthorRow({
   };
 
   return (
-    <div className="flex shrink-0 items-center gap-2">
-      <Avatar name={creator.username} src={creator.avatarUrl} size={30} />
-      <span className="min-w-0 flex-1 truncate text-sm font-semibold text-text-primary">
-        @{creator.username}
-      </span>
-      <span className="shrink-0 text-xs text-text-secondary">{formatRelativeTime(createdAt)}</span>
+    <div className="flex shrink-0 items-center gap-2.5">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <Avatar name={creator.username} src={creator.avatarUrl} size={28} />
+        <span className="min-w-0 truncate text-sm font-semibold text-text-primary">{creator.username}</span>
+      </div>
+      <span className="shrink-0 text-sm text-text-muted">{formatRelativeTime(createdAt)}</span>
       {!isSelf && (
         <motion.button
           type="button"
           onClick={toggleFollow}
-          whileTap={{ scale: 0.85 }}
+          whileTap={{ scale: 0.9 }}
           aria-label={following ? "Unfollow" : "Follow"}
-          className={clsx(
-            "flex h-7 items-center gap-1 rounded-full px-3 text-xs font-bold transition-colors",
-            following ? "glass text-text-secondary" : "accent-gradient text-white"
-          )}
+          className={clsx("shrink-0 text-sm font-semibold", following ? "text-text-muted" : "text-accent")}
         >
-          {following ? (
-            "Following"
-          ) : (
-            <>
-              <PlusIcon size={12} /> Follow
-            </>
-          )}
+          {following ? "Following" : "Follow"}
         </motion.button>
       )}
-      <button type="button" onClick={onMore} aria-label="More options" className="tap-scale shrink-0 p-1 text-text-secondary">
-        <MoreIcon size={18} />
-      </button>
+      {pill && <span className="tag-pill ml-auto">{pill}</span>}
+      <span className={pill ? undefined : "ml-auto"}>
+        <MoreButton onClick={onMore} />
+      </span>
     </div>
   );
 }
@@ -606,7 +568,7 @@ function CommentsPreview({
     return (
       <button
         onClick={onOpen}
-        className="tap-scale glass flex h-11 shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl px-2.5 py-1.5 text-center"
+        className="tap-scale flex h-11 w-full shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-surface-raised px-3 py-1.5 text-center"
       >
         <p className="text-[11px] font-semibold text-text-secondary">Comments are locked</p>
         <p className="text-[10px] text-text-secondary/70">The creator turned off comments</p>
@@ -617,18 +579,18 @@ function CommentsPreview({
   const topComment = topComments[0];
 
   return (
-    <div className="glass flex shrink-0 flex-col rounded-xl px-2.5 py-1.5">
+    <div className="flex shrink-0 flex-col rounded-2xl bg-surface-raised px-3 py-2">
       {topComment ? (
         <button onClick={onOpen} className="tap-scale flex items-center gap-1.5 text-left">
           <Avatar name={topComment.author.username} src={topComment.author.avatarUrl} masked={topComment.author.masked} size={18} />
-          <p className="min-w-0 flex-1 truncate text-[11px] text-text-primary">
+          <p className="min-w-0 flex-1 truncate text-xs text-text-primary">
             <span className="font-semibold">{topComment.author.username}</span>{" "}
             <span className="text-text-secondary">{topComment.body}</span>
           </p>
           {localCount > 1 && <span className="shrink-0 text-[10px] font-semibold text-accent">See all {localCount}</span>}
         </button>
       ) : (
-        <p className="text-[11px] font-semibold text-text-secondary">
+        <p className="text-xs text-text-secondary">
           {votedLabel ? (
             <>
               Nobody&apos;s spoken up yet - be the first to defend{" "}
@@ -653,7 +615,7 @@ function CommentsPreview({
           placeholder={needsVote ? "Vote to join the debate…" : "Add a comment…"}
           disabled={needsVote}
           maxLength={2000}
-          className="min-w-0 flex-1 rounded-full bg-black/20 px-2.5 py-1 text-[11px] text-text-primary placeholder:text-text-secondary/60 focus:outline-none"
+          className="min-w-0 flex-1 rounded-full bg-background px-3 py-1.5 text-xs text-text-primary placeholder:text-text-muted focus:outline-none"
         />
         <button
           type="button"
@@ -670,68 +632,42 @@ function CommentsPreview({
   );
 }
 
-function ActionButton({
+function FooterAction({
   label,
   onClick,
-  icon,
-  disabled,
+  children,
   count,
   active,
-  className,
 }: {
   label: string;
   onClick: () => void;
-  icon: React.ReactNode;
-  disabled?: boolean;
+  children: React.ReactNode;
   count?: number;
   active?: boolean;
-  className?: string;
 }) {
   const [pulse, setPulse] = useState(0);
-
-  const handleClick = () => {
-    if (disabled) return;
-    setPulse((p) => p + 1);
-    onClick();
-  };
-
   return (
     <motion.button
       type="button"
       aria-label={label}
-      onClick={handleClick}
-      disabled={disabled}
-      whileTap={disabled ? undefined : { scale: 0.85 }}
-      className={clsx(
-        "relative flex items-center gap-1 rounded-full py-1.5 pl-1 pr-1.5 text-text-secondary transition-colors disabled:opacity-30",
-        active && "text-accent",
-        className
-      )}
+      aria-pressed={active}
+      onClick={() => {
+        setPulse((p) => p + 1);
+        onClick();
+      }}
+      whileTap={{ scale: 0.82 }}
+      className={clsx("relative flex items-center gap-1 transition-colors", active ? "text-accent" : "text-text-primary")}
     >
-      <span className="relative flex h-8 w-8 items-center justify-center overflow-hidden rounded-full">
-        <AnimatePresence>
-          {pulse > 0 && (
-            <motion.span
-              key={pulse}
-              initial={{ opacity: 0.5, scale: 0.2 }}
-              animate={{ opacity: 0, scale: 2.2 }}
-              transition={{ duration: 0.5, ease: "easeOut" }}
-              className="pointer-events-none absolute inset-0 rounded-full bg-accent"
-            />
-          )}
-        </AnimatePresence>
-        <motion.span
-          key={active ? "on" : "off"}
-          initial={{ scale: active ? 0.3 : 0.7, opacity: 0.6, rotate: active ? -12 : 0 }}
-          animate={{ scale: 1, opacity: 1, rotate: 0 }}
-          transition={{ type: "spring", stiffness: 650, damping: 11 }}
-          className="relative flex items-center justify-center"
-        >
-          {icon}
-        </motion.span>
-      </span>
+      <motion.span
+        key={`${active}-${pulse}`}
+        initial={{ scale: pulse ? 0.7 : 1 }}
+        animate={{ scale: 1 }}
+        transition={{ type: "spring", stiffness: 650, damping: 12 }}
+        className="flex"
+      >
+        {children}
+      </motion.span>
       {!!count && count > 0 && <span className="text-xs font-semibold">{formatCount(count)}</span>}
     </motion.button>
   );
 }
-

@@ -43,8 +43,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <SwipeBackGate>
         <ScrollRestoration
           style={{
-            paddingTop: user ? "calc(var(--safe-top) + 44px)" : "var(--safe-top)",
-            paddingBottom: "calc(var(--safe-bottom) + 64px)",
+            paddingTop: user ? "calc(var(--safe-top) + 56px)" : "var(--safe-top)",
+            paddingBottom: "calc(var(--safe-bottom) + 92px)",
           }}
         >
           {children}

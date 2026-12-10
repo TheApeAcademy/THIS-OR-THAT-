@@ -41,6 +41,13 @@ export function SquircleTile({
   onLongPress,
   onExpand,
   badgeNumber,
+  radius,
+  kicker,
+  align = "left",
+  size = "md",
+  tone,
+  topBar = false,
+  showPick = true,
 }: {
   option: SquircleTileOption;
   onTap: () => void;
@@ -68,6 +75,19 @@ export function SquircleTile({
   onExpand?: () => void;
   /** Small "1"/"2"/... label in the corner, reinforcing this is a system rather than a photo pair. */
   badgeNumber?: number;
+  /** CSS border-radius; Split uses asymmetric corners (28/8/8/28). */
+  radius?: string;
+  /** Mono micro-label in the top corner: "THIS", "THAT", "OPTION 3". */
+  kicker?: string;
+  align?: "left" | "right";
+  /** lg = split halves (52px %), md = grid/carousel tiles (32px %), sm = compact. */
+  size?: "lg" | "md" | "sm";
+  /** Fallback colour slot for text-only options (0 = this, 1 = accent, ...). */
+  tone?: number;
+  /** Thin result bar across the top (Feed 2a four-option grid). */
+  topBar?: boolean;
+  /** "✓ YOUR PICK" under the label on the chosen tile. */
+  showPick?: boolean;
 }) {
   const [heartBurst, setHeartBurst] = useState(0);
   const lastTapAt = useRef(0);
@@ -119,11 +139,23 @@ export function SquircleTile({
     }
   };
 
+  const hasVisual = !!option.imageUrl || (option.mediaType === "video" && !!option.mediaUrl);
+  const t = tone ?? (badgeNumber !== undefined ? badgeNumber - 1 : 0);
+  const textTone = TEXT_TONES[t % TEXT_TONES.length];
+  const ink = hasVisual ? "#ffffff" : textTone.ink;
+  const showPct = hasVoted && pct !== undefined;
+  const ring = resultTint ?? (t === 0 && !hasVisual ? "var(--accent)" : t === 0 ? "#f4f4f6" : "var(--accent)");
+  const R = radius ?? (size === "sm" ? "14px" : "20px");
+  const pctSize = size === "lg" ? 52 : size === "md" ? 32 : 24;
+  const labelSize = size === "lg" ? 22 : size === "md" ? 16 : 14;
+
   return (
     <motion.div
       role="button"
       tabIndex={locked ? -1 : 0}
       aria-disabled={locked}
+      aria-label={option.label}
+      aria-pressed={chosen}
       onClick={locked ? undefined : handleClick}
       onKeyDown={(e) => {
         if (!locked && (e.key === "Enter" || e.key === " ")) handleClick();
@@ -131,62 +163,108 @@ export function SquircleTile({
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={cancelLongPress}
-      whileTap={locked ? undefined : { scale: 0.94 }}
-      className={clsx(
-        "relative w-full overflow-hidden rounded-xl",
-        fill ? "h-full" : "aspect-square",
-        !option.imageUrl && option.mediaType !== "video" && "text-tile",
-        className
-      )}
+      whileTap={locked ? undefined : { scale: 0.97 }}
+      className={clsx("relative w-full cursor-pointer select-none overflow-hidden", fill ? "h-full" : "aspect-square", className)}
+      style={{ borderRadius: R, background: hasVisual ? "var(--surface-raised)" : textTone.bg }}
     >
       {option.mediaUrl && option.mediaType === "video" ? (
         <OptionMedia url={option.mediaUrl} type="video" poster={option.imageUrl} />
       ) : option.imageUrl ? (
-        <Image src={option.imageUrl} alt={option.label} fill className="object-cover" />
-      ) : (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-3 text-center">
-          {option.claimant && <Avatar name={option.claimant.username} src={option.claimant.avatarUrl} size={36} />}
-          <span
-            className="line-clamp-3 text-lg font-extrabold leading-tight tracking-tight text-white"
-            style={{ textShadow: "0 1px 6px rgba(0,0,0,0.35)" }}
-          >
-            {option.claimant ? `@${option.claimant.username}` : option.label}
-          </span>
-          {option.statement && (
-            <span className="line-clamp-3 text-xs font-medium text-white/85">&ldquo;{option.statement}&rdquo;</span>
-          )}
-          {hasVoted && pct !== undefined && (
-            <span className="text-2xl font-black text-white">
-              <AnimatedNumber value={pct} />%
-            </span>
-          )}
-        </div>
+        <Image src={option.imageUrl} alt={option.label} fill sizes="(max-width: 640px) 60vw, 400px" className="object-cover" draggable={false} />
+      ) : null}
+      {hasVisual && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              size === "lg"
+                ? "linear-gradient(180deg,rgba(0,0,0,.35) 0%,transparent 22%,transparent 50%,rgba(0,0,0,.75) 100%)"
+                : "linear-gradient(180deg,rgba(0,0,0,.25) 0%,transparent 30%,transparent 42%,rgba(0,0,0,.8) 100%)",
+          }}
+        />
       )}
+      {/* Losing sides dim once you've picked, so your pick reads at a glance. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 bg-black transition-opacity duration-400"
+        style={{ opacity: hasVoted && !chosen ? (hasVisual ? 0.3 : 0.18) : 0 }}
+      />
       {option.mediaUrl && option.mediaType === "audio" && <OptionMedia url={option.mediaUrl} type="audio" />}
-      {option.mediaType === "video" && (
-        <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-3 pb-8 pt-6 text-sm font-extrabold text-white">
-          {option.label}
-        </span>
-      )}
       {glow && (
         <motion.div style={{ opacity: glow }} className="pointer-events-none absolute inset-0 bg-accent mix-blend-overlay" />
       )}
+
+      {topBar && showPct && (
+        <div className="pointer-events-none absolute left-3.5 right-3.5 top-3.5 h-1 rounded-sm bg-white/25">
+          <motion.div
+            className="h-1 rounded-sm"
+            style={{ background: chosen ? "var(--accent)" : "#ffffff" }}
+            initial={{ width: 0 }}
+            animate={{ width: `${pct}%` }}
+            transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
+          />
+        </div>
+      )}
+
+      <div
+        className={clsx(
+          "pointer-events-none absolute inset-0 flex flex-col justify-between",
+          size === "lg" ? "p-[18px]" : "p-3.5",
+          align === "right" && "items-end text-right"
+        )}
+        style={{ color: ink }}
+      >
+        <span className="label-mono" style={{ opacity: kicker && !(topBar && showPct) ? 0.8 : 0 }}>
+          {kicker ?? "\u00a0"}
+        </span>
+        <div className="min-w-0 max-w-full">
+          {option.claimant && (
+            <div className={clsx("mb-2 flex", align === "right" && "justify-end")}>
+              <Avatar name={option.claimant.username} src={option.claimant.avatarUrl} size={32} />
+            </div>
+          )}
+          <AnimatePresence>
+            {showPct && (
+              <motion.p
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mb-1 font-semibold leading-none"
+                style={{ fontSize: pctSize, letterSpacing: "-0.04em" }}
+              >
+                <AnimatedNumber value={pct ?? 0} />
+                <span style={{ fontSize: Math.round(pctSize * 0.45) }}>%</span>
+              </motion.p>
+            )}
+          </AnimatePresence>
+          <p
+            className={clsx("font-semibold leading-tight", size === "lg" ? "line-clamp-2" : "line-clamp-3")}
+            style={{ fontSize: labelSize, letterSpacing: "-0.02em", textShadow: hasVisual ? "0 1px 8px rgba(0,0,0,.35)" : undefined }}
+          >
+            {option.claimant ? `@${option.claimant.username}` : option.label}
+          </p>
+          {option.statement && (
+            <p className="mt-1 line-clamp-3 text-xs font-medium opacity-85">&ldquo;{option.statement}&rdquo;</p>
+          )}
+          {showPick && chosen && hasVoted && (
+            <p className="label-mono mt-2" style={{ letterSpacing: "0.06em" }}>
+              ✓ {resultTint ? "YOUR ANSWER" : "YOUR PICK"}
+            </p>
+          )}
+        </div>
+      </div>
+
       <AnimatePresence>
         {chosen && (
           <motion.span
-            initial={{ opacity: 0, scale: 1.12 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ type: "spring", stiffness: 420, damping: 20 }}
-            className="pointer-events-none absolute inset-0 rounded-xl"
-            style={{ boxShadow: `inset 0 0 0 4px ${resultTint ?? "#ffffff"}` }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="pointer-events-none absolute inset-0"
+            style={{ borderRadius: R, boxShadow: `inset 0 0 0 3px ${ring}` }}
           />
         )}
       </AnimatePresence>
-      {badgeNumber !== undefined && (
-        <span className="absolute bottom-2.5 left-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-black/45 text-[11px] font-bold text-white/90 backdrop-blur-sm">
-          {badgeNumber}
-        </span>
-      )}
       {option.imageUrl && onExpand && (
         <span
           role="button"
@@ -202,12 +280,19 @@ export function SquircleTile({
               onExpand();
             }
           }}
-          className="tap-scale absolute bottom-2.5 right-2.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/45 text-white/90 backdrop-blur-sm"
+          className={clsx(
+            "tap-scale absolute flex h-7 w-7 items-center justify-center rounded-full bg-black/40 text-white/90 backdrop-blur-sm",
+            size === "lg" ? "top-3.5" : "top-2.5",
+            align === "right" ? "left-3" : "right-3"
+          )}
         >
-          <ExpandIcon size={14} />
+          <ExpandIcon size={13} />
         </span>
       )}
-      <VerdictBadge state={hasVoted ? verdict : undefined} />
+      <VerdictBadge
+        state={hasVoted && !topBar ? verdict : undefined}
+        className={clsx(size === "lg" ? "top-10" : topBar ? "top-6" : "top-9", align === "right" ? "right-3.5" : "left-3.5")}
+      />
       <AnimatePresence>
         {heartBurst > 0 && (
           <motion.span
@@ -217,7 +302,7 @@ export function SquircleTile({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.7, times: [0, 0.35, 0.7, 1] }}
             onAnimationComplete={() => setHeartBurst(0)}
-            className="pointer-events-none absolute inset-0 flex items-center justify-center"
+            className="pointer-events-none absolute inset-0 flex items-center justify-center text-white"
           >
             <HeartIcon size={64} filled className="drop-shadow-[0_2px_10px_rgba(0,0,0,0.4)]" />
           </motion.span>
@@ -226,3 +311,16 @@ export function SquircleTile({
     </motion.div>
   );
 }
+
+// Text-only fallbacks (Poll Layouts.dc.html base colours): this, that, then
+// quiet surfaces so a 6-option text poll doesn't turn into a rainbow.
+const TEXT_TONES: { bg: string; ink: string }[] = [
+  { bg: "var(--this)", ink: "var(--this-contrast)" },
+  { bg: "var(--accent)", ink: "#ffffff" },
+  { bg: "var(--surface-2)", ink: "var(--text-primary)" },
+  { bg: "var(--accent-soft)", ink: "var(--text-primary)" },
+  { bg: "var(--border-strong)", ink: "var(--text-primary)" },
+  { bg: "color-mix(in srgb, var(--accent) 22%, var(--surface-raised))", ink: "var(--text-primary)" },
+  { bg: "var(--surface-raised)", ink: "var(--text-primary)" },
+  { bg: "color-mix(in srgb, var(--accent) 12%, var(--surface-2))", ink: "var(--text-primary)" },
+];

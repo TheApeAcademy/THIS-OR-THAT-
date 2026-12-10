@@ -64,6 +64,16 @@ export interface FeedComparisonData {
   createdAt: string;
   isPinned: boolean;
   commentsLocked: boolean;
+  /** Creator's layout choice (Poll Layouts.dc.html); "auto" picks by option count. */
+  pollLayout: PollLayout;
+  /** Category label for the mono pill on the card ("TRAVEL"). */
+  category: string | null;
+}
+
+export type PollLayout = "auto" | "grid" | "mosaic" | "carousel" | "bars";
+const POLL_LAYOUTS: PollLayout[] = ["auto", "grid", "mosaic", "carousel", "bars"];
+export function toPollLayout(v: string | null | undefined): PollLayout {
+  return POLL_LAYOUTS.includes(v as PollLayout) ? (v as PollLayout) : "auto";
 }
 
 export interface RawFeedComparison {
@@ -86,6 +96,8 @@ export interface RawFeedComparison {
   verified_at?: string | null;
   trending_since?: string | null;
   angle?: string | null;
+  poll_layout?: string | null;
+  category?: { label: string } | null;
   creator: {
     id: string;
     username: string;
@@ -130,7 +142,7 @@ export function toFeedComparisonData(
         ? { username: o.claimant.username, avatarUrl: o.claimant.profile_photo_url ?? o.claimant.avatar_url }
         : null,
     }));
-  if (options.length < 2 || options.length > 6) return null;
+  if (options.length < 2 || options.length > 8) return null;
 
   return {
     id: raw.id,
@@ -168,5 +180,7 @@ export function toFeedComparisonData(
     createdAt: raw.created_at,
     isPinned: !!raw.pinned_at,
     commentsLocked: raw.comments_locked ?? false,
+    pollLayout: toPollLayout(raw.poll_layout),
+    category: raw.category?.label ?? null,
   };
 }

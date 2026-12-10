@@ -1,0 +1,286 @@
+"use client";
+
+import { useRef, useState } from "react";
+import Image from "next/image";
+import { clsx } from "clsx";
+import { motion, type MotionValue } from "framer-motion";
+import { SquircleTile } from "@/components/SquircleTile";
+import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
+import type { VerdictState } from "@/components/VerdictBadge";
+import type { FeedOptionData, PollLayout } from "@/lib/feedComparisons";
+
+export type ResolvedLayout = "split" | "grid" | "mosaic" | "carousel" | "bars";
+
+// Poll Layouts.dc.html rules: auto = split for 2, grid for 3-4, carousel
+// for 5+. Overrides are honoured only where they make sense - grid up to
+// 6, mosaic 3-6 and only when every option has a photo, carousel from 3.
+export function resolveLayout(layout: PollLayout, options: { imageUrl: string | null; mediaType?: string | null }[]): ResolvedLayout {
+  const n = options.length;
+  const auto: ResolvedLayout = n === 2 ? "split" : n <= 4 ? "grid" : "carousel";
+  switch (layout) {
+    case "bars":
+      return "bars";
+    case "grid":
+      return n === 2 ? "split" : n <= 6 ? "grid" : auto;
+    case "mosaic":
+      return n >= 3 && n <= 6 && options.every((o) => o.imageUrl || o.mediaType === "video") ? "mosaic" : auto;
+    case "carousel":
+      return n >= 3 ? "carousel" : auto;
+    default:
+      return auto;
+  }
+}
+
+export const POLL_HEIGHT = "clamp(280px, 52dvh, 460px)";
+
+type Props = {
+  options: FeedOptionData[];
+  layout: PollLayout;
+  hasVoted: boolean;
+  votedOptionId: string | null;
+  pctFor: (o: FeedOptionData) => number;
+  verdictFor?: (o: FeedOptionData) => VerdictState;
+  onVote: (optionId: string) => void;
+  onDoubleTap?: () => void;
+  onZoom?: (url: string) => void;
+  /** Split only: swipe-to-vote motion values from the parent's pan handler. */
+  swipe?: { x: MotionValue<number>; rotate: MotionValue<number>; leftGlow: MotionValue<number>; rightGlow: MotionValue<number> };
+  height?: string;
+  locked?: boolean;
+  resultTint?: (optionId: string) => string | undefined;
+  className?: string;
+};
+
+export function PollOptions(props: Props) {
+  const resolved = resolveLayout(props.layout, props.options);
+  if (resolved === "split") return <SplitPoll {...props} />;
+  if (resolved === "carousel") return <CarouselPoll {...props} />;
+  if (resolved === "bars") return <BarsPoll {...props} />;
+  return <GridPoll {...props} mosaic={resolved === "mosaic"} />;
+}
+
+function tileProps(p: Props, o: FeedOptionData) {
+  return {
+    option: o,
+    onTap: () => p.onVote(o.id),
+    hasVoted: p.hasVoted,
+    chosen: p.votedOptionId === o.id,
+    pct: p.pctFor(o),
+    verdict: p.verdictFor?.(o),
+    onDoubleTap: p.onDoubleTap,
+    onLongPress: o.imageUrl && p.onZoom ? () => p.onZoom!(o.imageUrl!) : undefined,
+    onExpand: o.imageUrl && p.onZoom ? () => p.onZoom!(o.imageUrl!) : undefined,
+    locked: p.locked,
+    resultTint: p.resultTint?.(o.id),
+  };
+}
+
+// Feed 2a: two halves with tipped corners; the winning side grows.
+function SplitPoll(p: Props) {
+  const [a, b] = p.options;
+  const pa = p.pctFor(a);
+  const pb = p.pctFor(b);
+  const grow = (pct: number) => (p.hasVoted ? Math.max(0.42, pct / 50) : 1);
+  return (
+    <motion.div
+      style={p.swipe ? { x: p.swipe.x, rotate: p.swipe.rotate, height: p.height ?? POLL_HEIGHT } : { height: p.height ?? POLL_HEIGHT }}
+      className={clsx("relative flex shrink-0 gap-1", p.className)}
+    >
+      <div className="relative min-w-0" style={{ flex: grow(pa), transition: "flex .6s cubic-bezier(.2,.8,.2,1)" }}>
+        <SquircleTile
+          {...tileProps(p, a)}
+          glow={p.swipe?.leftGlow}
+          fill
+          size="lg"
+          radius="28px 8px 8px 28px"
+          kicker="THIS"
+          tone={0}
+        />
+      </div>
+      <div className="relative min-w-0" style={{ flex: grow(pb), transition: "flex .6s cubic-bezier(.2,.8,.2,1)" }}>
+        <SquircleTile
+          {...tileProps(p, b)}
+          glow={p.swipe?.rightGlow}
+          fill
+          size="lg"
+          radius="8px 28px 28px 8px"
+          kicker="THAT"
+          align="right"
+          tone={1}
+        />
+      </div>
+      {!p.hasVoted && (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute left-1/2 top-1/2 flex h-[54px] w-[54px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-background text-text-primary"
+          style={{ fontFamily: "var(--font-serif)", fontStyle: "italic", fontSize: 26, lineHeight: 1 }}
+        >
+          or
+        </span>
+      )}
+    </motion.div>
+  );
+}
+
+function gridSpan(n: number, i: number, mosaic: boolean): string | undefined {
+  if (n === 3 && i === 0) return "row-span-2";
+  if (n === 5 && i === 0) return "col-span-2";
+  if (!mosaic) return undefined;
+  if (n === 4 && i === 0) return "row-span-2";
+  if (n === 4 && i === 3) return "col-span-2";
+  if (n === 6 && (i === 0 || i === 5)) return "col-span-2";
+  return undefined;
+}
+
+function GridPoll(p: Props & { mosaic: boolean }) {
+  const n = p.options.length;
+  return (
+    <div
+      className={clsx("grid shrink-0 grid-cols-2 gap-1 overflow-hidden rounded-[28px]", p.className)}
+      style={{ height: p.height ?? POLL_HEIGHT, gridAutoRows: "minmax(0, 1fr)" }}
+    >
+      {p.options.map((o, i) => (
+        <SquircleTile
+          key={o.id}
+          {...tileProps(p, o)}
+          fill
+          size={n > 4 ? "sm" : "md"}
+          radius="8px"
+          tone={i}
+          topBar
+          kicker={o.imageUrl ? undefined : `OPTION ${i + 1}`}
+          className={gridSpan(n, i, p.mosaic)}
+        />
+      ))}
+    </div>
+  );
+}
+
+// Next option bleeds in from the right; swipe or tap the arrow.
+function CarouselPoll(p: Props) {
+  const n = p.options.length;
+  const scroller = useRef<HTMLDivElement>(null);
+  const [idx, setIdx] = useState(0);
+
+  const go = (to: number) => {
+    const el = scroller.current;
+    if (!el) return;
+    const tile = el.children[0] as HTMLElement | undefined;
+    const step = tile ? tile.offsetWidth + 8 : el.clientWidth * 0.8;
+    el.scrollTo({ left: Math.max(0, Math.min(n - 1, to)) * step, behavior: "smooth" });
+  };
+
+  return (
+    <div className={clsx("shrink-0", p.className)}>
+      <div className="relative -mx-4" style={{ height: p.height ?? POLL_HEIGHT }}>
+        <div
+          ref={scroller}
+          className="flex h-full gap-2 overflow-x-auto px-3"
+          style={{ scrollSnapType: "x mandatory", touchAction: "pan-x pan-y", overscrollBehaviorX: "contain" }}
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            const tile = el.children[0] as HTMLElement | undefined;
+            const step = tile ? tile.offsetWidth + 8 : 1;
+            setIdx(Math.round(el.scrollLeft / step));
+          }}
+        >
+          {p.options.map((o, i) => (
+            <div key={o.id} className="h-full shrink-0 basis-[78%]" style={{ scrollSnapAlign: "start", scrollMarginLeft: 12 }}>
+              <SquircleTile {...tileProps(p, o)} fill size="md" radius="28px" tone={i} kicker={`OPTION ${i + 1}`} />
+            </div>
+          ))}
+          <div className="w-1 shrink-0" aria-hidden />
+        </div>
+        {idx > 0 && (
+          <button
+            type="button"
+            aria-label="Previous option"
+            onClick={() => go(idx - 1)}
+            className="tap-scale absolute left-5 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-md"
+          >
+            ←
+          </button>
+        )}
+        {idx < n - 1 && (
+          <button
+            type="button"
+            aria-label="Next option"
+            onClick={() => go(idx + 1)}
+            className="tap-scale absolute right-3.5 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-[#f4f4f6] text-lg font-semibold text-[#0b0b0d] shadow-[0_8px_20px_rgba(0,0,0,.5)]"
+          >
+            →
+          </button>
+        )}
+      </div>
+      <div className="flex items-center gap-2.5 px-1 pt-3.5">
+        <div className="flex gap-[5px]">
+          {p.options.map((o, i) => (
+            <span
+              key={o.id}
+              className="h-1.5 rounded-[3px] transition-all duration-300"
+              style={{ width: i === idx ? 18 : 6, background: i === idx ? "var(--text-primary)" : "color-mix(in srgb, var(--text-primary) 30%, transparent)" }}
+            />
+          ))}
+        </div>
+        <span className="ml-auto font-mono text-xs font-medium text-text-secondary">
+          {Math.min(idx + 1, n)} / {n}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+// Text list that fills as results come in.
+function BarsPoll(p: Props) {
+  const leaderPct = Math.max(...p.options.map((o) => p.pctFor(o)));
+  return (
+    <div className={clsx("flex shrink-0 flex-col gap-1.5", p.className)} style={{ maxHeight: p.height ?? POLL_HEIGHT }}>
+      {p.options.map((o) => {
+        const pct = p.pctFor(o);
+        const chosen = p.votedOptionId === o.id;
+        const leading = p.hasVoted && pct === leaderPct && pct > 0;
+        const tint = p.resultTint?.(o.id);
+        return (
+          <motion.button
+            key={o.id}
+            type="button"
+            disabled={p.locked}
+            whileTap={p.locked ? undefined : { scale: 0.98 }}
+            onClick={() => p.onVote(o.id)}
+            aria-pressed={chosen}
+            className="relative flex min-h-[52px] flex-1 items-center gap-3 overflow-hidden rounded-2xl bg-surface-raised px-4 text-left"
+            style={chosen ? { boxShadow: `inset 0 0 0 2px ${tint ?? "var(--accent)"}` } : undefined}
+          >
+            <motion.div
+              aria-hidden
+              className="absolute inset-y-0 left-0"
+              initial={false}
+              animate={{ width: p.hasVoted ? `${pct}%` : "0%" }}
+              transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
+              style={{ background: leading || chosen ? "var(--accent)" : "var(--surface-2)", opacity: leading || chosen ? 0.9 : 1 }}
+            />
+            {o.imageUrl && (
+              <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-[10px]">
+                <Image src={o.imageUrl} alt="" fill sizes="36px" className="object-cover" />
+              </span>
+            )}
+            <span
+              className={clsx(
+                "relative min-w-0 flex-1 truncate text-base font-semibold",
+                (leading || chosen) && pct > 55 ? "text-white" : "text-text-primary"
+              )}
+            >
+              {o.label}
+            </span>
+            {chosen && <span className="label-mono relative text-text-primary">✓</span>}
+            {p.hasVoted && (
+              <span className="relative font-mono text-sm font-semibold text-text-primary">
+                <AnimatedNumber value={pct} />%
+              </span>
+            )}
+          </motion.button>
+        );
+      })}
+    </div>
+  );
+}

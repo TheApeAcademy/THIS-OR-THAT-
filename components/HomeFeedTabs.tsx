@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { clsx } from "clsx";
+import { useEffect, useState, useTransition } from "react";
 import { FullScreenFeed } from "@/components/FullScreenFeed";
 import {
   getForYouFeedAction,
@@ -10,6 +9,7 @@ import {
   getTrendingFeedAction,
 } from "@/lib/actions/homeFeed";
 import type { FeedComparisonData } from "@/lib/feedComparisons";
+import { setHomeFeedTab, useHomeFeedTab, type HomeFeedTab } from "@/lib/homeFeedTabStore";
 
 const FETCHERS = {
   forYou: getForYouFeedAction,
@@ -18,14 +18,7 @@ const FETCHERS = {
   trending: getTrendingFeedAction,
 } as const;
 
-type Tab = "forYou" | "following" | "latest" | "trending";
-
-const TABS: { key: Tab; label: string }[] = [
-  { key: "forYou", label: "For You" },
-  { key: "following", label: "Following" },
-  { key: "latest", label: "Latest" },
-  { key: "trending", label: "Trending" },
-];
+type Tab = HomeFeedTab;
 
 export function HomeFeedTabs({
   forYouCards,
@@ -34,18 +27,22 @@ export function HomeFeedTabs({
   forYouCards: FeedComparisonData[];
   viewerId: string | null;
 }) {
-  const [tab, setTab] = useState<Tab>("forYou");
+  // The switch itself lives in AppHeader (Feed 2a puts it beside the logo);
+  // this component just reacts to the selected tab.
+  const tab = useHomeFeedTab();
   const [cache, setCache] = useState<Partial<Record<Tab, FeedComparisonData[]>>>({ forYou: forYouCards });
   const [isPending, startTransition] = useTransition();
 
-  const selectTab = (next: Tab) => {
-    setTab(next);
-    if (cache[next]) return;
+  // Coming back to Home always lands on For you.
+  useEffect(() => () => setHomeFeedTab("forYou"), []);
+
+  useEffect(() => {
+    if (cache[tab]) return;
     startTransition(async () => {
-      const data = await FETCHERS[next]();
-      setCache((prev) => ({ ...prev, [next]: data }));
+      const data = await FETCHERS[tab]();
+      setCache((prev) => ({ ...prev, [tab]: data }));
     });
-  };
+  }, [tab, cache]);
 
   const refreshActiveTab = async () => {
     const data = await FETCHERS[tab]();
@@ -57,21 +54,6 @@ export function HomeFeedTabs({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex shrink-0 gap-1 overflow-x-auto px-4 pb-2 pt-1">
-        {TABS.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            onClick={() => selectTab(t.key)}
-            className={clsx(
-              "tap-scale shrink-0 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors",
-              tab === t.key ? "bg-accent-soft text-accent" : "text-text-secondary"
-            )}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
       <div className="min-h-0 flex-1">
         {cards === undefined ? (
           <div className="flex h-full items-center justify-center text-sm text-text-secondary">

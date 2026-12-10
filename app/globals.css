@@ -1,29 +1,38 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --surface: #eef3fc;
+  /* Light theme (Light Theme.dc.html) */
+  --background: #f7f7f8;
+  --surface: #ffffff;
   --surface-raised: #ffffff;
-  --border: #d7e2f5;
-  --text-primary: #0b1220;
-  --text-secondary: #5b6472;
+  --surface-2: #ececef;
+  --border: #e6e6ea;
+  --border-strong: #d6d6dc;
+  --text-primary: #0b0b0d;
+  --text-secondary: #5b5b66;
+  --text-muted: #8a8a94;
   --accent: #0066ff;
-  --accent-2: #38bdf8;
+  --accent-2: #2f7bff;
   --accent-contrast: #ffffff;
-  --accent-soft: #e5f0ff;
+  --accent-soft: #e6efff;
+  --this: #0b0b0d;
+  --this-contrast: #ffffff;
   --success: #16a34a;
   --danger: #e11d48;
   --chart-3: #7c3aed;
   --chart-4: #059669;
   --chart-5: #d97706;
   --chart-6: #db2777;
-  --icon-muted: #15171c;
+  --icon-muted: #8a8a94;
 
   --accent-gradient: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
 
-  --glass-bg: rgba(255, 255, 255, 0.55);
-  --glass-border: rgba(10, 20, 40, 0.1);
-  --glass-highlight: rgba(255, 255, 255, 0.8);
+  --glass-bg: rgba(255, 255, 255, 0.85);
+  --glass-border: rgba(11, 11, 13, 0.08);
+  --glass-highlight: rgba(255, 255, 255, 0.9);
+  --island-bg: rgba(255, 255, 255, 0.85);
+  --island-active: #0b0b0d;
+  --island-active-icon: #ffffff;
 
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -34,35 +43,45 @@
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-xl: 24px;
-  --radius-2xl: 32px;
+  --radius-2xl: 28px;
 
-  --font-sans:
-    -apple-system, BlinkMacSystemFont, var(--font-inter), "SF Pro Display", "SF Pro Text",
-    "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-sans: var(--font-instrument-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: var(--font-bricolage), var(--font-instrument-sans), sans-serif;
 }
 
 .dark {
-  --background: #000000;
-  --surface: #0a0a0c;
-  --surface-raised: #101014;
-  --border: #1f2b47;
-  --text-primary: #f2f6ff;
-  --text-secondary: #93a0b8;
-  --accent: #2f8bff;
-  --accent-2: #6ad4ff;
+  /* Dark theme (Feed.dc.html, "Split, final direction") */
+  --background: #0b0b0d;
+  --surface: #141416;
+  --surface-raised: #1a1a1f;
+  --surface-2: #26262c;
+  --border: #26262c;
+  --border-strong: #3a3a42;
+  --text-primary: #f4f4f6;
+  --text-secondary: #9a9aa6;
+  --text-muted: #6b6b75;
+  --accent: #2f7bff;
+  --accent-2: #6aa5ff;
   --accent-contrast: #ffffff;
-  --accent-soft: #0d1a30;
+  --accent-soft: #0f1d36;
+  --this: #f4f4f6;
+  --this-contrast: #0b0b0d;
   --success: #34d399;
   --danger: #ff5470;
   --chart-3: #a78bfa;
   --chart-4: #34d399;
   --chart-5: #fbbf24;
   --chart-6: #f472b6;
-  --icon-muted: #93a0b8;
+  --icon-muted: #9a9aa6;
 
-  --glass-bg: rgba(255, 255, 255, 0.07);
-  --glass-border: rgba(255, 255, 255, 0.16);
-  --glass-highlight: rgba(255, 255, 255, 0.3);
+  --glass-bg: rgba(30, 30, 36, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-highlight: rgba(255, 255, 255, 0.06);
+  --island-bg: rgba(30, 30, 36, 0.78);
+  --island-active: #f4f4f6;
+  --island-active-icon: #0b0b0d;
 }
 
 @theme inline {
@@ -76,6 +95,11 @@
   --color-accent-2: var(--accent-2);
   --color-accent-contrast: var(--accent-contrast);
   --color-accent-soft: var(--accent-soft);
+  --color-surface-2: var(--surface-2);
+  --color-border-strong: var(--border-strong);
+  --color-text-muted: var(--text-muted);
+  --color-this: var(--this);
+  --color-this-contrast: var(--this-contrast);
   --color-success: var(--success);
   --color-danger: var(--danger);
   --color-chart-3: var(--chart-3);
@@ -83,6 +107,9 @@
   --color-chart-5: var(--chart-5);
   --color-chart-6: var(--chart-6);
   --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+  --font-mono: var(--font-mono);
+  --font-display: var(--font-display);
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
@@ -223,3 +250,70 @@ button {
 .legal li { margin-top: 0.3rem; }
 .legal strong { color: var(--text-primary); }
 .legal a { color: var(--accent); font-weight: 600; }
+
+/* ---- Redesign primitives (Claude Design: Split + island nav) ---- */
+
+/* Mono micro-label: "THIS", "#TRAVEL", "ENDS 4H 12M", "OPTION 1" */
+.label-mono {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Pill tag with hairline border: "#TRAVEL", "4 OPTIONS" */
+.tag-pill {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  padding: 6px 9px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* The italic serif connective: "Beach *or* mountains?", "pick one." */
+.serif-or {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+/* Poll question headline */
+.poll-title {
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  text-wrap: pretty;
+}
+
+/* Island nav (bottom) */
+.island {
+  background: var(--island-bg);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 14px 34px -12px rgba(0, 0, 0, 0.7);
+}
+:root:not(.dark) .island {
+  box-shadow: 0 14px 34px -14px rgba(11, 11, 13, 0.25);
+}
+
+.fab {
+  background: var(--accent);
+  box-shadow: 0 14px 34px -10px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+/* Big headline / wordmark face */
+.font-display-tight {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}

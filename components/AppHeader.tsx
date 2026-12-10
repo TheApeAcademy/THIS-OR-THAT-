@@ -2,56 +2,42 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { clsx } from "clsx";
 import { Avatar } from "@/components/ui/Avatar";
+import { LogoMark, Wordmark } from "@/components/brand/Logo";
+import { setHomeFeedTab, useHomeFeedTab, type HomeFeedTab } from "@/lib/homeFeedTabStore";
+import { buzz, HAPTIC } from "@/lib/haptics";
 
 const HIDE_THRESHOLD_PX = 24;
-const ICON_SIZE = 36;
-const LOGO_SIZE = 80;
+export const APP_HEADER_HEIGHT = 56;
 
-// The app-icon PNG has a solid dark rounded-square baked into the file
-// (it's an actual home-screen icon export) - redrawn here as a plain
-// transparent-background SVG of just the mark itself, since the header
-// wants the logo floating free, not sitting in that square.
-function TotLogo({ size }: { size: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 100 100" fill="none" aria-hidden>
-      <path d="M50 6a44 44 0 0 0 0 88Z" fill="#f4f4f6" stroke="#111111" strokeWidth="4" strokeLinejoin="round" />
-      <path
-        d="M50 6a44 44 0 0 1 0 88Z"
-        fill="var(--accent)"
-        stroke="#111111"
-        strokeWidth="4"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
+const FEED_TABS: { key: HomeFeedTab; label: string; wideOnly?: boolean }[] = [
+  { key: "forYou", label: "For you" },
+  { key: "following", label: "Following" },
+  { key: "trending", label: "Trending" },
+  { key: "latest", label: "Latest", wideOnly: true },
+];
 
+// Feed 2a header: logo mark + feed switch on the left, your avatar on the
+// right. Off Home the switch is replaced by the lowercase wordmark.
 export function AppHeader({ avatarUrl, username }: { avatarUrl: string | null; username: string }) {
   const [hidden, setHidden] = useState(false);
   const lastScrollTop = useRef(0);
+  const pathname = usePathname();
+  const onHome = pathname === "/home";
+  const tab = useHomeFeedTab();
 
   useEffect(() => {
-    // Scroll events don't bubble, but a capture-phase listener on document
-    // still receives them from any nested scrollable descendant - which
-    // matters here because FullScreenFeed (Home, /feed/[id]) has its own
-    // inner scroll container rather than scrolling #app-scroll-container
-    // directly. Reading event.target avoids having to know in advance
-    // which element is the real scroll surface on a given route.
+    // Capture-phase so nested scroll containers (FullScreenFeed) count too.
     const onScroll = (e: Event) => {
       const target = e.target as HTMLElement | Document;
       const top = target instanceof Document ? document.documentElement.scrollTop : target.scrollTop;
-      if (top <= HIDE_THRESHOLD_PX) {
-        setHidden(false);
-      } else if (top > lastScrollTop.current) {
-        setHidden(true);
-      } else if (top < lastScrollTop.current) {
-        setHidden(false);
-      }
+      if (top <= HIDE_THRESHOLD_PX) setHidden(false);
+      else if (top > lastScrollTop.current) setHidden(true);
+      else if (top < lastScrollTop.current) setHidden(false);
       lastScrollTop.current = top;
     };
-
     document.addEventListener("scroll", onScroll, { capture: true, passive: true });
     return () => document.removeEventListener("scroll", onScroll, { capture: true });
   }, []);
@@ -59,25 +45,48 @@ export function AppHeader({ avatarUrl, username }: { avatarUrl: string | null; u
   return (
     <header
       className={clsx(
-        "glass-chrome fixed inset-x-0 top-0 z-30 flex h-11 items-center justify-between border-b border-border/60 px-4 transition-transform duration-300",
+        "fixed inset-x-0 top-0 z-30 bg-background/90 backdrop-blur-xl transition-transform duration-300",
         hidden && "-translate-y-full"
       )}
       style={{ paddingTop: "var(--safe-top)" }}
     >
-      <Link href="/profile" data-tour="tab-profile" aria-label="Your profile">
-        <Avatar name={username} src={avatarUrl} size={ICON_SIZE} />
-      </Link>
+      <div className="mx-auto flex items-center justify-between px-5" style={{ height: APP_HEADER_HEIGHT }}>
+        <div className="flex min-w-0 items-center gap-[18px]">
+          <Link href="/home" aria-label="This or That home" className="tap-scale shrink-0">
+            <LogoMark size={26} />
+          </Link>
+          {onHome ? (
+            <nav className="flex min-w-0 items-center gap-[18px]" aria-label="Feed">
+              {FEED_TABS.map((t) => (
+                <button
+                  key={t.key}
+                  type="button"
+                  onClick={() => {
+                    if (t.key !== tab) buzz(HAPTIC.tap);
+                    setHomeFeedTab(t.key);
+                  }}
+                  aria-pressed={tab === t.key}
+                  className={clsx(
+                    "shrink-0 text-base transition-colors",
+                    t.wideOnly && "hidden min-[420px]:inline",
+                    tab === t.key ? "font-semibold text-text-primary" : "font-medium text-text-muted"
+                  )}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </nav>
+          ) : (
+            <Link href="/home" className="-ml-2.5">
+              <Wordmark size={19} />
+            </Link>
+          )}
+        </div>
 
-      <Link
-        href="/home"
-        aria-label="This or That"
-        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-        style={{ marginTop: "calc(var(--safe-top) / 2)" }}
-      >
-        <TotLogo size={LOGO_SIZE} />
-      </Link>
-
-      <div style={{ height: ICON_SIZE, width: ICON_SIZE }} />
+        <Link href="/profile" data-tour="tab-profile" aria-label="Your profile" className="tap-scale shrink-0">
+          <Avatar name={username} src={avatarUrl} size={32} />
+        </Link>
+      </div>
     </header>
   );
 }
