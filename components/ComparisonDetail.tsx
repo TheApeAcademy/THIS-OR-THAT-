@@ -16,6 +16,7 @@ import { CreatorInsights, type InsightsData } from "@/components/CreatorInsights
 import { RankedChoiceVote } from "@/components/RankedChoiceVote";
 import { RankedChoiceResults } from "@/components/RankedChoiceResults";
 import { voteWithOfflineSupport } from "@/lib/voteWithOfflineSupport";
+import { useLiveVoteCounts } from "@/lib/useLiveVoteCounts";
 import { recordRecentlyViewedAction } from "@/lib/actions/recentlyViewed";
 import type { RankedChoiceLabeledRound } from "@/lib/actions/rankedChoice";
 
@@ -81,6 +82,8 @@ export function ComparisonDetail({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [shareOpen, setShareOpen] = useState(false);
+  const liveOptions = useLiveVoteCounts(comparisonId, cardData.options);
+  const liveCardData = liveOptions === cardData.options ? cardData : { ...cardData, options: liveOptions };
   const shareHeading = cardData.prompt || cardData.options.map((o) => o.label).join(" or ") + "?";
 
   useEffect(() => {
@@ -129,7 +132,7 @@ export function ComparisonDetail({
           onSubmitted={() => router.refresh()}
         />
       ) : (
-        <ComparisonCard comparison={cardData} onVote={handleVote} />
+        <ComparisonCard comparison={liveCardData} onVote={handleVote} />
       )}
 
       {isRankedChoice && hasRanked && (

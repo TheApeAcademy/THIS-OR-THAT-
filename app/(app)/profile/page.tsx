@@ -1,4 +1,5 @@
 import { SignOutButton } from "@/components/SignOutButton";
+import { AchievementBadges } from "@/components/AchievementBadges";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -69,7 +70,7 @@ export default async function ProfilePage() {
     supabase
       .from("profiles")
       .select(
-        "username, display_name, avatar_url, avatar_model_url, avatar_meta, avatar_upgraded_at, avatar_upgrade_prompt_dismissed_at, profile_photo_url, is_admin, bio, social_links, ai_bio, birthdate, current_streak, longest_streak, streak_freezes, last_active_date, show_play_score, show_streak, show_dna, show_avatar_3d, show_zodiac, show_bio, follower_count, following_count, card_requires_follow, muted_notification_types, discoverable_by_email, discoverable_by_phone, suggest_to_others, hide_sensitive_content, verification_type, deactivated_at, data_consent, is_pro, pro_expires_at, anonymous_mode"
+        "username, display_name, avatar_url, avatar_model_url, avatar_meta, avatar_upgraded_at, avatar_upgrade_prompt_dismissed_at, profile_photo_url, is_admin, bio, social_links, ai_bio, birthdate, current_streak, longest_streak, streak_freezes, last_active_date, show_play_score, show_streak, show_dna, show_avatar_3d, show_zodiac, show_bio, follower_count, following_count, card_requires_follow, muted_notification_types, discoverable_by_email, discoverable_by_phone, suggest_to_others, hide_sensitive_content, verification_type, deactivated_at, data_consent, is_pro, pro_expires_at, anonymous_mode, reputation"
       )
       .eq("id", user.id)
       .single(),
@@ -103,6 +104,7 @@ export default async function ProfilePage() {
     getLoginHistoryAction(),
     getMutedWordsAction(),
     getCardVersionsAction(),
+    supabase.from("achievements").select("type").eq("user_id", user.id),
   ]);
 
   const QUERY_LABELS = [
@@ -138,6 +140,7 @@ export default async function ProfilePage() {
     loginHistory,
     mutedWords,
     cardVersions,
+    { data: achievementRows },
   ] = results;
 
   const has2fa = (mfaFactors?.totp ?? []).some((f) => f.status === "verified");
@@ -247,6 +250,11 @@ export default async function ProfilePage() {
           )}
         </div>
       )}
+
+      <AchievementBadges
+        earned={(achievementRows ?? []).map((a) => a.type)}
+        reputation={profile?.reputation ?? 0}
+      />
 
       <div className="space-y-1 rounded-2xl border border-border bg-surface-raised p-2">
         <ProfileActionRow

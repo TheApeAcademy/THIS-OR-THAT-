@@ -570,6 +570,7 @@ function CommentsPreview({
   // Comments are filed under the side you picked (the DB enforces it), so
   // the box only opens once you've voted.
   const needsVote = !!viewerId && !votedOptionId;
+  const votedLabel = comparison.options.find((o) => o.id === votedOptionId)?.label ?? null;
 
   const send = () => {
     const body = draft.trim();
@@ -625,7 +626,17 @@ function CommentsPreview({
           {localCount > 1 && <span className="shrink-0 text-[10px] font-semibold text-accent">See all {localCount}</span>}
         </button>
       ) : (
-        <p className="text-[11px] font-semibold text-text-secondary">Say what&apos;s on your mind</p>
+        <p className="text-[11px] font-semibold text-text-secondary">
+          {votedLabel ? (
+            <>
+              Nobody&apos;s spoken up yet - be the first to defend{" "}
+              <span className="text-text-primary">{votedLabel}</span>{" "}
+              <span className="text-accent">+3 rep</span>
+            </>
+          ) : (
+            <>No takes yet - vote and drop the first one</>
+          )}
+        </p>
       )}
       <div className={clsx("flex items-center gap-1.5", topComment && "mt-1.5")}>
         <input

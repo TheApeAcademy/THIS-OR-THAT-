@@ -178,7 +178,20 @@ export function SideSplitComments({
 
       <div className="space-y-4">
         {active.comments.length === 0 && (
-          <p className="py-8 text-center text-sm text-text-secondary">No comments yet on this side.</p>
+          <div className="py-8 text-center">
+            {canComment ? (
+              <>
+                <p className="text-sm font-semibold text-text-primary">Be the first to defend {active.label}</p>
+                <p className="mt-1 text-xs text-text-secondary">
+                  {sides.every((s) => s.comments.length === 0)
+                    ? "Opening a debate earns you +3 rep and the First Take badge."
+                    : "The other side is talking. Don't let them win by default."}
+                </p>
+              </>
+            ) : (
+              <p className="text-sm text-text-secondary">Nobody&apos;s defended {active.label} yet.</p>
+            )}
+          </div>
         )}
         {sortedComments.map((comment) => (
           <CommentItem
