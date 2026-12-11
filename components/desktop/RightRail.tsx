@@ -14,7 +14,7 @@ export async function RightRail() {
     user
       ? supabase.from("profiles").select("current_streak, predict_points").eq("id", user.id).maybeSingle()
       : Promise.resolve({ data: null }),
-    supabase.rpc("get_trending_comparisons", { p_limit: 5 }),
+    supabase.rpc("get_trending_comparisons", { p_limit: 4 }),
     supabase.from("brackets").select("id, title, size").eq("status", "live").order("created_at", { ascending: false }).limit(1).maybeSingle(),
     user ? supabase.from("follows").select("followee_id").eq("follower_id", user.id).limit(500) : Promise.resolve({ data: [] }),
   ]);
@@ -59,7 +59,7 @@ export async function RightRail() {
     .map((id) => (trending ?? []).find((t) => t.id === id))
     .filter((t): t is NonNullable<typeof t> => !!t && !!t.prompt);
   const maxHeat = Math.max(1, ...trend.map((t) => t.heat));
-  const suggestions = (people ?? []).filter((p) => !followed.has(p.id)).slice(0, 3);
+  const suggestions = (people ?? []).filter((p) => !followed.has(p.id)).slice(0, 2);
 
   const meta = (match?.type_meta ?? {}) as { roundName?: string; match?: number; matchesInRound?: number; seeds?: number[] };
   const sides = [...(match?.comparison_options ?? [])].sort((a, b) => a.side.localeCompare(b.side));

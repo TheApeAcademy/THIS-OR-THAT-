@@ -102,7 +102,7 @@ export function AppHeader({ avatarUrl, username }: { avatarUrl: string | null; u
       )}
       style={{ paddingTop: "var(--safe-top)" }}
     >
-      <div className="mx-auto flex items-center justify-between px-5 lg:w-[640px] desk:w-[1028px] 2xl:w-[1048px]" style={{ height: APP_HEADER_HEIGHT }}>
+      <div className="mx-auto flex items-center justify-between px-5 lg:w-[640px] desk:w-[1008px] xl:w-[1080px]" style={{ height: APP_HEADER_HEIGHT }}>
         <div className="flex min-w-0 items-center gap-[18px]">
           <Link href="/home" aria-label="This or That home" className="tap-scale shrink-0 lg:hidden">
             <LogoMark size={26} />

@@ -32,7 +32,7 @@ export interface RightRailProps {
 export function RightRailView({ signedIn, viewerId, stats, trend, bracket, people }: RightRailProps) {
   const total = bracket ? bracket.sides.reduce((s, o) => s + o.votes, 0) : 0;
   return (
-    <div className="flex flex-col gap-3.5 py-4">
+    <div className="flex flex-col gap-3 py-4">
       <Link
         href="/search"
         className="flex h-11 items-center gap-2.5 rounded-full border border-border bg-surface px-4 text-[15px] text-text-muted transition-colors hover:border-border-strong"
@@ -85,6 +85,22 @@ export function RightRailView({ signedIn, viewerId, stats, trend, bracket, peopl
         </section>
       )}
 
+      {people.length > 0 && (
+        <section className={box}>
+          <Head title="Who to follow" />
+          {people.map((p) => (
+            <div key={p.id} className="flex items-center gap-2.5 py-2">
+              <Avatar src={p.avatarUrl} name={p.username} size={34} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[14px] font-semibold text-text-primary">@{p.username}</span>
+                <span className="block truncate text-[12px] text-text-muted">{p.line}</span>
+              </span>
+              <CardFollowButton profileUserId={p.id} viewerId={viewerId} initialFollowing={false} />
+            </div>
+          ))}
+        </section>
+      )}
+
       {bracket && (
         <section className={box}>
           <Head title="Live bracket" href={`/bracket/${bracket.id}`} link="Full bracket ›" />
@@ -103,22 +119,6 @@ export function RightRailView({ signedIn, viewerId, stats, trend, bracket, peopl
               );
             })}
           </Link>
-        </section>
-      )}
-
-      {people.length > 0 && (
-        <section className={box}>
-          <Head title="Who to follow" />
-          {people.map((p) => (
-            <div key={p.id} className="flex items-center gap-2.5 py-2">
-              <Avatar src={p.avatarUrl} name={p.username} size={34} />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[14px] font-semibold text-text-primary">@{p.username}</span>
-                <span className="block truncate text-[12px] text-text-muted">{p.line}</span>
-              </span>
-              <CardFollowButton profileUserId={p.id} viewerId={viewerId} initialFollowing={false} />
-            </div>
-          ))}
         </section>
       )}
 
