@@ -61,6 +61,10 @@ export async function RightRail() {
   const maxHeat = Math.max(1, ...trend.map((t) => t.heat));
   const suggestions = (people ?? []).filter((p) => !followed.has(p.id)).slice(0, 2);
 
+  // Blind voting: the match split only shows once you've voted on it.
+  const votedOnMatch =
+    !!user && !!match && !!(await supabase.from("votes").select("option_id").eq("comparison_id", match.id).eq("user_id", user.id).maybeSingle()).data;
+
   const meta = (match?.type_meta ?? {}) as { roundName?: string; match?: number; matchesInRound?: number; seeds?: number[] };
   const sides = [...(match?.comparison_options ?? [])].sort((a, b) => a.side.localeCompare(b.side));
   const left = match?.expires_at ? formatTimeLeft(match.expires_at) : null;
@@ -76,6 +80,7 @@ export async function RightRail() {
           ? {
               id: bracket.id,
               matchId: match.id,
+              revealed: votedOnMatch,
               line: [bracket.title, meta.roundName, meta.matchesInRound && meta.matchesInRound > 1 ? `${meta.match} of ${meta.matchesInRound}` : null, left?.replace(/ left$/, "")]
                 .filter(Boolean)
                 .join(" · "),

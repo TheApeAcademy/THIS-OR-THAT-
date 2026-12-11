@@ -7,6 +7,7 @@ import { useEffect, useState, useTransition } from "react";
 import { ComparisonCard, type ComparisonCardData } from "@/components/ComparisonCard";
 import { PrivatePickToggle } from "@/components/PrivatePickToggle";
 import { AngleChip, TrendingBadge, VerifiedDebateBadge } from "@/components/VerifiedDebateBadge";
+import { isExpired } from "@/lib/countdown";
 import { SideSplitComments, type SideData } from "@/components/SideSplitComments";
 import { ReportButton } from "@/components/ReportButton";
 import { ShareSheet } from "@/components/ShareSheet";
@@ -122,9 +123,11 @@ export function ComparisonDetail({
   const isRankedChoice = postType === "ranked_choice";
 
   const totalVotes = liveCardData.options.reduce((n, o) => n + o.voteCount, 0);
+  // Blind voting: the count shows once you've picked (or the poll closed).
+  const revealed = !!cardData.votedOptionId || (isRankedChoice && hasRanked) || isExpired(cardData.expiresAt ?? null);
   const meta = [
     cardData.category ? `#${cardData.category.replace(/\s+/g, "")}` : null,
-    `${totalVotes.toLocaleString()} votes`,
+    revealed ? `${totalVotes.toLocaleString()} votes` : null,
   ]
     .filter(Boolean)
     .join(" · ");

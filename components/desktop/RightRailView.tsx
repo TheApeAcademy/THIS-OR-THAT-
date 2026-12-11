@@ -25,12 +25,12 @@ export interface RightRailProps {
   viewerId: string | null;
   stats: { streak: number; points: number; rank: number | null } | null;
   trend: { id: string; prompt: string; heat: number; votes: number }[];
-  bracket: { id: string; matchId: string; line: string; sides: { seed: number | null; label: string; votes: number }[] } | null;
+  bracket: { id: string; matchId: string; revealed: boolean; line: string; sides: { seed: number | null; label: string; votes: number }[] } | null;
   people: { id: string; username: string; avatarUrl: string | null; line: string }[];
 }
 
 export function RightRailView({ signedIn, viewerId, stats, trend, bracket, people }: RightRailProps) {
-  const total = bracket ? bracket.sides.reduce((s, o) => s + o.votes, 0) : 0;
+  const total = bracket?.revealed ? bracket.sides.reduce((s, o) => s + o.votes, 0) : 0;
   return (
     <div className="flex flex-col gap-3 py-4">
       <Link

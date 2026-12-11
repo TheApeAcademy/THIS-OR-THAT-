@@ -352,7 +352,18 @@ export function FeedSlide({
 
         <div className="mx-5 mt-3.5 flex shrink-0 items-center justify-between gap-3">
           <button type="button" onClick={openDetail} className="tap-scale min-w-0 truncate text-left text-sm text-text-secondary">
-            {total > 0 ? (
+            {/* Blind voting: no counts before your own pick, so the crowd
+                can't sway it. Closed polls take no votes, so they show. */}
+            {!hasVoted && !expired && total > 0 ? (
+              <>
+                <span className="font-semibold text-text-primary">Vote to see results</span>
+                {comparison.commentCount > 0 && (
+                  <>
+                    {" "}· <b className="font-semibold text-text-primary">{formatCount(comparison.commentCount)}</b> takes
+                  </>
+                )}
+              </>
+            ) : total > 0 ? (
               <>
                 <AnimatedNumber value={total} className="font-semibold text-text-primary" /> votes
                 {hasVoted && votedLabel && options.length > 2 ? (
@@ -426,6 +437,7 @@ export function FeedSlide({
         <div className="mx-5 mt-3 shrink-0">
           <CommentsPreview
             comparison={comparison}
+            revealed={hasVoted || expired}
             viewerId={viewerId}
             onOpen={openDetail}
             onRequireLogin={() => router.push("/login")}
@@ -555,11 +567,14 @@ function AuthorRow({
 
 function CommentsPreview({
   comparison,
+  revealed,
   viewerId,
   onOpen,
   onRequireLogin,
 }: {
   comparison: FeedComparisonData;
+  /** Blind voting: takes stay hidden until you've picked (or the poll closed). */
+  revealed: boolean;
   viewerId: string | null;
   onOpen: () => void;
   onRequireLogin: () => void;
@@ -614,7 +629,7 @@ function CommentsPreview({
     );
   }
 
-  const topComment = topComments[0];
+  const topComment = revealed ? topComments[0] : undefined;
 
   return (
     <div className="flex shrink-0 flex-col rounded-2xl bg-surface-raised px-3 py-2">
@@ -634,6 +649,10 @@ function CommentsPreview({
               Nobody&apos;s spoken up yet - be the first to defend{" "}
               <span className="text-text-primary">{votedLabel}</span>{" "}
               <span className="text-accent">+3 rep</span>
+            </>
+          ) : !revealed && localCount > 0 ? (
+            <>
+              <span className="text-text-primary">{formatCount(localCount)} {localCount === 1 ? "take" : "takes"}</span> waiting - vote to read them
             </>
           ) : (
             <>No takes yet - vote and drop the first one</>

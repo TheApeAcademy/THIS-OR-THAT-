@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { PollTitle, pollTitleSize } from "@/components/poll/PollTitle";
 import type { ComparisonCardData } from "@/components/ComparisonCard";
+import { isExpired } from "@/lib/countdown";
 
 // Browsable tiles for Discover: a poll is a doorway to its page here, not a
 // full voting card, so a screen can hold a dozen of them.
@@ -65,19 +66,31 @@ export function DivisiveCard({
   hrefBase?: string;
 }) {
   const { pa, pb } = splitOf(c);
+  // Blind voting: the split (and so who's ahead) stays hidden until you've
+  // picked, or the poll has closed.
+  const revealed = !!c.votedOptionId || isExpired(c.expiresAt ?? null);
   return (
     <Link
       href={`${hrefBase}/${c.id}`}
       className={`tap-scale block shrink-0 rounded-[18px] border border-border bg-surface p-4 ${wide ? "w-full" : "w-[232px]"}`}
     >
       <p className="line-clamp-2 min-h-[40px] text-[15px] font-medium leading-snug text-text-primary">{titleOf(c)}</p>
-      <div className="mt-3 flex gap-1">
-        <span className="h-1 rounded-full bg-this" style={{ width: `${pa}%` }} />
-        <span className="h-1 rounded-full bg-accent" style={{ width: `${pb}%` }} />
-      </div>
-      <p className="mt-2 font-mono text-[10px] tracking-[0.08em] text-text-muted">
-        {pa} / {pb}
-      </p>
+      {revealed ? (
+        <>
+          <div className="mt-3 flex gap-1">
+            <span className="h-1 rounded-full bg-this" style={{ width: `${pa}%` }} />
+            <span className="h-1 rounded-full bg-accent" style={{ width: `${pb}%` }} />
+          </div>
+          <p className="mt-2 font-mono text-[10px] tracking-[0.08em] text-text-muted">
+            {pa} / {pb}
+          </p>
+        </>
+      ) : (
+        <>
+          <div className="mt-3 h-1 rounded-full bg-text-primary/10" />
+          <p className="mt-2 font-mono text-[10px] tracking-[0.08em] text-text-muted">Vote to see the split</p>
+        </>
+      )}
     </Link>
   );
 }
