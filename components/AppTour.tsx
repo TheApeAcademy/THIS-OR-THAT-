@@ -8,21 +8,21 @@ import { buzz, HAPTIC } from "@/lib/haptics";
 const STEPS: TourStep[] = [
   {
     selector: '[data-tour="home-feed"]',
-    title: "Your feed",
-    body: "Vote on This or That comparisons - tap a side or swipe.",
+    title: "Tap a side, or swipe the poll left or right.",
+    body: "Every vote shapes your Preference DNA.",
   },
-  { selector: '[data-tour="tab-play"]', title: "Play", body: "Trivia mode - test what you know and climb the leaderboard." },
+  { selector: '[data-tour="tab-play"]', title: "Play trivia.", body: "Same split, now with right and wrong. Climb the weekly ranks." },
   {
     selector: '[data-tour="tab-notifications"]',
-    title: "Notifications",
-    body: "Likes, comments, follows, and card views all land here.",
+    title: "Your activity.",
+    body: "Results, replies, follows and card views land here.",
   },
-  { selector: '[data-tour="tab-discover"]', title: "Discover", body: "Browse and search for comparisons outside your feed." },
-  { selector: '[data-tour="tab-create"]', title: "Create", body: "Make your own This or That for others to vote on." },
+  { selector: '[data-tour="tab-discover"]', title: "Discover.", body: "Search polls, people and #tags, and see what\u2019s most divisive." },
+  { selector: '[data-tour="tab-create"]', title: "Make your own.", body: "Two options or up to eight. Add photos, pick a layout, post." },
   {
     selector: '[data-tour="tab-profile"]',
-    title: "Profile",
-    body: "Your TOT card, Preference DNA, and settings all live here.",
+    title: "Your card.",
+    body: "Your Preference DNA, archetype and settings live here.",
   },
 ];
 

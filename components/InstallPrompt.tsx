@@ -1,5 +1,7 @@
 "use client";
 
+import { LogoMark } from "@/components/brand/Logo";
+
 import { useEffect, useState } from "react";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -53,40 +55,34 @@ export function InstallPrompt({ bottomOffset = 88 }: { bottomOffset?: number }) 
 
   return (
     <div
-      className="fixed inset-x-4 z-50 rounded-xl border border-border bg-surface-raised p-4 shadow-lg backdrop-blur-xl"
+      className="fixed inset-x-3 z-50 mx-auto flex max-w-md items-center gap-3 rounded-[20px] border border-border bg-surface px-3.5 py-3"
       style={{ bottom: `calc(var(--safe-bottom) + ${bottomOffset}px)` }}
     >
-      <p className="text-sm font-medium text-text-primary">
-        Add This or That to your Home Screen
-      </p>
-      {deferredPrompt ? (
-        <div className="mt-3 flex gap-2">
-          <button
-            className="tap-scale rounded-md bg-accent px-3 py-1.5 text-sm font-semibold text-accent-contrast"
-            onClick={async () => {
-              await deferredPrompt.prompt();
-              await deferredPrompt.userChoice;
-              setDeferredPrompt(null);
-              dismiss();
-            }}
-          >
-            Install
-          </button>
-          <button
-            className="tap-scale rounded-md px-3 py-1.5 text-sm text-text-secondary"
-            onClick={dismiss}
-          >
-            Not now
-          </button>
-        </div>
-      ) : (
-        <p className="mt-1 text-sm text-text-secondary">
-          Tap the Share icon, then &ldquo;Add to Home Screen&rdquo;.{" "}
-          <button className="font-medium text-accent" onClick={dismiss}>
-            Got it
-          </button>
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-background">
+        <LogoMark size={24} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="text-[14px] font-semibold text-text-primary">Add to Home Screen</p>
+        <p className="text-[12px] text-text-secondary">
+          {deferredPrompt ? "Full screen, faster, with alerts." : "Tap Share, then “Add to Home Screen”."}
         </p>
-      )}
+      </div>
+      {deferredPrompt ? (
+        <button
+          className="tap-scale h-9 shrink-0 rounded-full bg-this px-4 text-[13px] font-semibold text-this-contrast"
+          onClick={async () => {
+            await deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            setDeferredPrompt(null);
+            dismiss();
+          }}
+        >
+          Install
+        </button>
+      ) : null}
+      <button aria-label="Dismiss" className="tap-scale -mr-1 h-9 w-6 shrink-0 text-[18px] text-text-muted" onClick={dismiss}>
+        ×
+      </button>
     </div>
   );
 }

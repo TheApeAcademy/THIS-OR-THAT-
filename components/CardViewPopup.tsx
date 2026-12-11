@@ -32,7 +32,7 @@ export function CardViewPopup({
         if (username) router.push("/profile/connections");
         onDismiss();
       }}
-      className="glass-chrome fixed inset-x-4 z-50 mx-auto flex max-w-sm cursor-pointer items-center gap-3 rounded-2xl px-4 py-3 shadow-xl"
+      className="fixed inset-x-3 z-50 mx-auto flex max-w-md cursor-pointer items-center gap-3 rounded-[20px] border border-border bg-surface px-3.5 py-3"
       style={{ top: "calc(var(--safe-top) + 52px)" }}
     >
       <Avatar name={username ?? "?"} src={avatarUrl} size={32} />
@@ -40,7 +40,7 @@ export function CardViewPopup({
         <p className="truncate text-sm font-semibold text-text-primary">
           {username ? `@${username} viewed your card` : "Someone viewed your card"}
         </p>
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-text-secondary">This or That</p>
+        <p className="text-[12px] text-text-secondary">Tap to see who&apos;s looking</p>
       </div>
       <button
         type="button"
@@ -49,9 +49,9 @@ export function CardViewPopup({
           e.stopPropagation();
           onDismiss();
         }}
-        className="tap-scale shrink-0 text-sm font-semibold text-text-secondary"
+        className="tap-scale shrink-0 text-[13px] font-semibold text-accent"
       >
-        ✕
+        Close
       </button>
     </motion.div>
   );

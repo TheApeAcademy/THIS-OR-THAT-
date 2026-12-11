@@ -1,7 +1,6 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Button } from "@/components/ui/Button";
 import { SPRING_SMOOTH, SPRING_SNAPPY } from "@/lib/motion";
 
 export interface TourStep {
@@ -41,7 +40,7 @@ export function TourOverlay({
         <motion.div
           animate={{ left: cutout.left, top: cutout.top, width: cutout.width, height: cutout.height }}
           transition={SPRING_SMOOTH}
-          className="absolute rounded-2xl"
+          className="absolute rounded-[28px] ring-2 ring-white"
           style={{ boxShadow: "0 0 0 9999px rgba(0,0,0,0.72)" }}
         />
       ) : (
@@ -57,25 +56,29 @@ export function TourOverlay({
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={SPRING_SNAPPY}
-        className="glass fixed inset-x-4 mx-auto max-w-sm rounded-2xl p-4"
-        style={{ bottom: "calc(var(--safe-bottom) + 84px)" }}
+        className="fixed inset-x-5 mx-auto max-w-md"
+        style={
+          targetRect && targetRect.top < window.innerHeight / 2
+            ? { bottom: "calc(var(--safe-bottom) + 120px)" }
+            : { top: "calc(var(--safe-top) + 28px)" }
+        }
       >
-        <p className="text-sm font-semibold text-text-primary">{step.title}</p>
-        <p className="mt-1 text-sm text-text-secondary">{step.body}</p>
-        <div className="mt-3 flex items-center justify-between">
-          <div className="flex gap-1">
-            {Array.from({ length: totalSteps }).map((_, i) => (
-              <span key={i} className={`h-1.5 w-1.5 rounded-full ${i === stepIndex ? "bg-accent" : "bg-border"}`} />
-            ))}
-          </div>
-          <div className="flex items-center gap-3">
-            <button type="button" onClick={onSkip} className="tap-scale text-xs font-semibold text-text-secondary">
-              Skip tour
-            </button>
-            <Button size="sm" onClick={onNext}>
-              {stepIndex === totalSteps - 1 ? "Done" : "Next"}
-            </Button>
-          </div>
+        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent">
+          Tip {stepIndex + 1} of {totalSteps}
+        </p>
+        <p className="mt-2 text-[26px] font-semibold leading-[1.08] tracking-[-0.03em] text-white">{step.title}</p>
+        <p className="mt-1.5 text-[14px] leading-relaxed text-white/70">{step.body}</p>
+        <div className="mt-4 flex items-center gap-3">
+          <button
+            type="button"
+            onClick={onNext}
+            className="tap-scale h-10 rounded-full bg-white px-5 text-[14px] font-semibold text-black"
+          >
+            {stepIndex === totalSteps - 1 ? "Done" : "Next"}
+          </button>
+          <button type="button" onClick={onSkip} className="tap-scale text-[13px] text-white/60">
+            Skip tour
+          </button>
         </div>
       </motion.div>
     </div>
