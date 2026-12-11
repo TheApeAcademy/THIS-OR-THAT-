@@ -21,6 +21,8 @@ export interface CreateComparisonInput {
   correctOptionIndex?: number | null;
   /** ISO timestamp - poll closes to voting and drops off the feed after this. */
   expiresAt?: string | null;
+  /** Schedule: goes live at this time (5 min to 30 days ahead). */
+  opensAt?: string | null;
   visibility?: ComparisonVisibility;
   sensitiveContent?: boolean;
   postType?: PostType;
@@ -172,15 +174,24 @@ async function createComparison(input: CreateComparisonInput): Promise<string> {
   if (textBlocked) throw new Error(textBlocked);
 
   if (input.postType === "prediction" && !input.expiresAt) throw new Error("A prediction needs a time when picks lock.");
+  let opensAt: string | null = null;
+  if (input.opensAt) {
+    const o = new Date(input.opensAt);
+    const lead = (o.getTime() - Date.now()) / 60_000;
+    if (Number.isNaN(o.getTime()) || lead < 5) throw new Error("Schedule it at least 5 minutes from now.");
+    if (lead > MAX_EXPIRY_DAYS * 24 * 60) throw new Error(`You can schedule up to ${MAX_EXPIRY_DAYS} days ahead.`);
+    opensAt = o.toISOString();
+  }
+  const startMs = opensAt ? new Date(opensAt).getTime() : Date.now();
   let expiresAt: string | null = null;
   if (input.expiresAt) {
     const parsed = new Date(input.expiresAt);
-    const minutesOut = (parsed.getTime() - Date.now()) / 60_000;
+    const minutesOut = (parsed.getTime() - startMs) / 60_000;
     if (Number.isNaN(parsed.getTime()) || minutesOut < MIN_EXPIRY_MINUTES) {
-      throw new Error("The end time must be at least 10 minutes from now.");
+      throw new Error(`The end time must be at least 10 minutes after it ${opensAt ? "goes live" : "posts"}.`);
     }
-    if (minutesOut > MAX_EXPIRY_DAYS * 24 * 60) {
-      throw new Error(`The end time can't be more than ${MAX_EXPIRY_DAYS} days out.`);
+    if (minutesOut > MAX_EXPIRY_DAYS * 24 * 60 + 1) {
+      throw new Error(`It can run for ${MAX_EXPIRY_DAYS} days at most.`);
     }
     expiresAt = parsed.toISOString();
   }
@@ -234,6 +245,7 @@ async function createComparison(input: CreateComparisonInput): Promise<string> {
       subject,
       correct_side: correctSide,
       expires_at: expiresAt,
+      ...(opensAt ? { status: "scheduled", opens_at: opensAt } : {}),
       visibility: isAnonymous ? "public" : (input.visibility ?? "public"),
       sensitive_content: input.sensitiveContent ?? false,
       post_type: input.postType ?? "this_or_that",

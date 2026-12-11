@@ -1020,6 +1020,7 @@ export type Database = {
           is_onboarding: boolean
           is_sponsored: boolean
           like_count: number
+          opens_at: string | null
           parent_id: string | null
           pinned_at: string | null
           poll_layout: string
@@ -1064,6 +1065,7 @@ export type Database = {
           is_onboarding?: boolean
           is_sponsored?: boolean
           like_count?: number
+          opens_at?: string | null
           parent_id?: string | null
           pinned_at?: string | null
           poll_layout?: string
@@ -1107,6 +1109,7 @@ export type Database = {
           is_onboarding?: boolean
           is_sponsored?: boolean
           like_count?: number
+          opens_at?: string | null
           parent_id?: string | null
           pinned_at?: string | null
           poll_layout?: string
@@ -3562,6 +3565,7 @@ export type Database = {
       normalize_topic_text: { Args: { p: string }; Returns: string }
       owns_comparison: { Args: { p_comparison_id: string }; Returns: boolean }
       photo_queue: { Args: { p_limit?: number }; Returns: string[] }
+      post_scheduled_now: { Args: { p_id: string }; Returns: undefined }
       prediction_leaderboard: {
         Args: { p_limit?: number }
         Returns: {
@@ -3590,6 +3594,11 @@ export type Database = {
       }
       record_recently_viewed: {
         Args: { p_comparison_id: string }
+        Returns: undefined
+      }
+      cancel_scheduled: { Args: { p_id: string }; Returns: undefined }
+      reschedule_comparison: {
+        Args: { p_expires_at: string; p_id: string; p_opens_at: string }
         Returns: undefined
       }
       respond_to_duel_challenge: {

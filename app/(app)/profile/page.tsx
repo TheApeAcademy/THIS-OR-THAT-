@@ -1,3 +1,4 @@
+import { LocalTime } from "@/components/ui/LocalTime";
 import { AchievementBadges } from "@/components/AchievementBadges";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -165,6 +166,14 @@ export default async function ProfilePage() {
     }
   }
 
+  const { data: scheduled } = await supabase
+    .from("comparisons")
+    .select("id, prompt, opens_at, comparison_options!comparison_options_comparison_id_fkey(label)")
+    .eq("creator_id", user.id)
+    .eq("status", "scheduled")
+    .order("opens_at", { ascending: true })
+    .limit(20);
+
   return (
     <div className="mx-auto max-w-md space-y-5 px-4 pb-6">
       <div className="flex items-center justify-between pt-3">
@@ -227,6 +236,34 @@ export default async function ProfilePage() {
           </span>
           <span className="text-accent">→</span>
         </Link>
+      )}
+
+      {(scheduled ?? []).length > 0 && (
+        <div>
+          <p className="section-label mb-2">Scheduled · {scheduled!.length}</p>
+          <div className="space-y-2">
+            {scheduled!.map((c) => (
+              <Link
+                key={c.id}
+                href={`/comparison/${c.id}`}
+                className="flex items-center justify-between gap-3 rounded-[18px] border border-dashed border-border-strong px-4 py-3"
+              >
+                <span className="min-w-0">
+                  <span className="block truncate text-[15px] font-semibold text-text-primary">
+                    {c.prompt || c.comparison_options.map((o) => o.label).join(" or ")}
+                  </span>
+                  <span className="block text-[12px] text-text-secondary">
+                    Goes live{" "}
+                    {c.opens_at && (
+                      <LocalTime iso={c.opens_at} options={{ weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }} />
+                    )}
+                  </span>
+                </span>
+                <span className="shrink-0 rounded-full bg-accent/15 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-accent">Scheduled</span>
+              </Link>
+            ))}
+          </div>
+        </div>
       )}
 
       {picks.length > 0 && (

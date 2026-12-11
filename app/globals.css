@@ -52,6 +52,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   /* Dark theme (Feed.dc.html, "Split, final direction") */
   --background: #0b0b0d;
   --surface: #141416;

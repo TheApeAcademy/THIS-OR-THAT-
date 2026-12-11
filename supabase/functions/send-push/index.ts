@@ -25,6 +25,7 @@ function textFor(type: string, who: string): string | null {
     case "debate_result": return "The results are in on a debate you voted on";
     case "debate_result_creator": return "Results are in 🏁";
     case "prediction_settle": return "Picks are locked 🔒 What actually happened?";
+    case "poll_live": return "Your poll is live 🟢 Go get the first votes";
     case "content_removed": return "We removed one of your comments";
     case "debate_verified": return "Your debate blew up and got verified ✓";
     case "duel_challenge_received": return `${who} challenged you to a duel ⚔️`;

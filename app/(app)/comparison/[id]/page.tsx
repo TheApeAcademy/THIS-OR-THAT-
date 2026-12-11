@@ -1,3 +1,4 @@
+import { ScheduledBanner } from "@/components/ScheduledBanner";
 import { DesktopColumns } from "@/components/desktop/DesktopColumns";
 import { RightRail } from "@/components/desktop/RightRail";
 import { notFound, redirect } from "next/navigation";
@@ -33,6 +34,8 @@ interface RawComparisonDetailRow extends RawComparisonWithOptions {
   result_void: boolean;
   correct_side: string | null;
   expires_at: string | null;
+  status: string;
+  opens_at: string | null;
 }
 
 export default async function ComparisonPage({ params }: { params: Promise<{ id: string }> }) {
@@ -47,7 +50,7 @@ export default async function ComparisonPage({ params }: { params: Promise<{ id:
     supabase
       .from("comparisons")
       .select(
-        "id, prompt, creator_id, created_at, is_anonymous, verified_at, trending_since, angle, parent_id, parent:comparisons!comparisons_parent_id_fkey(id, prompt), fun_fact, view_count, comment_count, repost_count, ai_opinion, post_type, type_meta, settled_at, result_void, correct_side, expires_at, is_sponsored, sponsor_label, poll_layout, category:categories(label), comparison_hashtags(hashtags(tag)), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, image_credit, media_url, media_type, vote_count, claimed_by, statement, claimant:profiles!comparison_options_claimed_by_fkey(username, avatar_url, profile_photo_url))"
+        "id, prompt, creator_id, created_at, is_anonymous, verified_at, trending_since, angle, parent_id, parent:comparisons!comparisons_parent_id_fkey(id, prompt), fun_fact, view_count, comment_count, repost_count, ai_opinion, post_type, type_meta, settled_at, result_void, correct_side, expires_at, status, opens_at, is_sponsored, sponsor_label, poll_layout, category:categories(label), comparison_hashtags(hashtags(tag)), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, image_credit, media_url, media_type, vote_count, claimed_by, statement, claimant:profiles!comparison_options_claimed_by_fkey(username, avatar_url, profile_photo_url))"
       )
       .eq("id", id)
       .single<RawComparisonDetailRow>(),
@@ -171,6 +174,16 @@ export default async function ComparisonPage({ params }: { params: Promise<{ id:
 
   return (
     <DesktopColumns rail={<RightRail />}>
+      {comparison.status === "scheduled" && comparison.opens_at && comparison.creator_id === user.id && (
+        <ScheduledBanner
+          comparisonId={id}
+          opensAt={comparison.opens_at}
+          expiresAt={comparison.expires_at}
+          // Server render time; a request-time value is what we want here.
+          // eslint-disable-next-line react-hooks/purity
+          now={Date.now()}
+        />
+      )}
       <ComparisonDetail
         comparisonId={id}
         cardData={cardData}

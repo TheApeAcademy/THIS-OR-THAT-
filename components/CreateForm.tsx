@@ -1,6 +1,7 @@
 "use client";
 
 import { DurationPicker } from "@/components/create/DurationPicker";
+import { GoesLivePicker, scheduleError } from "@/components/create/WhenPicker";
 import { track } from "@/lib/analytics";
 
 import { useEffect, useId, useMemo, useState } from "react";
@@ -159,6 +160,8 @@ export function CreateForm({
   const [subject, setSubject] = useState("");
   const [correctIndex, setCorrectIndex] = useState<number | null>(null);
   const [expiryMinutes, setExpiryMinutes] = useState<number | null>(null);
+  // null = goes live on Post; a date = scheduled (only the creator sees it until then).
+  const [opensAt, setOpensAt] = useState<Date | null>(null);
   const [postType, setPostType] = useState<PostType>("this_or_that");
   const [hotTakeStatement, setHotTakeStatement] = useState("");
   const [visibility, setVisibility] = useState<ComparisonVisibility>("public");
@@ -205,7 +208,7 @@ export function CreateForm({
   const yesNoValid =
     !!yesNoLabels[0].trim() && !!yesNoLabels[1].trim() && yesNoLabels[0].trim().toLowerCase() !== yesNoLabels[1].trim().toLowerCase();
   const scaleValid = !!scaleEnds.left.trim() && !!scaleEnds.right.trim();
-  const canSubmit = isHotTake
+  const canSubmit = (opensAt && scheduleError(opensAt) ? false : true) && (isHotTake
     ? hotTakeStatement.trim().length > 0 && !isSubmitting
     : isYesNo
       ? prompt.trim().length > 0 && yesNoValid && !isSubmitting
@@ -215,7 +218,7 @@ export function CreateForm({
           ? prompt.trim().length > 0 && tierValid && !isSubmitting
         : postType === "prediction" && !expiryMinutes
           ? false
-          : allFilled && noDuplicates && triviaValid && !isSubmitting;
+          : allFilled && noDuplicates && triviaValid && !isSubmitting);
 
   const updateOption = (key: string, patch: Partial<OptionDraft>) => {
     setOptions((prev) => prev.map((o) => (o.key === key ? { ...o, ...patch } : o)));
@@ -307,7 +310,8 @@ export function CreateForm({
       // during render, so it's not the render-purity issue this rule exists
       // to catch.
       // eslint-disable-next-line react-hooks/purity
-      const expiresAt = expiryMinutes ? new Date(Date.now() + expiryMinutes * 60 * 1000).toISOString() : null;
+      const startMs = opensAt ? opensAt.getTime() : Date.now();
+      const expiresAt = expiryMinutes ? new Date(startMs + expiryMinutes * 60 * 1000).toISOString() : null;
       const typeMeta: TypeMeta = isYesNo
         ? haveYouEver
           ? { variant: "have_you_ever" }
@@ -325,6 +329,7 @@ export function CreateForm({
         subject: isTriviaCategory && isTrivia ? subject || null : null,
         correctOptionIndex: isTriviaCategory && isTrivia && !fixedAnswers ? correctIndex : null,
         expiresAt,
+        opensAt: opensAt ? opensAt.toISOString() : null,
         visibility,
         sensitiveContent,
         isAnonymous,
@@ -409,7 +414,7 @@ export function CreateForm({
             disabled={!canPreview}
             className="tap-scale text-base font-semibold text-accent disabled:opacity-35"
           >
-            {isSubmitting ? "…" : "Post"}
+            {isSubmitting ? "…" : opensAt ? "Schedule" : "Post"}
           </button>
         )}
       </div>
@@ -811,12 +816,17 @@ export function CreateForm({
                 onChange={setExpiryMinutes}
                 label={postType === "prediction" ? "Picks lock in" : "Time limit"}
                 allowNoLimit={postType !== "prediction"}
+                startsAt={opensAt}
+                defaultMode={postType === "prediction" ? "endsAt" : "length"}
+                key={postType === "prediction" ? "predict" : "poll"}
               />
               {postType === "prediction" && (
                 <p className="mt-2 text-[12.5px] text-text-secondary">
                   Set it to lock before it happens (kickoff, the award show). Afterwards you settle the result and right pickers earn points.
                 </p>
               )}
+
+              <GoesLivePicker opensAt={opensAt} onChange={setOpensAt} lengthMinutes={expiryMinutes} />
 
               {categories.length > 0 && (
                 <label className="flex h-[52px] items-center justify-between gap-3 rounded-2xl bg-surface-raised px-4">
@@ -939,7 +949,7 @@ export function CreateForm({
               )}
             </p>
             <Button className="shrink-0" disabled={!canPreview} onClick={primaryAction}>
-              {checkingSimilar ? "Checking…" : isSubmitting ? "Posting…" : fixedAnswers ? "Post" : "Post poll"}
+              {checkingSimilar ? "Checking…" : isSubmitting ? (opensAt ? "Scheduling…" : "Posting…") : opensAt ? "Schedule" : fixedAnswers ? "Post" : "Post poll"}
             </Button>
           </div>
 
