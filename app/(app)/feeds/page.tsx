@@ -17,7 +17,10 @@ export default async function FeedsPage() {
 
   return (
     <div className="mx-auto max-w-md space-y-4 px-4 py-4">
-      <h1 className="page-title">My Feeds</h1>
+      <div>
+        <h1 className="page-title">My feeds</h1>
+        <p className="mt-1.5 text-[14px] text-text-secondary">Mix topics and hashtags into your own tab on Home.</p>
+      </div>
       <CustomFeedManager initialFeeds={feeds} followedTopics={followedTopics} />
     </div>
   );

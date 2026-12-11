@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { toComparisonCardData, type RawComparisonWithOptions } from "@/lib/comparisons";
 import { getHiddenAuthorIds } from "@/lib/blocks";
-import { Feed } from "@/components/Feed";
+import { TrendTile } from "@/components/discover/DiscoverTiles";
 import { PublicTopBar } from "@/components/PublicTopBar";
 
 export const dynamic = "force-dynamic";
@@ -65,8 +65,13 @@ export default async function HashtagPage({ params }: { params: Promise<{ tag: s
     <div className="mx-auto max-w-md space-y-6 px-4 py-4">
       {!user && <PublicTopBar next={`/hashtag/${hashtag.tag}`} />}
       <div>
-        <h1 className="page-title">#{hashtag.tag}</h1>
-        <p className="text-sm text-text-secondary">{hashtag.use_count} debates</p>
+        <h1 className="text-[38px] font-semibold leading-none tracking-[-0.04em] text-text-primary">
+          <span className="text-accent">#</span>
+          {hashtag.tag}
+        </h1>
+        <p className="mt-2 text-[13px] text-text-secondary">
+          <span className="font-semibold text-text-primary">{hashtag.use_count.toLocaleString()}</span> polls
+        </p>
       </div>
 
       {cards.length === 0 ? (
@@ -74,8 +79,10 @@ export default async function HashtagPage({ params }: { params: Promise<{ tag: s
           No debates tagged #{hashtag.tag} yet.
         </p>
       ) : (
-        <div className="-mx-4">
-          <Feed initialComparisons={cards} loggedIn={!!user} />
+        <div className="grid grid-cols-2 gap-2.5">
+          {cards.map((c) => (
+            <TrendTile key={c.id} c={c} hrefBase={user ? "/comparison" : "/d"} />
+          ))}
         </div>
       )}
     </div>

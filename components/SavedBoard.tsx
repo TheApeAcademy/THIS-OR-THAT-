@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { ComparisonCard, type ComparisonCardData } from "@/components/ComparisonCard";
+import Link from "next/link";
+import type { ComparisonCardData } from "@/components/ComparisonCard";
+import { SaveIcon } from "@/components/ui/icons";
 import { Tabs } from "@/components/ui/Tabs";
-import { castVote } from "@/lib/castVote";
 import {
   createCollectionAction,
   deleteCollectionAction,
@@ -43,15 +44,6 @@ export function SavedBoard({
   );
 
   const visibleItems = tab === ALL_TAB ? items : items.filter((i) => i.collectionId === tab);
-
-  const handleVote = (comparisonId: string, optionId: string) => {
-    setItems((prev) =>
-      prev.map((i) => (i.card.id === comparisonId ? { ...i, card: { ...i.card, votedOptionId: optionId } } : i))
-    );
-    startTransition(async () => {
-      await castVote(comparisonId, optionId).catch(() => {});
-    });
-  };
 
   const handleRemove = (comparisonId: string) => {
     setItems((prev) => prev.filter((i) => i.card.id !== comparisonId));
@@ -136,37 +128,57 @@ export function SavedBoard({
 
       {visibleItems.length === 0 ? (
         <div className="flex flex-col items-center gap-2 py-16 text-center">
-          <p className="text-lg font-semibold text-text-primary">Nothing saved here yet</p>
+          <p className="text-[22px] font-semibold tracking-[-0.03em] text-text-primary">Nothing <span className="font-serif font-normal italic text-text-secondary">saved yet.</span></p>
           <p className="text-sm text-text-secondary">Tap the save icon on any debate to bookmark it.</p>
         </div>
       ) : (
-        <div className="space-y-4">
-          {visibleItems.map((item) => (
-            <div key={item.card.id} className="space-y-2">
-              <ComparisonCard comparison={item.card} onVote={(optionId) => handleVote(item.card.id, optionId)} />
-              <div className="flex items-center justify-between gap-2 px-1">
-                <select
-                  value={item.collectionId ?? ""}
-                  onChange={(e) => handleMove(item.card.id, e.target.value || null)}
-                  className="rounded-md border border-border bg-surface px-2 py-1 text-xs text-text-secondary outline-none focus:border-accent"
-                >
-                  <option value="">No collection</option>
-                  {collections.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-                <button
-                  type="button"
-                  onClick={() => handleRemove(item.card.id)}
-                  className="text-xs font-medium text-text-secondary underline"
-                >
-                  Remove
-                </button>
+        <div className="space-y-2">
+          {visibleItems.map((item) => {
+            const c = item.card;
+            const total = c.options.reduce((n, o) => n + o.voteCount, 0);
+            const picked = c.options.find((o) => o.id === c.votedOptionId);
+            const title = c.prompt || c.options.map((o) => o.label).join(" or ") + "?";
+            return (
+              <div key={c.id} className="rounded-[16px] border border-border bg-surface px-3 py-3">
+                <div className="flex items-center gap-3">
+                  <Link href={`/comparison/${c.id}`} className="flex min-w-0 flex-1 items-center gap-3">
+                    <span className="flex h-11 w-11 shrink-0 gap-0.5" aria-hidden>
+                      <span className="flex-1 rounded-l-[10px] rounded-r-[3px] bg-this" />
+                      <span className="flex-1 rounded-l-[3px] rounded-r-[10px] bg-accent" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-[14px] font-semibold text-text-primary">{title}</span>
+                      <span className="block truncate font-mono text-[10px] uppercase tracking-[0.08em] text-text-muted">
+                        {picked ? `Voted · ${picked.label}` : "Not voted yet"} · {total.toLocaleString()} votes
+                      </span>
+                    </span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => handleRemove(c.id)}
+                    aria-label="Remove from saved"
+                    className="tap-scale shrink-0 p-1 text-accent"
+                  >
+                    <SaveIcon size={18} filled />
+                  </button>
+                </div>
+                {collections.length > 0 && (
+                  <select
+                    value={item.collectionId ?? ""}
+                    onChange={(e) => handleMove(c.id, e.target.value || null)}
+                    className="mt-2 ml-14 bg-transparent font-mono text-[10px] uppercase tracking-[0.08em] text-text-muted outline-none"
+                  >
+                    <option value="">No collection</option>
+                    {collections.map((col) => (
+                      <option key={col.id} value={col.id}>
+                        {col.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

@@ -67,10 +67,14 @@ export default async function TopicPage({ params }: { params: Promise<{ slug: st
   return (
     <div className="mx-auto max-w-md space-y-6 px-4 py-4">
       {!user && <PublicTopBar next={`/topic/${slug}`} />}
-      <div className="flex items-center justify-between">
+      <div className="flex items-end justify-between gap-3">
         <div>
-          <h1 className="page-title">{topic.label}</h1>
-          <p className="text-sm text-text-secondary">{topic.follower_count} followers</p>
+          <p className="label-mono">Topic</p>
+          <h1 className="mt-1 text-[34px] font-semibold leading-none tracking-[-0.04em] text-text-primary">{topic.label}</h1>
+          <p className="mt-2 text-[13px] text-text-secondary">
+            <span className="font-semibold text-text-primary">{topic.follower_count.toLocaleString()}</span> followers ·{" "}
+            <span className="font-semibold text-text-primary">{cards.length}</span> debates
+          </p>
         </div>
         {user && <TopicFollowButton topicId={topic.id} initialFollowing={!!myFollow} />}
       </div>

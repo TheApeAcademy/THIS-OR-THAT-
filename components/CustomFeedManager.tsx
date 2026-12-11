@@ -51,12 +51,22 @@ export function CustomFeedManager({
           <p className="text-sm text-text-secondary">No custom feeds yet - bundle topics you follow below.</p>
         ) : (
           feeds.map((f) => (
-            <div key={f.id} className="flex items-center justify-between rounded-lg border border-border bg-surface-raised p-3">
-              <Link href={`/feed/${f.id}`} className="flex-1">
-                <p className="text-sm font-semibold text-text-primary">{f.name}</p>
-                <p className="text-xs text-text-secondary">{f.topics.map((t) => t.label).join(", ") || "No topics"}</p>
+            <div key={f.id} className="flex items-start justify-between gap-3 rounded-[18px] bg-surface p-4">
+              <Link href={`/feed/${f.id}`} className="min-w-0 flex-1">
+                <p className="text-[15px] font-semibold text-text-primary">{f.name}</p>
+                <span className="mt-2 flex flex-wrap gap-1.5">
+                  {f.topics.length === 0 ? (
+                    <span className="text-[12px] text-text-muted">No topics</span>
+                  ) : (
+                    f.topics.map((t) => (
+                      <span key={t.id} className="rounded-full border border-border px-2.5 py-0.5 text-[12px] text-text-secondary">
+                        {t.label}
+                      </span>
+                    ))
+                  )}
+                </span>
               </Link>
-              <button type="button" onClick={() => remove(f.id)} className="tap-scale px-2 text-xs font-semibold text-red-500">
+              <button type="button" onClick={() => remove(f.id)} className="tap-scale text-[12px] text-text-muted">
                 Delete
               </button>
             </div>
@@ -64,13 +74,13 @@ export function CustomFeedManager({
         )}
       </div>
 
-      <div className="space-y-3 rounded-lg border border-border bg-surface-raised p-4">
-        <p className="text-sm font-semibold text-text-primary">New feed</p>
+      <div className="space-y-3 rounded-[18px] border border-dashed border-border-strong p-4">
+        <p className="text-[15px] font-semibold text-text-primary">+ New feed</p>
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Feed name (e.g. My Cars)"
-          className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text-primary outline-none focus:border-accent"
+          className="h-11 w-full rounded-[12px] border border-border bg-surface px-3.5 text-[14px] text-text-primary outline-none placeholder:text-text-muted focus:border-accent"
         />
 
         {followedTopics.length === 0 ? (
@@ -85,9 +95,9 @@ export function CustomFeedManager({
                 type="button"
                 onClick={() => toggleTopic(t.id)}
                 className={clsx(
-                  "tap-scale rounded-full border px-3 py-1.5 text-xs font-medium",
+                  "tap-scale rounded-full border px-3 py-1.5 text-[13px] font-medium",
                   selectedTopicIds.includes(t.id)
-                    ? "border-accent bg-accent text-accent-contrast"
+                    ? "border-this bg-this text-this-contrast"
                     : "border-border text-text-secondary"
                 )}
               >
@@ -97,13 +107,13 @@ export function CustomFeedManager({
           </div>
         )}
 
-        {error && <p className="text-xs text-red-500">{error}</p>}
+        {error && <p className="text-xs text-danger">{error}</p>}
 
         <button
           type="button"
           onClick={create}
           disabled={isPending || !name.trim() || selectedTopicIds.length === 0}
-          className="tap-scale w-full rounded-full bg-accent py-2 text-sm font-semibold text-accent-contrast disabled:opacity-40"
+          className="tap-scale h-11 w-full rounded-full bg-accent text-[14px] font-semibold text-white disabled:opacity-40"
         >
           Create feed
         </button>
