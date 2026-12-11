@@ -149,7 +149,7 @@ export function SavedBoard({
                     <span className="min-w-0">
                       <span className="block truncate text-[14px] font-semibold text-text-primary">{title}</span>
                       <span className="block truncate font-mono text-[10px] uppercase tracking-[0.08em] text-text-muted">
-                        {picked ? `Voted · ${picked.label}` : "Not voted yet"} · {total.toLocaleString()} votes
+                        {picked ? `Voted · ${picked.label}` : "Not voted yet"} · {total.toLocaleString()} {total === 1 ? "vote" : "votes"}
                       </span>
                     </span>
                   </Link>

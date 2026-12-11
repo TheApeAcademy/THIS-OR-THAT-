@@ -158,7 +158,7 @@ function RevealBody({ r, onShare, onClose, more }: { r: RevealData; onShare: () 
     <div className="mx-auto flex min-h-full w-full max-w-[460px] flex-col px-6 pb-[max(env(safe-area-inset-bottom),24px)] pt-[max(env(safe-area-inset-top),20px)]">
       <div className="flex items-center justify-between">
         <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#9a9aa6]">
-          {formatCount(r.totalVotes)} votes · final
+          {formatCount(r.totalVotes)} {r.totalVotes === 1 ? "vote" : "votes"} · final
         </span>
         <button type="button" onClick={onClose} aria-label="Close" className="tap-scale -mr-2 p-2 text-[#9a9aa6]">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden>

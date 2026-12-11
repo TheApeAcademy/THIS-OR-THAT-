@@ -56,7 +56,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const takes = comparison.comment_count ?? 0;
   const description =
     total > 0
-      ? `${formatVotes(total)} votes${takes > 0 ? ` · ${formatVotes(takes)} takes` : ""}. See who's winning and pick a side.`
+      ? `${formatVotes(total)} ${total === 1 ? "vote" : "votes"}${takes > 0 ? ` · ${formatVotes(takes)} ${takes === 1 ? "take" : "takes"}` : ""}. See who's winning and pick a side.`
       : "Be the first to pick a side.";
 
   return {

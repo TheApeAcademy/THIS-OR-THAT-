@@ -127,7 +127,7 @@ export function ComparisonDetail({
   const revealed = !!cardData.votedOptionId || (isRankedChoice && hasRanked) || isExpired(cardData.expiresAt ?? null);
   const meta = [
     cardData.category ? `#${cardData.category.replace(/\s+/g, "")}` : null,
-    revealed ? `${totalVotes.toLocaleString()} votes` : null,
+    revealed ? `${totalVotes.toLocaleString()} ${totalVotes === 1 ? "vote" : "votes"}` : null,
   ]
     .filter(Boolean)
     .join(" · ");

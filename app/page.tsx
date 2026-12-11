@@ -54,7 +54,7 @@ export default async function RootPage() {
     ? {
         href: `/d/${hero.id}`,
         title: hero.prompt || `${hero.options[0].label} or ${hero.options[1].label}?`,
-        meta: `${heroTotal.toLocaleString()} votes · live`,
+        meta: `${heroTotal.toLocaleString()} ${heroTotal === 1 ? "vote" : "votes"} · live`,
         sides: hero.options.map((o) => ({ id: o.id, label: o.label, pct: heroPct(o.voteCount) })),
       }
     : {
@@ -97,7 +97,7 @@ export default async function RootPage() {
 
         <section className="grid items-center gap-10 pb-14 pt-8 md:grid-cols-[1.1fr_1fr] md:pt-16">
           <div>
-            {weeklyVotes > 0 && <p className={`${kicker} text-text-muted`}>{weeklyVotes.toLocaleString()} votes cast and counting</p>}
+            {weeklyVotes > 0 && <p className={`${kicker} text-text-muted`}>{weeklyVotes.toLocaleString()} {weeklyVotes === 1 ? "vote" : "votes"} cast and counting</p>}
             <h1 className="mt-4 text-[48px] font-semibold leading-[0.95] tracking-[-0.045em] text-text-primary md:text-[76px]">
               Every choice
               <br />

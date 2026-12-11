@@ -77,7 +77,7 @@ export function RightRailView({ signedIn, viewerId, stats, trend, bracket, peopl
                   <span className="h-1 flex-1 rounded-full bg-surface-raised">
                     <span className={`block h-1 rounded-full ${heat > 80 ? "bg-danger" : "bg-accent"}`} style={{ width: `${Math.max(heat, 6)}%` }} />
                   </span>
-                  <span className="font-mono text-[11px] text-text-muted">{compact(t.votes)} votes</span>
+                  <span className="font-mono text-[11px] text-text-muted">{compact(t.votes)} {t.votes === 1 ? "vote" : "votes"}</span>
                 </span>
               </Link>
             );

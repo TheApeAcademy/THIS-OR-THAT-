@@ -494,7 +494,7 @@ export function CreateForm({
                   {duplicate.prompt || "Same matchup"}
                   {duplicate.angle ? ` · ${duplicate.angle}` : ""}. One debate per topic keeps the votes in one place.
                 </p>
-                <p className="label-mono mt-1.5 text-text-muted">{duplicate.votes.toLocaleString()} votes</p>
+                <p className="label-mono mt-1.5 text-text-muted">{duplicate.votes.toLocaleString()} {duplicate.votes === 1 ? "vote" : "votes"}</p>
               </div>
               <a
                 href={`/comparison/${duplicate.id}`}

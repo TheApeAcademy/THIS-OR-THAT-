@@ -282,7 +282,7 @@ export function PublicComparisonView({
           router.push(signupHref);
         }}
         shareUrl={shareUrl}
-        caption={total > 0 ? `${heading} — ${formatCount(total)} votes so far on This or That` : heading}
+        caption={total > 0 ? `${heading} — ${formatCount(total)} ${total === 1 ? "vote" : "votes"} so far on This or That` : heading}
       />
 
       <InstallPrompt bottomOffset={16} />

@@ -339,7 +339,7 @@ function CardFront({
                   </a>
                 ))}
               </div>
-              <span className="text-[11px] font-semibold text-white/50">{totalVotes} votes</span>
+              <span className="text-[11px] font-semibold text-white/50">{totalVotes} {totalVotes === 1 ? "vote" : "votes"}</span>
             </div>
           </div>
         </div>

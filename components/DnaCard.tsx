@@ -45,7 +45,7 @@ export function DnaCard({
             {username.charAt(0).toUpperCase()}
           </span>
         )}
-        <span className="label-mono opacity-60">{totalVotes.toLocaleString()} votes</span>
+        <span className="label-mono opacity-60">{totalVotes.toLocaleString()} {totalVotes === 1 ? "vote" : "votes"}</span>
       </div>
 
       <p className="mt-6 text-[40px] font-semibold leading-[0.98] tracking-[-0.04em]">

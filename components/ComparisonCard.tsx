@@ -88,7 +88,7 @@ export function ComparisonCard({ comparison, onVote, variant = "card" }: Compari
     <div className={clsx(!isDetail && "overflow-hidden rounded-[28px] bg-surface px-3 pb-4 pt-4")}>
       {!isDetail && (
         <p className="label-mono px-2 text-text-muted">
-          {[comparison.category ? `#${comparison.category}` : null, total > 0 && (hasVoted || expired) ? `${total.toLocaleString()} votes` : null]
+          {[comparison.category ? `#${comparison.category}` : null, total > 0 && (hasVoted || expired) ? `${total.toLocaleString()} ${total === 1 ? "vote" : "votes"}` : null]
             .filter(Boolean)
             .join(" · ") || "New poll"}
         </p>

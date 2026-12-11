@@ -42,7 +42,7 @@ export function FeaturedTile({ c }: { c: ComparisonCardData }) {
       <div className="relative">
         <PollTitle text={title} size={pollTitleSize(title, 26)} className="!text-white [&_.serif-or]:!text-white/60" />
         <p className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-white/70">
-          {total.toLocaleString()} votes · Tap to vote
+          {total.toLocaleString()} {total === 1 ? "vote" : "votes"} · Tap to vote
         </p>
       </div>
     </Link>
@@ -101,7 +101,7 @@ export function TrendTile({ c, hrefBase = "/comparison" }: { c: ComparisonCardDa
   return (
     <Link href={`${hrefBase}/${c.id}`} className="tap-scale block rounded-[20px] border border-border bg-surface p-3">
       <div className="flex justify-between font-mono text-[10px] uppercase tracking-[0.1em] text-text-muted">
-        <span>{compact(total)} votes</span>
+        <span>{compact(total)} {total === 1 ? "vote" : "votes"}</span>
         {c.options.length > 2 && <span>{c.options.length} options</span>}
       </div>
       <p className="mt-1.5 line-clamp-2 min-h-[40px] text-[15px] font-semibold leading-snug tracking-[-0.01em] text-text-primary">
