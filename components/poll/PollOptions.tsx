@@ -78,12 +78,9 @@ function tileProps(p: Props, o: FeedOptionData) {
   };
 }
 
-// Feed 2a: two halves with tipped corners; the winning side grows.
+// Feed 2a: two equal halves with tipped corners.
 function SplitPoll(p: Props) {
   const [a, b] = p.options;
-  const pa = p.pctFor(a);
-  const pb = p.pctFor(b);
-  const grow = (pct: number) => (p.hasVoted ? Math.max(0.42, pct / 50) : 1);
   // Two photos side by side on a phone are tall slivers that crop most of
   // each picture; stack them (each half is then roughly landscape) and go
   // back to side by side from md up. Radii follow via CSS variables.
@@ -99,7 +96,7 @@ function SplitPoll(p: Props) {
         p.className
       )}
     >
-      <div className="relative min-w-0" style={{ flex: grow(pa), transition: "flex .6s cubic-bezier(.2,.8,.2,1)" }}>
+      <div className="relative min-h-0 min-w-0 flex-1">
         <SquircleTile
           {...tileProps(p, a)}
           glow={p.swipe?.leftGlow}
@@ -110,7 +107,7 @@ function SplitPoll(p: Props) {
           tone={0}
         />
       </div>
-      <div className="relative min-w-0" style={{ flex: grow(pb), transition: "flex .6s cubic-bezier(.2,.8,.2,1)" }}>
+      <div className="relative min-h-0 min-w-0 flex-1">
         <SquircleTile
           {...tileProps(p, b)}
           glow={p.swipe?.rightGlow}

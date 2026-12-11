@@ -213,16 +213,14 @@ export function FeedSlide({
 
   return (
     <motion.div
-      className="relative flex w-full shrink-0 flex-col overflow-hidden"
+      className="relative flex h-full w-full shrink-0 snap-start flex-col overflow-hidden lg:h-auto lg:border-b lg:border-border lg:pb-4"
       style={{
-        height: "100%",
-        scrollSnapAlign: "start",
         touchAction: isBinary ? "pan-y" : undefined,
       }}
       onPan={handlePan}
       onPanEnd={handlePanEnd}
     >
-      <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto pb-4 pt-1">
+      <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto pb-4 pt-1 lg:overflow-visible">
         <AnimatePresence>
           {toast && (
             <motion.div
