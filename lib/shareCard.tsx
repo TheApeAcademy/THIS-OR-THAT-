@@ -92,13 +92,13 @@ export async function loadShareCardData(
   if (!data) return null;
 
   const all = [...data.comparison_options].sort((a, b) => a.side.localeCompare(b.side));
-  const photos = all.length > 0 && all.length <= 4 && all.every((o) => !!o.image_url);
-  // Bars have room for five; tiles for four. Past that, show the leaders.
-  const raw = all.length > (photos ? 4 : 5) ? [...all].sort((a, b) => b.vote_count - a.vote_count).slice(0, 5) : all;
+  const photos = all.length > 0 && all.length <= 6 && all.every((o) => !!o.image_url);
+  // Tiles fit six (outfit polls); bars fit five. Past that, show the leaders.
+  const raw = !photos && all.length > 5 ? [...all].sort((a, b) => b.vote_count - a.vote_count).slice(0, 5) : all;
   const total = all.reduce((s, o) => s + o.vote_count, 0);
   const closed = !!data.expires_at && new Date(data.expires_at).getTime() < Date.now();
   const [images, topTake] = await Promise.all([
-    photos ? Promise.all(raw.map((o) => toOgDataUrl(o.image_url, raw.length > 2 ? 640 : 900))) : Promise.resolve([] as string[]),
+    photos ? Promise.all(raw.map((o) => toOgDataUrl(o.image_url, raw.length > 4 ? 520 : raw.length > 2 ? 640 : 900))) : Promise.resolve([] as string[]),
     closed ? loadTopTake(supabase, id, all) : Promise.resolve(null),
   ]);
   const safePick = pickId && raw.some((o) => o.id === pickId) ? pickId : null;
@@ -176,7 +176,7 @@ function metaLine(d: ShareCardData): string {
 function ask(d: ShareCardData): string {
   if (d.closed) return "Read the takes";
   if (d.total === 0) return "Pick a side";
-  return d.pickId ? "Which side are you on?" : d.options.length > 2 ? "Add your vote" : "See who wins";
+  return d.pickId ? (d.options.length > 2 ? "Which would you pick?" : "Which side are you on?") : d.options.length > 2 ? "Add your vote" : "See who wins";
 }
 
 /** Drawn, not typed: the card fonts have no check-mark glyph. */
@@ -341,7 +341,7 @@ function Orb({ size }: { size: number }) {
   );
 }
 
-/** Photo tiles: two as a split (side by side on the link card, stacked on the story), 3-4 as a grid. */
+/** Photo tiles: two as a split (side by side on the link card, stacked on the story), 3-6 as a grid. */
 function Tiles({ d, stacked, st, R, r, gap }: { d: ShareCardData; stacked: boolean; st: TileStyle; R: number; r: number; gap: number }) {
   const showPct = d.total > 0;
   const opts = d.options;
@@ -357,30 +357,47 @@ function Tiles({ d, stacked, st, R, r, gap }: { d: ShareCardData; stacked: boole
       </div>
     );
   }
-  const rows = [opts.slice(0, 2), opts.slice(2, 4)];
+  // Outfit-style polls: every option gets a photo. Story is tall, so it
+  // stacks rows of two; the link card is wide, so it runs rows of three.
+  const n = opts.length;
+  const plan = stacked ? ({ 3: [3], 4: [2, 2], 5: [2, 3], 6: [2, 2, 2] } as Record<number, number[]>)[n] : ({ 3: [3], 4: [2, 2], 5: [2, 3], 6: [3, 3] } as Record<number, number[]>)[n];
+  const rows: ShareCardOption[][] = [];
+  let at = 0;
+  for (const len of plan ?? [2, 2]) {
+    rows.push(opts.slice(at, at + len));
+    at += len;
+  }
+  const last = rows.length - 1;
   const corner = (row: number, col: number, len: number) => {
     const tl = row === 0 && col === 0 ? R : r;
     const tr = row === 0 && col === len - 1 ? R : r;
-    const br = row === 1 && col === len - 1 ? R : r;
-    const bl = row === 1 && col === 0 ? R : r;
+    const br = row === last && col === len - 1 ? R : r;
+    const bl = row === last && col === 0 ? R : r;
     return `${tl}px ${tr}px ${br}px ${bl}px`;
   };
-  const small = { ...st, fs: st.fs * 0.8, pad: st.pad * 0.75 };
+  const scale = n <= 4 ? 0.8 : 0.62;
+  const small = { ...st, fs: st.fs * scale, pad: st.pad * (n <= 4 ? 0.75 : 0.6), kfs: st.kfs * (n <= 4 ? 1 : 0.85) };
+  const top = Math.max(...opts.map((o) => o.pct));
+  const winId = d.closed && d.total > 0 && opts.filter((o) => o.pct === top).length === 1 ? opts.find((o) => o.pct === top)!.id : null;
+  let idx = 0;
   return (
     <div style={{ display: "flex", flex: 1, flexDirection: "column", gap }}>
       {rows.map((row, ri) => (
         <div key={ri} style={{ display: "flex", flex: 1, gap }}>
-          {row.map((o, ci) => (
-            <Tile
-              key={o.id}
-              o={o}
-              kicker={`OPTION ${ri * 2 + ci + 1}`}
-              radius={corner(ri, ci, row.length)}
-              showPct={showPct}
-              mine={d.pickId === o.id}
-              st={small}
-            />
-          ))}
+          {row.map((o, ci) => {
+            idx += 1;
+            return (
+              <Tile
+                key={o.id}
+                o={o}
+                kicker={d.pickId === o.id ? "" : o.id === winId ? "WINNER" : n > 4 ? String(idx) : `OPTION ${idx}`}
+                radius={corner(ri, ci, row.length)}
+                showPct={showPct}
+                mine={d.pickId === o.id}
+                st={small}
+              />
+            );
+          })}
         </div>
       ))}
     </div>

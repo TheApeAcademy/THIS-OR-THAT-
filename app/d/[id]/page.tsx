@@ -160,6 +160,7 @@ export default async function PublicComparisonPage({
           },
         }))}
       shareUrl={shareUrl}
+      openGallery={source === "story"}
     />
   );
 }

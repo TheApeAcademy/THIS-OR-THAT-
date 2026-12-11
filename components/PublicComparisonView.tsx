@@ -8,6 +8,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Sheet } from "@/components/ui/Sheet";
 import { ShareSheet } from "@/components/ShareSheet";
 import { PollOptions } from "@/components/poll/PollOptions";
+import { SwipeGallery } from "@/components/poll/SwipeGallery";
 import { PollTitle, pollTitleSize } from "@/components/poll/PollTitle";
 import { PublicTopBar } from "@/components/PublicTopBar";
 import { InstallPrompt } from "@/components/InstallPrompt";
@@ -52,6 +53,7 @@ export function PublicComparisonView({
   commentCount,
   topComments,
   shareUrl,
+  openGallery = false,
 }: {
   comparisonId: string;
   prompt: string | null;
@@ -65,10 +67,15 @@ export function PublicComparisonView({
   commentCount: number;
   topComments: PublicComparisonComment[];
   shareUrl: string;
+  /** Arrived from a story: open straight into the full-screen swipe. */
+  openGallery?: boolean;
 }) {
   const router = useRouter();
   const [shareOpen, setShareOpen] = useState(false);
   const [picked, setPicked] = useState<PublicComparisonOption | null>(null);
+  const photoOptions = options.filter((o) => !!o.imageUrl);
+  const canGallery = photoOptions.length >= 2;
+  const [galleryAt, setGalleryAt] = useState<number | null>(openGallery && photoOptions.length >= 3 ? 0 : null);
   const total = options.reduce((sum, o) => sum + o.voteCount, 0);
   const heading = prompt || options.map((o) => o.label).join(" or ");
   const next = encodeURIComponent(`/comparison/${comparisonId}`);
@@ -162,8 +169,21 @@ export function PublicComparisonView({
               votedOptionId={picked?.id ?? null}
               pctFor={() => 0}
               onVote={pick}
+              onZoom={(url) => setGalleryAt(Math.max(0, photoOptions.findIndex((o) => o.imageUrl === url)))}
               height="clamp(280px, 52dvh, 440px)"
             />
+            {photoOptions.length >= 3 && (
+              <button
+                type="button"
+                onClick={() => setGalleryAt(0)}
+                className="tap-scale flex h-11 items-center justify-center gap-2 rounded-full border border-border text-[14px] font-semibold text-text-primary"
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
+                  <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+                </svg>
+                See all {photoOptions.length} full screen
+              </button>
+            )}
           </div>
 
           <div className="flex items-center justify-between border-b border-border py-3.5 text-[14px] text-text-secondary">
@@ -210,6 +230,21 @@ export function PublicComparisonView({
           </div>
         </aside>
       </div>
+
+      {canGallery && (
+        <SwipeGallery
+          open={galleryAt !== null}
+          options={photoOptions}
+          heading={heading}
+          startIndex={galleryAt ?? 0}
+          pickedId={picked?.id ?? null}
+          onPick={(id) => {
+            setGalleryAt(null);
+            pick(id);
+          }}
+          onClose={() => setGalleryAt(null)}
+        />
+      )}
 
       <Sheet open={!!picked} onClose={() => setPicked(null)}>
         {picked && (
