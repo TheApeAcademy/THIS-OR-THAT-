@@ -10,6 +10,7 @@ import type { VerdictState } from "@/components/VerdictBadge";
 import type { FeedOptionData, PollLayout } from "@/lib/feedComparisons";
 import type { PostType, TypeMeta } from "@/lib/debateType";
 import { ScalePoll } from "@/components/poll/ScalePoll";
+import { TierListPoll } from "@/components/poll/TierListPoll";
 
 export type ResolvedLayout = "split" | "grid" | "mosaic" | "carousel" | "bars";
 
@@ -57,12 +58,15 @@ type Props = {
   /** Debate type: Yes/No always splits, Scale draws a 5-point row. */
   postType?: PostType;
   typeMeta?: TypeMeta;
+  /** Needed by types that save more than a single pick (tier lists). */
+  comparisonId?: string;
   /** Split only: corner kickers (default THIS / THAT). */
   kickers?: [string, string];
 };
 
 export function PollOptions(props: Props) {
   if (props.postType === "scale" && props.options.length === 5) return <ScalePoll {...props} />;
+  if (props.postType === "tier_list") return <TierListPoll {...props} />;
   if (props.postType === "yes_no" && props.options.length === 2) {
     const k: [string, string] = props.typeMeta?.variant === "have_you_ever" ? ["GUILTY", "NEVER"] : ["YES", "NO"];
     return <SplitPoll {...props} kickers={k} />;

@@ -126,6 +126,7 @@ export function ComparisonCard({ comparison, onVote, variant = "card" }: Compari
         height={height}
         postType={comparison.postType}
         typeMeta={comparison.typeMeta}
+        comparisonId={id}
       />
       {hashtags && hashtags.length > 0 && (
         <div className={clsx("mt-3 flex flex-wrap gap-x-2.5 font-mono text-xs font-medium uppercase tracking-[0.06em] text-text-muted", !isDetail && "px-2")}>

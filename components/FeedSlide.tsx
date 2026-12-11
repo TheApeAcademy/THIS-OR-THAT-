@@ -328,6 +328,7 @@ export function FeedSlide({
             onZoom={setZoomedImage}
             postType={postType}
             typeMeta={comparison.typeMeta}
+            comparisonId={comparison.id}
             swipe={isBinary ? { x, rotate, leftGlow, rightGlow } : undefined}
           />
           <AnimatePresence>

@@ -59,7 +59,8 @@ const MAX_PROMPT_LENGTH = 200;
 const MAX_FUN_FACT_LENGTH = 500;
 const MIN_OPTIONS = 2;
 const MAX_OPTIONS = 8;
-const SIDES = ["a", "b", "c", "d", "e", "f", "g", "h"];
+const MAX_TIER_ITEMS = 20;
+const SIDES = "abcdefghijklmnopqrst".split("");
 const MIN_EXPIRY_MINUTES = 10;
 const MAX_EXPIRY_DAYS = 30;
 
@@ -139,8 +140,11 @@ async function createComparison(input: CreateComparisonInput): Promise<string> {
   } = await supabase.auth.getUser();
   if (!user) throw new Error("Not authenticated");
 
-  if (input.options.length < MIN_OPTIONS || input.options.length > MAX_OPTIONS) {
-    throw new Error(`A comparison needs between ${MIN_OPTIONS} and ${MAX_OPTIONS} options.`);
+  const isTier = input.postType === "tier_list";
+  const minOptions = isTier ? 3 : MIN_OPTIONS;
+  const maxOptions = isTier ? MAX_TIER_ITEMS : MAX_OPTIONS;
+  if (input.options.length < minOptions || input.options.length > maxOptions) {
+    throw new Error(`This needs between ${minOptions} and ${maxOptions} ${isTier ? "items" : "options"}.`);
   }
 
   for (const option of input.options) {

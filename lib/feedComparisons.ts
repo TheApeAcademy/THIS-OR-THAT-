@@ -149,7 +149,7 @@ export function toFeedComparisonData(
         ? { username: o.claimant.username, avatarUrl: o.claimant.profile_photo_url ?? o.claimant.avatar_url }
         : null,
     }));
-  if (options.length < 2 || options.length > 8) return null;
+  if (options.length < 2 || options.length > (raw.post_type === "tier_list" ? 20 : 8)) return null;
 
   return {
     id: raw.id,

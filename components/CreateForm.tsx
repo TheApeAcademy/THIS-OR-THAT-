@@ -25,7 +25,7 @@ import { CameraIcon, SparkleIcon } from "@/components/ui/icons";
 import { resolveLayout } from "@/components/poll/PollOptions";
 import type { PollLayout } from "@/lib/pollLayout";
 import { Sheet } from "@/components/ui/Sheet";
-import { SCALE_DEFAULT, SCALE_PRESETS, type TypeMeta } from "@/lib/debateType";
+import { MAX_TIER_ITEMS, SCALE_DEFAULT, SCALE_PRESETS, TIER_DEFAULT, TIER_PRESETS, type TypeMeta } from "@/lib/debateType";
 
 interface Category {
   id: string;
@@ -94,6 +94,7 @@ const TYPE_PICKER: { value: PickerValue; label: string; description: string; gly
   { value: "yes_no", label: "Yes / No", description: "One question, one tap", glyph: "✓", top: true },
   { value: "poll", label: "Poll", description: "3–8 options", glyph: "☰" },
   { value: "scale", label: "Scale", description: "How much?", glyph: "⋯" },
+  { value: "tier_list", label: "Tier list", description: "S to D", glyph: "▤" },
   { value: "prediction", label: "Predict", description: "Call it early", glyph: "◔" },
   { value: "hot_take", label: "Hot take", description: "Agree or not", glyph: "✺" },
   { value: "ranked_choice", label: "Ranked", description: "Rank every option", glyph: "≡" },
@@ -178,14 +179,21 @@ export function CreateForm({
   const [renameAnswers, setRenameAnswers] = useState(false);
   const [haveYouEver, setHaveYouEver] = useState(false);
   const [scaleEnds, setScaleEnds] = useState(SCALE_DEFAULT);
+  const [tierItems, setTierItems] = useState<string[]>(["", "", "", ""]);
+  const [tierNames, setTierNames] = useState<string[]>(TIER_DEFAULT);
+  const [customTiers, setCustomTiers] = useState("");
 
   const selectedCategory = useMemo(() => categories.find((c) => c.id === categoryId), [categories, categoryId]);
   const isTriviaCategory = selectedCategory?.slug === "trivia";
   const isHotTake = postType === "hot_take";
   const isYesNo = postType === "yes_no";
   const isScale = postType === "scale";
+  const isTier = postType === "tier_list";
   // Types with a fixed answer set: no option editor, no layout, no preview.
-  const fixedAnswers = isHotTake || isYesNo || isScale;
+  const fixedAnswers = isHotTake || isYesNo || isScale || isTier;
+  const tierFilled = tierItems.map((t) => t.trim()).filter(Boolean);
+  const tierValid =
+    tierFilled.length >= 3 && new Set(tierFilled.map((t) => t.toLowerCase())).size === tierFilled.length && tierNames.length >= 2;
 
   const trimmedLabels = options.map((o) => o.label.trim());
   const allFilled = trimmedLabels.every((l) => l.length > 0);
@@ -201,6 +209,8 @@ export function CreateForm({
       ? prompt.trim().length > 0 && yesNoValid && !isSubmitting
       : isScale
         ? prompt.trim().length > 0 && scaleValid && !isSubmitting
+        : isTier
+          ? prompt.trim().length > 0 && tierValid && !isSubmitting
         : postType === "prediction" && !expiryMinutes
           ? false
           : allFilled && noDuplicates && triviaValid && !isSubmitting;
@@ -280,6 +290,8 @@ export function CreateForm({
           ? yesNoLabels.map((l) => ({ label: l.trim(), imageUrl: null }))
           : isScale
             ? [scaleEnds.left.trim(), "2", "3", "4", scaleEnds.right.trim()].map((label) => ({ label, imageUrl: null }))
+            : isTier
+              ? tierFilled.map((label) => ({ label, imageUrl: null }))
             : await Promise.all(
             options.map(async (o, i) => ({
               label: trimmedLabels[i],
@@ -300,7 +312,9 @@ export function CreateForm({
           : {}
         : isScale
           ? { left: scaleEnds.left.trim(), right: scaleEnds.right.trim() }
-          : {};
+          : isTier
+            ? { tiers: tierNames }
+            : {};
       const result = await createComparisonAction({
         categoryId: categoryId || null,
         prompt: isHotTake ? hotTakeStatement.trim() : prompt.trim() || null,
@@ -423,7 +437,7 @@ export function CreateForm({
                 placeholder="Ask something…"
                 maxLength={200}
               />
-              <div className={clsx("mt-3 flex flex-wrap gap-2", (isYesNo || isScale) && "hidden")}>
+              <div className={clsx("mt-3 flex flex-wrap gap-2", (isYesNo || isScale || isTier) && "hidden")}>
                 <button
                   type="button"
                   onClick={improveQuestion}
@@ -634,6 +648,88 @@ export function CreateForm({
                   <span>{scaleEnds.right || "…"}</span>
                 </div>
               </div>
+            </div>
+          )}
+
+          {isTier && (
+            <div className="space-y-3">
+              <p className="label-mono text-text-muted">
+                Items · {tierFilled.length} of {MAX_TIER_ITEMS}
+              </p>
+              <div className="divide-y divide-border overflow-hidden rounded-2xl bg-surface-raised">
+                {tierItems.map((item, i) => (
+                  <div key={i} className="flex items-center gap-2 px-4 py-2.5">
+                    <span className="w-5 font-mono text-[12px] text-text-muted">{i + 1}</span>
+                    <input
+                      value={item}
+                      maxLength={60}
+                      placeholder={["Egusi", "Efo riro", "Ogbono", "Banga"][i] ?? "Another item"}
+                      aria-label={`Item ${i + 1}`}
+                      onChange={(e) => setTierItems((prev) => prev.map((x, j) => (j === i ? e.target.value : x)))}
+                      className="min-w-0 flex-1 bg-transparent text-[15px] font-medium text-text-primary outline-none placeholder:text-text-muted"
+                    />
+                    {tierItems.length > 3 && (
+                      <button
+                        type="button"
+                        aria-label={`Remove item ${i + 1}`}
+                        onClick={() => setTierItems((prev) => prev.filter((_, j) => j !== i))}
+                        className="tap-scale px-1 text-text-muted"
+                      >
+                        ×
+                      </button>
+                    )}
+                  </div>
+                ))}
+                {tierItems.length < MAX_TIER_ITEMS && (
+                  <button
+                    type="button"
+                    onClick={() => setTierItems((prev) => [...prev, ""])}
+                    className="w-full px-4 py-3 text-left text-[15px] font-semibold text-accent"
+                  >
+                    + Add item
+                  </button>
+                )}
+              </div>
+              <p className="label-mono pt-1 text-text-muted">Tier names</p>
+              <div className="flex flex-wrap gap-2">
+                {TIER_PRESETS.map((p) => {
+                  const active = p.join() === tierNames.join() && !customTiers;
+                  return (
+                    <button
+                      key={p.join()}
+                      type="button"
+                      onClick={() => {
+                        setCustomTiers("");
+                        setTierNames(p);
+                      }}
+                      className={clsx(
+                        "tap-scale rounded-full border px-3 py-1.5 text-[13px] font-medium",
+                        active ? "border-accent bg-accent/10 text-accent" : "border-border text-text-secondary"
+                      )}
+                    >
+                      {p.join(" · ")}
+                    </button>
+                  );
+                })}
+              </div>
+              <input
+                value={customTiers}
+                placeholder="Custom: Must try, Fine, Skip"
+                maxLength={90}
+                onChange={(e) => {
+                  setCustomTiers(e.target.value);
+                  const names = e.target.value
+                    .split(",")
+                    .map((t) => t.trim().slice(0, 16))
+                    .filter(Boolean)
+                    .slice(0, 6);
+                  setTierNames(names.length >= 2 ? names : TIER_DEFAULT);
+                }}
+                className="w-full rounded-2xl bg-surface-raised px-4 py-3 text-[15px] text-text-primary outline-none placeholder:text-text-muted"
+              />
+              {!tierValid && tierFilled.length > 0 && (
+                <p className="text-xs text-danger">Add at least 3 different items.</p>
+              )}
             </div>
           )}
 

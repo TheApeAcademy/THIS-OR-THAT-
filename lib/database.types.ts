@@ -2707,6 +2707,53 @@ export type Database = {
           },
         ]
       }
+      tier_votes: {
+        Row: {
+          comparison_id: string
+          created_at: string
+          option_id: string
+          tier: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          comparison_id: string
+          created_at?: string
+          option_id: string
+          tier: number
+          user_id: string
+        }
+        Update: {
+          comparison_id?: string
+          created_at?: string
+          option_id?: string
+          tier?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tier_votes_comparison_id_fkey"
+            columns: ["comparison_id"]
+            isOneToOne: false
+            referencedRelation: "comparisons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tier_votes_option_id_fkey"
+            columns: ["option_id"]
+            isOneToOne: false
+            referencedRelation: "comparison_options"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tier_votes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       topic_follows: {
         Row: {
           created_at: string
@@ -3472,9 +3519,22 @@ export type Database = {
         Args: { p_comparison_id: string; p_ranked_option_ids: string[] }
         Returns: undefined
       }
+      submit_tier_list: {
+        Args: { p_id: string; p_option_ids: string[]; p_tiers: number[] }
+        Returns: string
+      }
       sweep_expired_comparisons: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      tier_list_results: {
+        Args: { p_id: string }
+        Returns: {
+          avg_tier: number
+          lists: number
+          my_tier: number
+          option_id: string
+        }[]
       }
       topic_key_for: {
         Args: {

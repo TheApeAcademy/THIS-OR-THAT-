@@ -70,6 +70,10 @@ export function toTypeMeta(v: unknown): TypeMeta {
   return m;
 }
 
+export const TIER_DEFAULT = ["S", "A", "B", "C", "D"];
+export const TIER_PRESETS: string[][] = [TIER_DEFAULT, ["GOAT", "Great", "Mid", "Trash"]];
+export const MAX_TIER_ITEMS = 20;
+
 export const SCALE_DEFAULT = { left: "Strongly disagree", right: "Strongly agree" };
 export const SCALE_PRESETS: { left: string; right: string }[] = [
   { left: "Disagree", right: "Agree" },
