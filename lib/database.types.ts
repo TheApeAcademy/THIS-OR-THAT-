@@ -911,7 +911,6 @@ export type Database = {
       }
       comparisons: {
         Row: {
-          poll_layout: string
           ai_opinion: string | null
           ai_opinion_generated_at: string | null
           angle: string | null
@@ -934,6 +933,7 @@ export type Database = {
           like_count: number
           parent_id: string | null
           pinned_at: string | null
+          poll_layout: string
           post_type: string
           prompt: string | null
           rematch_of_id: string | null
@@ -951,7 +951,6 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          poll_layout?: string
           ai_opinion?: string | null
           ai_opinion_generated_at?: string | null
           angle?: string | null
@@ -974,6 +973,7 @@ export type Database = {
           like_count?: number
           parent_id?: string | null
           pinned_at?: string | null
+          poll_layout?: string
           post_type?: string
           prompt?: string | null
           rematch_of_id?: string | null
@@ -990,7 +990,6 @@ export type Database = {
           vote_count?: number
         }
         Update: {
-          poll_layout?: string
           ai_opinion?: string | null
           ai_opinion_generated_at?: string | null
           angle?: string | null
@@ -1013,6 +1012,7 @@ export type Database = {
           like_count?: number
           parent_id?: string | null
           pinned_at?: string | null
+          poll_layout?: string
           post_type?: string
           prompt?: string | null
           rematch_of_id?: string | null
@@ -1055,6 +1055,43 @@ export type Database = {
             columns: ["rematch_of_id"]
             isOneToOne: false
             referencedRelation: "comparisons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crowd_calls: {
+        Row: {
+          comparison_id: string
+          created_at: string
+          option_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          comparison_id: string
+          created_at?: string
+          option_id: string
+          user_id: string
+        }
+        Update: {
+          comparison_id?: string
+          created_at?: string
+          option_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crowd_calls_comparison_id_fkey"
+            columns: ["comparison_id"]
+            isOneToOne: false
+            referencedRelation: "comparisons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crowd_calls_option_id_fkey"
+            columns: ["option_id"]
+            isOneToOne: false
+            referencedRelation: "comparison_options"
             referencedColumns: ["id"]
           },
         ]
@@ -1868,6 +1905,30 @@ export type Database = {
           },
         ]
       }
+      photo_wiki_tried: {
+        Row: {
+          comparison_id: string
+          tried_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          comparison_id: string
+          tried_at?: string
+        }
+        Update: {
+          comparison_id?: string
+          tried_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "photo_wiki_tried_comparison_id_fkey"
+            columns: ["comparison_id"]
+            isOneToOne: true
+            referencedRelation: "comparisons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       play_answers: {
         Row: {
           comparison_id: string
@@ -2140,8 +2201,12 @@ export type Database = {
           avatar_upgrade_prompt_dismissed_at: string | null
           avatar_upgraded_at: string | null
           avatar_url: string | null
+          best_call_streak: number
           bio: string | null
           birthdate: string | null
+          call_streak: number
+          calls_correct: number
+          calls_total: number
           card_requires_follow: boolean
           card_visibility: string
           compatibility_visibility: string
@@ -2201,8 +2266,12 @@ export type Database = {
           avatar_upgrade_prompt_dismissed_at?: string | null
           avatar_upgraded_at?: string | null
           avatar_url?: string | null
+          best_call_streak?: number
           bio?: string | null
           birthdate?: string | null
+          call_streak?: number
+          calls_correct?: number
+          calls_total?: number
           card_requires_follow?: boolean
           card_visibility?: string
           compatibility_visibility?: string
@@ -2261,8 +2330,12 @@ export type Database = {
           avatar_upgrade_prompt_dismissed_at?: string | null
           avatar_upgraded_at?: string | null
           avatar_url?: string | null
+          best_call_streak?: number
           bio?: string | null
           birthdate?: string | null
+          call_streak?: number
+          calls_correct?: number
+          calls_total?: number
           card_requires_follow?: boolean
           card_visibility?: string
           compatibility_visibility?: string
@@ -2438,6 +2511,63 @@ export type Database = {
             columns: ["resolved_by"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      result_reveals: {
+        Row: {
+          called_option_id: string | null
+          comparison_id: string
+          created_at: string
+          id: string
+          kind: string
+          my_option_id: string | null
+          my_pct: number | null
+          seen_at: string | null
+          streak: number | null
+          total_votes: number
+          user_id: string
+          winner_option_id: string | null
+          winner_pct: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          called_option_id?: string | null
+          comparison_id: string
+          created_at?: string
+          id?: string
+          kind: string
+          my_option_id?: string | null
+          my_pct?: number | null
+          seen_at?: string | null
+          streak?: number | null
+          total_votes?: number
+          user_id: string
+          winner_option_id?: string | null
+          winner_pct?: number | null
+        }
+        Update: {
+          called_option_id?: string | null
+          comparison_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          my_option_id?: string | null
+          my_pct?: number | null
+          seen_at?: string | null
+          streak?: number | null
+          total_votes?: number
+          user_id?: string
+          winner_option_id?: string | null
+          winner_pct?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "result_reveals_comparison_id_fkey"
+            columns: ["comparison_id"]
+            isOneToOne: false
+            referencedRelation: "comparisons"
             referencedColumns: ["id"]
           },
         ]
@@ -3209,6 +3339,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      mark_reveals_seen: { Args: { p_ids: string[] }; Returns: undefined }
       my_comparison_ids: { Args: { p_ids: string[] }; Returns: string[] }
       normalize_topic_text: { Args: { p: string }; Returns: string }
       owns_comparison: { Args: { p_comparison_id: string }; Returns: boolean }
@@ -3276,6 +3407,7 @@ export type Database = {
         }
         Returns: string
       }
+      wiki_photo_queue: { Args: { p_limit?: number }; Returns: string[] }
     }
     Enums: {
       [_ in never]: never

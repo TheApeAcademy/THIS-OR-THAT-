@@ -57,7 +57,13 @@ export interface ShareCardData {
   pickId: string | null;
   host: string;
   verified?: boolean;
+  /** Closed polls: the most-liked top-level take. */
+  topTake?: { author: string; body: string; side: string | null } | null;
+  /** Result shares: "called" = I called it, "team" = Team X% (needs pickId). */
+  mood?: ShareCardMood;
 }
+
+export type ShareCardMood = "called" | "team" | null;
 
 interface Row {
   prompt: string | null;
@@ -69,7 +75,12 @@ interface Row {
   comparison_options: { id: string; side: string; label: string; image_url: string | null; vote_count: number }[];
 }
 
-export async function loadShareCardData(id: string, pickId: string | null, host: string): Promise<ShareCardData | null> {
+export async function loadShareCardData(
+  id: string,
+  pickId: string | null,
+  host: string,
+  mood: ShareCardMood = null
+): Promise<ShareCardData | null> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("comparisons")
@@ -85,14 +96,19 @@ export async function loadShareCardData(id: string, pickId: string | null, host:
   // Bars have room for five; tiles for four. Past that, show the leaders.
   const raw = all.length > (photos ? 4 : 5) ? [...all].sort((a, b) => b.vote_count - a.vote_count).slice(0, 5) : all;
   const total = all.reduce((s, o) => s + o.vote_count, 0);
-  const images = photos ? await Promise.all(raw.map((o) => toOgDataUrl(o.image_url, raw.length > 2 ? 640 : 900))) : [];
+  const closed = !!data.expires_at && new Date(data.expires_at).getTime() < Date.now();
+  const [images, topTake] = await Promise.all([
+    photos ? Promise.all(raw.map((o) => toOgDataUrl(o.image_url, raw.length > 2 ? 640 : 900))) : Promise.resolve([] as string[]),
+    closed ? loadTopTake(supabase, id, all) : Promise.resolve(null),
+  ]);
+  const safePick = pickId && raw.some((o) => o.id === pickId) ? pickId : null;
 
   return {
     heading: data.prompt || raw.map((o) => o.label).join(" or ") || "This or That",
     total,
     comments: data.comment_count ?? 0,
     creator: data.is_anonymous ? null : (data.profiles?.username ?? null),
-    closed: !!data.expires_at && new Date(data.expires_at).getTime() < Date.now(),
+    closed,
     photos,
     options: raw.map((o, i) => ({
       id: o.id,
@@ -100,10 +116,48 @@ export async function loadShareCardData(id: string, pickId: string | null, host:
       image: images[i] ?? null,
       pct: total > 0 ? Math.round((o.vote_count / total) * 100) : 0,
     })),
-    pickId: pickId && raw.some((o) => o.id === pickId) ? pickId : null,
+    pickId: safePick,
     host,
     verified: !!data.verified_at,
+    topTake,
+    // A mood only makes sense once the poll is settled; "team" needs a pick.
+    mood: closed && (mood === "called" || (mood === "team" && safePick)) ? mood : null,
   };
+}
+
+interface TakeRow {
+  body: string;
+  option_id: string;
+  parent_comment_id: string | null;
+  like_count: number;
+  is_anonymous: boolean;
+  anon_handle: string | null;
+  author_username: string | null;
+}
+
+async function loadTopTake(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  id: string,
+  options: { id: string; label: string }[]
+): Promise<ShareCardData["topTake"]> {
+  const { data } = await supabase.rpc("get_comments", { p_comparison_ids: [id], p_top_per_comparison: 6 }).returns<TakeRow[]>();
+  const best = (data ?? []).filter((c) => !c.parent_comment_id && c.body.trim()).sort((a, b) => b.like_count - a.like_count)[0];
+  if (!best) return null;
+  const body = best.body.trim().replace(/\s+/g, " ");
+  return {
+    author: best.is_anonymous ? (best.anon_handle ?? "Masked") : `@${best.author_username ?? "someone"}`,
+    body: body.length > 140 ? `${body.slice(0, 137).trimEnd()}…` : body,
+    side: options.find((o) => o.id === best.option_id)?.label ?? null,
+  };
+}
+
+function storyKicker(d: ShareCardData): string {
+  if (d.mood === "called") return "I CALLED IT";
+  if (d.mood === "team") {
+    const mine = d.options.find((o) => o.id === d.pickId);
+    if (mine) return `TEAM ${mine.pct}%`;
+  }
+  return d.closed ? "FINAL RESULT" : d.pickId ? "I VOTED" : "LIVE POLL";
 }
 
 function compact(n: number): string {
@@ -292,11 +346,13 @@ function Tiles({ d, stacked, st, R, r, gap }: { d: ShareCardData; stacked: boole
   const showPct = d.total > 0;
   const opts = d.options;
   if (opts.length === 2) {
+    // Settled and not a tie: crown the leader.
+    const win = d.closed && d.total > 0 && opts[0].pct !== opts[1].pct ? (opts[0].pct > opts[1].pct ? 0 : 1) : -1;
     const [ra, rb] = stacked ? [`${R}px ${R}px ${r}px ${r}px`, `${r}px ${r}px ${R}px ${R}px`] : [`${R}px ${r}px ${r}px ${R}px`, `${r}px ${R}px ${R}px ${r}px`];
     return (
       <div style={{ display: "flex", position: "relative", flex: 1, flexDirection: stacked ? "column" : "row", gap }}>
-        <Tile o={opts[0]} kicker="THIS" radius={ra} showPct={showPct} mine={d.pickId === opts[0].id} st={st} />
-        <Tile o={opts[1]} kicker="THAT" radius={rb} showPct={showPct} mine={d.pickId === opts[1].id} st={st} />
+        <Tile o={opts[0]} kicker={win === 0 ? "WINNER" : "THIS"} radius={ra} showPct={showPct} mine={d.pickId === opts[0].id} st={st} />
+        <Tile o={opts[1]} kicker={win === 1 ? "WINNER" : "THAT"} radius={rb} showPct={showPct} mine={d.pickId === opts[1].id} st={st} />
         {!showPct && <Orb size={st.fs * 2} />}
       </div>
     );
@@ -384,9 +440,7 @@ export function ShareCard({ data, format }: { data: ShareCardData; format: Share
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", padding: "120px 72px 110px", background: BG, fontFamily: "Sans" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <Logo size={46} />
-          <span style={{ fontFamily: "Mono", fontSize: 26, letterSpacing: 3, color: T2 }}>
-            {data.closed ? "FINAL RESULT" : data.pickId ? "I VOTED" : "LIVE POLL"}
-          </span>
+          <span style={{ fontFamily: "Mono", fontSize: 26, letterSpacing: 3, color: data.mood ? AC : T2 }}>{storyKicker(data)}</span>
         </div>
         {data.creator && (
           <div style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 72, fontSize: 32 }}>
@@ -407,7 +461,17 @@ export function ShareCard({ data, format }: { data: ShareCardData; format: Share
             <Bars d={data} fs={n > 4 ? 42 : 50} h={n > 4 ? 140 : 170} gap={22} />
           )}
         </div>
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 24, marginTop: 64 }}>
+        {data.topTake && (
+          <div style={{ display: "flex", flexDirection: "column", marginTop: 40, padding: "30px 36px", borderRadius: 36, background: S2, border: `2px solid ${S3}` }}>
+            <div style={{ display: "flex", alignItems: "center", fontFamily: "Mono", fontSize: 22, letterSpacing: 2.4, color: T2 }}>
+              <span>BEST TAKE</span>
+              {data.topTake.side && <span style={{ marginLeft: 14, color: TX }}>· {data.topTake.side.toUpperCase()}</span>}
+            </div>
+            <div style={{ display: "flex", marginTop: 14, fontSize: 36, lineHeight: 1.3, color: TX }}>“{data.topTake.body}”</div>
+            <div style={{ display: "flex", marginTop: 12, fontSize: 26, color: T2 }}>{data.topTake.author}</div>
+          </div>
+        )}
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 24, marginTop: data.topTake ? 40 : 64 }}>
           <div style={{ display: "flex", alignItems: "center", height: 120, padding: "0 64px", borderRadius: 999, background: TX, color: BG, fontSize: 48, fontWeight: 600 }}>
             {ask(data)}
           </div>

@@ -9,7 +9,7 @@ export const NOTIFICATION_CATEGORIES = [
   { key: "follows", label: "New followers", types: ["follow"] },
   { key: "mentions", label: "Mentions", types: ["mention"] },
   { key: "card_views", label: "Card views", types: ["card_view"] },
-  { key: "debate_results", label: "Debate results", types: ["debate_result"] },
+  { key: "debate_results", label: "Debate results", types: ["debate_result", "debate_result_creator"] },
   {
     key: "duels",
     label: "Duels",

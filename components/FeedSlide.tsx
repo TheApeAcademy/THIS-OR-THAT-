@@ -21,6 +21,7 @@ import { PollTitle, pollTitleSize } from "@/components/poll/PollTitle";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { VerdictBanner } from "@/components/VerdictBanner";
 import { ShareSheet } from "@/components/ShareSheet";
+import { CallCard } from "@/components/results/CallCard";
 import { PostOptionsMenu } from "@/components/PostOptionsMenu";
 import type { VerdictState } from "@/components/VerdictBadge";
 import { SPRING_SNAPPY } from "@/lib/motion";
@@ -65,6 +66,8 @@ export function FeedSlide({
   const [shareOpen, setShareOpen] = useState(false);
   const [optionsMenuOpen, setOptionsMenuOpen] = useState(false);
   const [zoomedImage, setZoomedImage] = useState<string | null>(null);
+  // Timed polls: right after a first vote, offer "your call" before the split.
+  const [callOpen, setCallOpen] = useState(false);
   const closeZoom = useCallback(() => setZoomedImage(null), []);
   const zoomIndex = zoomedImage ? options.findIndex((o) => o.imageUrl === zoomedImage) : -1;
   const isOwnPost = !!viewerId && (comparison.isMine || comparison.creator?.id === viewerId);
@@ -108,6 +111,7 @@ export function FeedSlide({
     }
     buzz(18);
     animate(x, 0, SPRING_SNAPPY);
+    if (!votedOptionId && comparison.expiresAt && !expired && options.length <= 4) setCallOpen(true);
     onVote(optionId);
   };
 
@@ -285,11 +289,12 @@ export function FeedSlide({
           className="mx-5 mb-[18px] mt-4 shrink-0"
         />
 
-        <div className="shrink-0 px-3">
+        <div className="relative shrink-0 px-3">
           <PollOptions
             options={options}
             layout={comparison.pollLayout}
-            hasVoted={hasVoted}
+            hasVoted={hasVoted && !callOpen}
+            locked={callOpen}
             votedOptionId={votedOptionId}
             pctFor={pctFor}
             verdictFor={verdictFor}
@@ -298,6 +303,19 @@ export function FeedSlide({
             onZoom={setZoomedImage}
             swipe={isBinary ? { x, rotate, leftGlow, rightGlow } : undefined}
           />
+          <AnimatePresence>
+            {callOpen && (
+              <CallCard
+                comparisonId={comparison.id}
+                options={options}
+                pickedLabel={options.find((o) => o.id === votedOptionId)?.label ?? null}
+                onDone={(called) => {
+                  setCallOpen(false);
+                  if (called) showToast(`Called: ${called}. Results when it closes`);
+                }}
+              />
+            )}
+          </AnimatePresence>
         </div>
 
         <div className="mx-5 mt-3.5 flex shrink-0 items-center justify-between gap-3">

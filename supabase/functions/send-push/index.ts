@@ -23,6 +23,7 @@ function textFor(type: string, who: string): string | null {
     case "follow": return `${who} started following you`;
     case "mention": return `${who} mentioned you`;
     case "debate_result": return "The results are in on a debate you voted on";
+    case "debate_result_creator": return "Results are in 🏁";
     case "content_removed": return "We removed one of your comments";
     case "debate_verified": return "Your debate blew up and got verified ✓";
     case "duel_challenge_received": return `${who} challenged you to a duel ⚔️`;
@@ -30,6 +31,50 @@ function textFor(type: string, who: string): string | null {
     case "duel_challenge_declined": return `${who} declined your duel`;
     default: return null;
   }
+}
+
+type Admin = ReturnType<typeof createClient>;
+
+function fmt(n: number): string {
+  return n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, "")}K` : String(n);
+}
+
+async function resultText(admin: Admin, userId: string, comparisonId: string) {
+  const { data: r } = await admin
+    .from("result_reveals")
+    .select("kind, my_option_id, called_option_id, winner_option_id, my_pct, winner_pct, total_votes, streak")
+    .eq("user_id", userId)
+    .eq("comparison_id", comparisonId)
+    .maybeSingle<{
+      kind: string; my_option_id: string | null; called_option_id: string | null; winner_option_id: string | null;
+      my_pct: number | null; winner_pct: number | null; total_votes: number; streak: number | null;
+    }>();
+  if (!r) return null;
+  const { data: opts } = await admin.from("comparison_options").select("id, label").eq("comparison_id", comparisonId);
+  const label = (id: string | null) => (opts as { id: string; label: string }[] | null)?.find((o) => o.id === id)?.label ?? "";
+  const { data: c } = await admin.from("comparisons").select("prompt").eq("id", comparisonId).maybeSingle<{ prompt: string | null }>();
+  const prompt = c?.prompt || ((opts as { label: string }[] | null) ?? []).map((o) => o.label).join(" or ");
+  const q = prompt.length > 60 ? `${prompt.slice(0, 57)}…` : prompt;
+  const winner = label(r.winner_option_id);
+  const streak = r.streak && r.streak > 1 ? ` · ${r.streak} right in a row 🔥` : "";
+  switch (r.kind) {
+    case "called":
+      return { title: "Called it ✅", body: `${q} is closed. You said the crowd would back ${winner}, and it did: ${r.winner_pct}%${streak}` };
+    case "missed":
+      return { title: `${winner} took it`, body: `${q} is closed. Your call missed this time. Your pick still stands.` };
+    case "minority":
+      return { title: `You rode with the ${r.my_pct}% 🦅`, body: `${q} is closed. ${winner} took the crowd. See who rode with you.` };
+    case "majority":
+      return { title: `You're with the ${r.my_pct}%`, body: `${q} is closed. ${winner} wins with ${fmt(r.total_votes)} votes.` };
+    case "tie":
+      return { title: "Dead heat 🤝", body: `${q} ended level after ${fmt(r.total_votes)} votes.` };
+    case "creator":
+      return {
+        title: "Results are in 🏁",
+        body: r.total_votes > 0 ? `${fmt(r.total_votes)} people voted on “${q}”. ${winner ? `${winner} wins ${r.winner_pct}%.` : "It's a tie."}` : `“${q}” closed with no votes.`,
+      };
+  }
+  return null;
 }
 
 Deno.serve(async (req: Request) => {
@@ -95,11 +140,22 @@ Deno.serve(async (req: Request) => {
 
   if (n.type === "content_removed") body = "It broke the Community Guidelines - tap to see the debate";
 
+  // Results: worded per person from their result_reveals row (see 0114).
+  // Your pick is never a loss; only a crowd call can win.
+  let pushTitle = title;
+  if ((n.type === "debate_result" || n.type === "debate_result_creator") && n.entity_id) {
+    const r = await resultText(admin, n.recipient_id, n.entity_id);
+    if (r) {
+      pushTitle = r.title;
+      body = r.body;
+    }
+  }
+
   const { data: subs } = await admin
     .from("push_subscriptions").select("id, endpoint, p256dh, auth").eq("user_id", n.recipient_id);
 
   const payload = JSON.stringify({
-    title,
+    title: pushTitle,
     body,
     url,
     // Same type + thing replaces the earlier alert instead of stacking 10.

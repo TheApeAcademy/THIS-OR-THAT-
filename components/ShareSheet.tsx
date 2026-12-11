@@ -27,6 +27,7 @@ export function ShareSheet({
   shareUrl,
   caption,
   pickOptionId,
+  mood,
 }: {
   open: boolean;
   onClose: () => void;
@@ -43,6 +44,8 @@ export function ShareSheet({
   caption?: string;
   /** The sharer's own (non-private) pick - offered as a "MY PICK" badge on the story card. */
   pickOptionId?: string | null;
+  /** Result shares: the story card leads with "I CALLED IT" / "TEAM X%". */
+  mood?: "called" | "team" | null;
 }) {
   const [reposted, setReposted] = useState(initialReposted);
   const [repostCount, setRepostCount] = useState(initialRepostCount);
@@ -74,11 +77,14 @@ export function ShareSheet({
   // Rendered as soon as the sheet opens so the tap can go straight into
   // navigator.share while the browser still counts it as a user gesture.
   const pick = pickOptionId && showPick ? pickOptionId : null;
-  const cardKey = `${comparisonId}:${pick ?? ""}`;
+  const cardKey = `${comparisonId}:${pick ?? ""}:${mood ?? ""}`;
   useEffect(() => {
     if (!open || card?.key === cardKey) return;
     let cancelled = false;
-    const src = `/d/${comparisonId}/card${pick ? `?pick=${pick}` : ""}`;
+    const qs = new URLSearchParams();
+    if (pick) qs.set("pick", pick);
+    if (mood) qs.set("mood", mood);
+    const src = `/d/${comparisonId}/card${qs.size ? `?${qs}` : ""}`;
     fetch(src)
       .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
       .then((blob) => {
@@ -94,7 +100,7 @@ export function ShareSheet({
     return () => {
       cancelled = true;
     };
-  }, [open, cardKey, comparisonId, pick, card?.key]);
+  }, [open, cardKey, comparisonId, pick, mood, card?.key]);
 
   const flashCardLabel = (label: string) => {
     setCardLabel(label);
