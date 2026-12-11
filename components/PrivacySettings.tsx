@@ -44,10 +44,10 @@ export function PrivacySettings({
 
   return (
     <div className="space-y-4">
-      <p className="text-sm font-semibold text-text-secondary">Privacy</p>
+      <p className="text-[22px] font-semibold tracking-[-0.03em] text-text-primary">Privacy</p>
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-medium text-text-primary">🎭 Anonymous mode</p>
+          <p className="text-sm font-medium text-text-primary">Anonymous mode</p>
           <p className="text-xs text-text-secondary">
             {anonymousMode
               ? "On: all your comments are masked and all your picks are private, including past ones. Turning it off later won't unmask anything."

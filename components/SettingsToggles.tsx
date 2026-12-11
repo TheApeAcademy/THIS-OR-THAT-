@@ -100,7 +100,7 @@ export function SettingsToggles({
 
   return (
     <div className="space-y-4">
-      <p className="text-sm font-semibold text-text-secondary">Card visibility</p>
+      <p className="text-[22px] font-semibold tracking-[-0.03em] text-text-primary">Card visibility</p>
       <div className="space-y-4">
         {rows.map((row) => (
           <div key={row.key} className="flex items-center justify-between gap-3">

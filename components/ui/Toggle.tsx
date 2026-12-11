@@ -29,7 +29,7 @@ export function Toggle({
       }}
       className={clsx(
         "tap-scale relative flex h-7 w-12 shrink-0 items-center rounded-full p-0.5 transition-colors disabled:opacity-50",
-        checked ? "bg-accent" : "bg-border"
+        checked ? "bg-accent" : "bg-border-strong"
       )}
     >
       <motion.span

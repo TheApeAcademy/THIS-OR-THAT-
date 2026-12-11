@@ -61,7 +61,7 @@ export function DataConsentSettings({ initialTier }: { initialTier: DataConsentT
 
   return (
     <div className="space-y-3">
-      <p className="text-sm font-semibold text-text-secondary">Data & privacy</p>
+      <p className="text-[22px] font-semibold tracking-[-0.03em] text-text-primary">Data & privacy</p>
       <p className="text-xs text-text-secondary">
         Choose how your activity can be used. Below &ldquo;Personalized,&rdquo; your own feed still works - you just
         get the trending feed instead of a tailored one.

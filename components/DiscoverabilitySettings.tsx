@@ -45,7 +45,7 @@ export function DiscoverabilitySettings({ initial }: { initial: DiscoverabilityV
 
   return (
     <div className="space-y-3 rounded-xl border border-border bg-surface-raised p-4">
-      <p className="text-sm font-semibold text-text-secondary">Discoverability &amp; content</p>
+      <p className="text-[22px] font-semibold tracking-[-0.03em] text-text-primary">Discoverability &amp; content</p>
       <div className="space-y-4">
         {ROWS.map((row) => (
           <div key={row.key} className="flex items-center justify-between gap-3">

@@ -23,7 +23,7 @@ export function ThemeSettings({ onClose }: { onClose?: () => void }) {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm font-semibold text-text-secondary">App theme</p>
+      <p className="text-[22px] font-semibold tracking-[-0.03em] text-text-primary">App theme</p>
       <div className="flex gap-2">
         {OPTIONS.map((opt) => (
           <button

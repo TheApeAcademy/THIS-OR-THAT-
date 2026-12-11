@@ -8,12 +8,17 @@ import { ChevronRightIcon } from "@/components/ui/icons";
 export function ProfileActionRow({
   icon,
   label,
+  value,
+  danger,
   trailing,
   href,
   content,
 }: {
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
   label: string;
+  /** Muted current value shown before the chevron, e.g. "System" or "@banks". */
+  value?: React.ReactNode;
+  danger?: boolean;
   trailing?: React.ReactNode;
   /** Renders as a plain nav Link instead of a sheet-trigger when set. */
   href?: string;
@@ -30,12 +35,15 @@ export function ProfileActionRow({
 
   const row = (
     <>
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-2 text-text-primary">
-        {icon}
-      </span>
-      <span className="flex-1 text-[15px] text-text-primary">{label}</span>
+      {icon && (
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-2 text-text-primary">
+          {icon}
+        </span>
+      )}
+      <span className={`flex-1 text-[15px] ${danger ? "text-danger" : "text-text-primary"}`}>{label}</span>
+      {value && <span className="max-w-[45%] truncate text-[13px] text-text-muted">{value}</span>}
       {trailing}
-      <ChevronRightIcon size={16} className="text-text-secondary" />
+      {!danger && <ChevronRightIcon size={16} className="text-text-muted" />}
     </>
   );
 

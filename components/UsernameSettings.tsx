@@ -61,14 +61,14 @@ export function UsernameSettings({ currentUsername, onClose }: { currentUsername
   return (
     <div className="space-y-3">
       <div>
-        <p className="text-sm font-semibold text-text-secondary">Change username</p>
+        <p className="text-[22px] font-semibold tracking-[-0.03em] text-text-primary">Change username</p>
         <p className="text-xs text-text-secondary">
           Currently @{currentUsername}. Shorter handles are rarer - pricing shown below for those.
         </p>
       </div>
 
       <div className="flex items-center gap-2">
-        <span className="text-sm font-semibold text-text-secondary">@</span>
+        <span className="text-[22px] font-semibold tracking-[-0.03em] text-text-primary">@</span>
         <input
           value={value}
           onChange={(e) => setValue(e.target.value.toLowerCase())}

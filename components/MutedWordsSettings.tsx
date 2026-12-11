@@ -34,7 +34,7 @@ export function MutedWordsSettings({ initialWords }: { initialWords: MutedWordRo
 
   return (
     <div className="space-y-3 rounded-xl border border-border bg-surface-raised p-4">
-      <p className="text-sm font-semibold text-text-secondary">Muted words</p>
+      <p className="text-[22px] font-semibold tracking-[-0.03em] text-text-primary">Muted words</p>
       <p className="text-xs text-text-secondary">
         Comments and debates containing these words are hidden from your feed.
       </p>

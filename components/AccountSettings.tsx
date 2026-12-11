@@ -37,7 +37,7 @@ export function AccountSettings({
 
   return (
     <div className="space-y-6">
-      <p className="text-sm font-semibold text-text-secondary">Account</p>
+      <p className="text-[22px] font-semibold tracking-[-0.03em] text-text-primary">Account</p>
 
       <form action={emailAction} className="space-y-3">
         <FormField

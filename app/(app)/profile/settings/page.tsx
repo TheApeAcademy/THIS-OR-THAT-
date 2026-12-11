@@ -18,7 +18,7 @@ import { LoginHistory } from "@/components/LoginHistory";
 import { DiscoverabilitySettings } from "@/components/DiscoverabilitySettings";
 import { MutedWordsSettings } from "@/components/MutedWordsSettings";
 import { Button } from "@/components/ui/Button";
-import { UsersIcon, EyeIcon, IdCardIcon, UserIcon, ShieldIcon, LockIcon, SunMoonIcon, BellIcon } from "@/components/ui/icons";
+import { Avatar } from "@/components/ui/Avatar";
 import type { SocialLinks } from "@/lib/actions/profile";
 import { getLoginHistoryAction, getMutedWordsAction } from "@/lib/actions/security";
 import { getPasskeysAction } from "@/lib/actions/passkeys";
@@ -51,7 +51,7 @@ export default async function SettingsPage() {
     supabase
       .from("profiles")
       .select(
-        "username, is_admin, bio, social_links, ai_bio, birthdate, show_play_score, show_streak, show_dna, show_avatar_3d, show_zodiac, show_bio, card_requires_follow, muted_notification_types, discoverable_by_email, discoverable_by_phone, suggest_to_others, hide_sensitive_content, deactivated_at, data_consent, is_pro, pro_expires_at, anonymous_mode"
+        "username, profile_photo_url, avatar_url, is_admin, bio, social_links, ai_bio, birthdate, show_play_score, show_streak, show_dna, show_avatar_3d, show_zodiac, show_bio, card_requires_follow, muted_notification_types, discoverable_by_email, discoverable_by_phone, suggest_to_others, hide_sensitive_content, deactivated_at, data_consent, is_pro, pro_expires_at, anonymous_mode"
       )
       .eq("id", user.id)
       .single(),
@@ -76,10 +76,22 @@ export default async function SettingsPage() {
   return (
     <div className="mx-auto max-w-md space-y-6 px-4 pb-6 pt-1">
       <h1 className="page-title">Settings</h1>
-      <div className="divide-y divide-border overflow-hidden rounded-[20px] bg-surface-raised">
+      <div className="flex items-center gap-3 rounded-[18px] bg-surface px-4 py-3.5">
+        <Avatar name={profile?.username ?? "?"} src={profile?.profile_photo_url ?? profile?.avatar_url ?? null} size={40} />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[15px] font-semibold text-text-primary">{profile?.username}</p>
+          <p className="truncate text-[12px] text-text-secondary">{user.email}</p>
+        </div>
+        {!isProActive(profile) && (
+          <span className="rounded-full bg-accent px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-white">Go Pro</span>
+        )}
+      </div>
+      <div>
+      <p className="section-label mb-1.5 px-1">Your card</p>
+      <div className="divide-y divide-border overflow-hidden rounded-[18px] bg-surface">
         <ProfileActionRow
-          icon={<IdCardIcon size={18} />}
-          label="Card settings"
+          label="Card & bio"
+          value={(card?.theme ?? "blue").replace(/^./, (c: string) => c.toUpperCase())}
           content={
             <EditCardForm
               initialBio={profile?.bio ?? ""}
@@ -94,7 +106,6 @@ export default async function SettingsPage() {
           }
         />
         <ProfileActionRow
-          icon={<UserIcon size={18} />}
           label="Personal details"
           content={
             <PersonalDetailsFlow
@@ -104,13 +115,12 @@ export default async function SettingsPage() {
           }
         />
         <ProfileActionRow
-          icon={<span className="text-sm font-semibold">@</span>}
-          label="Change username"
+          label="Username"
+          value={profile?.username ? `@${profile.username}` : undefined}
           content={<UsernameSettings currentUsername={profile?.username ?? ""} />}
         />
         <ProfileActionRow
-          icon={<EyeIcon size={18} />}
-          label="Card visibility"
+          label="What your card shows"
           content={
             <SettingsToggles
               initialShowPlayScore={profile?.show_play_score ?? true}
@@ -122,70 +132,35 @@ export default async function SettingsPage() {
             />
           }
         />
+      </div>
+      <p className="section-label mb-1.5 mt-5 px-1">Social</p>
+      <div className="divide-y divide-border overflow-hidden rounded-[18px] bg-surface">
         <ProfileActionRow
-          icon={<UsersIcon size={18} />}
           label="Connections"
           href="/profile/connections"
-          trailing={
-            !!unreadConnections && (
-              <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-accent-contrast">
-                {unreadConnections}
-              </span>
-            )
-          }
+          value={unreadConnections ? <span className="text-accent">{unreadConnections} new</span> : undefined}
         />
         <ProfileActionRow
-          icon={<span className="text-sm">⚔️</span>}
           label="Groups"
           href="/groups"
         />
         <ProfileActionRow
-          icon={<span className="text-sm">🔖</span>}
           label="Saved"
           href="/saved"
         />
         <ProfileActionRow
-          icon={<span className="text-sm">📌</span>}
-          label="My Feeds"
+          label="My feeds"
           href="/feeds"
         />
+      </div>
+      <p className="section-label mb-1.5 mt-5 px-1">Preferences</p>
+      <div className="divide-y divide-border overflow-hidden rounded-[18px] bg-surface">
         <ProfileActionRow
-          icon={<BellIcon size={18} />}
           label="Notifications"
           content={<NotificationSettings initialMutedTypes={profile?.muted_notification_types ?? []} />}
         />
         <ProfileActionRow
-          icon={<ShieldIcon size={18} />}
-          label="Privacy"
-          content={<PrivacySettings
-              initialCardRequiresFollow={profile?.card_requires_follow ?? false}
-              initialAnonymousMode={profile?.anonymous_mode ?? false}
-            />}
-        />
-        <ProfileActionRow
-          icon={<LockIcon size={18} />}
-          label="Account"
-          content={
-            <AccountSettings
-              currentEmail={user.email ?? ""}
-              initialDeactivated={!!profile?.deactivated_at}
-            />
-          }
-        />
-        <ProfileActionRow
-          icon={<span className="text-sm">🔐</span>}
-          label="Security"
-          content={
-            <div className="space-y-3">
-              <TwoFactorSettings initialEnabled={has2fa} />
-              <PasskeySettings initialPasskeys={passkeys} />
-              <LoginHistory initialHistory={loginHistory} />
-            </div>
-          }
-        />
-        <ProfileActionRow
-          icon={<EyeIcon size={18} />}
-          label="Discoverability & muted words"
+          label="Muted words & discovery"
           content={
             <div className="space-y-3">
               <DiscoverabilitySettings
@@ -200,12 +175,41 @@ export default async function SettingsPage() {
             </div>
           }
         />
+        <ProfileActionRow label="Theme" content={<ThemeSettings />} />
+      </div>
+      <p className="section-label mb-1.5 mt-5 px-1">Privacy &amp; security</p>
+      <div className="divide-y divide-border overflow-hidden rounded-[18px] bg-surface">
         <ProfileActionRow
-          icon={<span className="text-sm">🗂️</span>}
-          label="Data & privacy"
+          label="Privacy"
+          content={<PrivacySettings
+              initialCardRequiresFollow={profile?.card_requires_follow ?? false}
+              initialAnonymousMode={profile?.anonymous_mode ?? false}
+            />}
+        />
+        <ProfileActionRow
+          label="Security"
+          content={
+            <div className="space-y-3">
+              <TwoFactorSettings initialEnabled={has2fa} />
+              <PasskeySettings initialPasskeys={passkeys} />
+              <LoginHistory initialHistory={loginHistory} />
+            </div>
+          }
+        />
+        <ProfileActionRow
+          label="Data & personalisation"
           content={<DataConsentSettings initialTier={(profile?.data_consent as DataConsentTier) ?? "personalized"} />}
         />
-        <ProfileActionRow icon={<SunMoonIcon size={18} />} label="App theme" content={<ThemeSettings />} />
+        <ProfileActionRow
+          label="Account"
+          content={
+            <AccountSettings
+              currentEmail={user.email ?? ""}
+              initialDeactivated={!!profile?.deactivated_at}
+            />
+          }
+        />
+      </div>
       </div>
 
       {profile?.is_admin && (

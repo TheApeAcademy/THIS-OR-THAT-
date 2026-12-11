@@ -41,7 +41,7 @@ export function NotificationSettings({
 
   return (
     <div className="space-y-4">
-      <p className="text-sm font-semibold text-text-secondary">Notifications</p>
+      <p className="text-[22px] font-semibold tracking-[-0.03em] text-text-primary">Notifications</p>
       <PushToggle />
       <p className="text-xs text-text-secondary">
         Turn off the kinds of notifications you don&apos;t want to see. This won&apos;t affect anyone else&apos;s

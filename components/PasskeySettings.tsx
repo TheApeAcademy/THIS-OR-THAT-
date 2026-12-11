@@ -68,7 +68,7 @@ export function PasskeySettings({ initialPasskeys }: { initialPasskeys: PasskeyR
 
   return (
     <div className="space-y-3 rounded-xl border border-border bg-surface-raised p-4">
-      <p className="text-sm font-semibold text-text-secondary">Passkeys</p>
+      <p className="text-[22px] font-semibold tracking-[-0.03em] text-text-primary">Passkeys</p>
       <p className="text-xs text-text-secondary">
         Sign in with your device&apos;s fingerprint, face, or screen lock instead of a password.
       </p>

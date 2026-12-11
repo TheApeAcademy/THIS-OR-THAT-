@@ -109,7 +109,7 @@ export function TwoFactorSettings({ initialEnabled }: { initialEnabled: boolean 
 
   return (
     <div className="space-y-3 rounded-xl border border-border bg-surface-raised p-4">
-      <p className="text-sm font-semibold text-text-secondary">Two-factor authentication</p>
+      <p className="text-[22px] font-semibold tracking-[-0.03em] text-text-primary">Two-factor authentication</p>
 
       {step === "idle" && (
         <>
