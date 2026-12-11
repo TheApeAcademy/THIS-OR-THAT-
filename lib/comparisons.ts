@@ -31,6 +31,7 @@ export interface RawComparisonWithOptions {
   settled_at?: string | null;
   result_void?: boolean | null;
   correct_side?: string | null;
+  match?: { league: string | null; status: string; home_score: number | null; away_score: number | null; kickoff_at: string } | null;
   category?: { label: string } | null;
   comparison_options: RawOption[];
 }

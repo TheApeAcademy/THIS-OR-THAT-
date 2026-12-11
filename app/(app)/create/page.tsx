@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { CreateForm } from "@/components/CreateForm";
+import { sportsEnabled } from "@/lib/actions/sports";
 
 export const dynamic = "force-dynamic";
 
@@ -17,5 +18,14 @@ export default async function CreatePage() {
     .eq("is_active", true)
     .order("sort_order");
 
-  return <CreateForm categories={categories ?? []} anonymousMode={!!me?.anonymous_mode} username={me?.username ?? null} />;
+  const sports = user ? await sportsEnabled() : false;
+
+  return (
+    <CreateForm
+      categories={categories ?? []}
+      anonymousMode={!!me?.anonymous_mode}
+      username={me?.username ?? null}
+      sportsEnabled={sports}
+    />
+  );
 }

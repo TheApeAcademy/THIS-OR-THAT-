@@ -860,6 +860,7 @@ export type Database = {
       }
       comparison_options: {
         Row: {
+          match_outcome: string | null
           claimed_by: string | null
           comparison_id: string
           group_id: string | null
@@ -877,6 +878,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          match_outcome?: string | null
           claimed_by?: string | null
           comparison_id: string
           group_id?: string | null
@@ -893,6 +895,7 @@ export type Database = {
           vote_count?: number
         }
         Update: {
+          match_outcome?: string | null
           claimed_by?: string | null
           comparison_id?: string
           group_id?: string | null
@@ -999,6 +1002,7 @@ export type Database = {
       }
       comparisons: {
         Row: {
+          match_id: string | null
           ai_opinion: string | null
           ai_opinion_generated_at: string | null
           angle: string | null
@@ -1044,6 +1048,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          match_id?: string | null
           ai_opinion?: string | null
           ai_opinion_generated_at?: string | null
           angle?: string | null
@@ -1088,6 +1093,7 @@ export type Database = {
           vote_count?: number
         }
         Update: {
+          match_id?: string | null
           ai_opinion?: string | null
           ai_opinion_generated_at?: string | null
           angle?: string | null
@@ -1132,6 +1138,13 @@ export type Database = {
           vote_count?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "comparisons_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "sports_matches"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "comparisons_bracket_id_fkey"
             columns: ["bracket_id"]
@@ -2114,6 +2127,67 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      sports_matches: {
+        Row: {
+          away_logo: string | null
+          away_name: string
+          away_score: number | null
+          country: string | null
+          has_draw: boolean
+          home_logo: string | null
+          home_name: string
+          home_score: number | null
+          id: string
+          kickoff_at: string
+          league: string | null
+          provider: string
+          provider_ref: string
+          sport: string
+          status: string
+          updated_at: string
+          winner: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          away_logo?: string | null
+          away_name: string
+          away_score?: number | null
+          country?: string | null
+          has_draw?: boolean
+          home_logo?: string | null
+          home_name: string
+          home_score?: number | null
+          id?: string
+          kickoff_at: string
+          league?: string | null
+          provider?: string
+          provider_ref: string
+          sport: string
+          status?: string
+          updated_at?: string
+          winner?: string | null
+        }
+        Update: {
+          away_logo?: string | null
+          away_name?: string
+          away_score?: number | null
+          country?: string | null
+          has_draw?: boolean
+          home_logo?: string | null
+          home_name?: string
+          home_score?: number | null
+          id?: string
+          kickoff_at?: string
+          league?: string | null
+          provider?: string
+          provider_ref?: string
+          sport?: string
+          status?: string
+          updated_at?: string
+          winner?: string | null
+        }
+        Relationships: []
       }
       prediction_reports: {
         Row: {
@@ -3577,6 +3651,11 @@ export type Database = {
           user_id: string
           username: string
         }[]
+      }
+      feature_on: { Args: { p_key: string }; Returns: boolean }
+      search_sports_matches: {
+        Args: { p_limit?: number; p_mode?: string; p_q: string }
+        Returns: Database["public"]["Tables"]["sports_matches"]["Row"][]
       }
       prediction_report_count: { Args: { p_id: string }; Returns: number }
       recent_comment_count: { Args: { p_user_id: string }; Returns: number }

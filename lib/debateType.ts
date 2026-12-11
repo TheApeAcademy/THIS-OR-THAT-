@@ -138,11 +138,18 @@ export interface PredictionState {
   settledAt: string | null;
   void: boolean;
   resultOptionId: string | null;
+  /** Linked to a real game (0125): settles itself at full time. */
+  match: { league: string | null; status: string; homeScore: number | null; awayScore: number | null; kickoffAt: string } | null;
 }
 
 export function toPredictionState(
   postType: PostType,
-  raw: { settled_at?: string | null; result_void?: boolean | null; correct_side?: string | null },
+  raw: {
+    settled_at?: string | null;
+    result_void?: boolean | null;
+    correct_side?: string | null;
+    match?: { league: string | null; status: string; home_score: number | null; away_score: number | null; kickoff_at: string } | null;
+  },
   options: { id: string; side: string }[]
 ): PredictionState | undefined {
   if (postType !== "prediction") return undefined;
@@ -150,5 +157,14 @@ export function toPredictionState(
     settledAt: raw.settled_at ?? null,
     void: !!raw.result_void,
     resultOptionId: raw.correct_side ? (options.find((o) => o.side === raw.correct_side)?.id ?? null) : null,
+    match: raw.match
+      ? {
+          league: raw.match.league,
+          status: raw.match.status,
+          homeScore: raw.match.home_score,
+          awayScore: raw.match.away_score,
+          kickoffAt: raw.match.kickoff_at,
+        }
+      : null,
   };
 }

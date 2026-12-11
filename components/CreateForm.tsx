@@ -8,6 +8,7 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { clsx } from "clsx";
 import { createClient } from "@/lib/supabase/client";
+import { MAX_CLIP_BYTES, MAX_CLIP_SECONDS, clipDuration, clipKind, uploadClip } from "@/lib/clipUpload";
 import {
   createComparisonAction,
   checkSimilarComparisonsAction,
@@ -21,6 +22,7 @@ import { Button } from "@/components/ui/Button";
 import { Toggle } from "@/components/ui/Toggle";
 import { CreateBracketForm } from "@/components/bracket/CreateBracketForm";
 import { CreateDuelForm } from "@/components/CreateDuelForm";
+import { CreateMatchForm } from "@/components/create/CreateMatchForm";
 import { CreatePreview } from "@/components/CreatePreview";
 import { StockPhotoPicker } from "@/components/StockPhotoPicker";
 import { CameraIcon, SparkleIcon } from "@/components/ui/icons";
@@ -46,51 +48,13 @@ interface OptionDraft {
   mediaFile?: File | null;
 }
 
-const MAX_CLIP_SECONDS = 30;
-const MAX_CLIP_BYTES = 20 * 1024 * 1024;
-
-function clipKind(file: File): "video" | "audio" | null {
-  if (file.type.startsWith("video/")) return "video";
-  if (file.type.startsWith("audio/")) return "audio";
-  return null;
-}
-
-function clipDuration(file: File): Promise<number> {
-  return new Promise((resolve) => {
-    const el = document.createElement(file.type.startsWith("video/") ? "video" : "audio");
-    const url = URL.createObjectURL(file);
-    el.preload = "metadata";
-    el.onloadedmetadata = () => {
-      URL.revokeObjectURL(url);
-      resolve(el.duration);
-    };
-    el.onerror = () => {
-      URL.revokeObjectURL(url);
-      resolve(Number.NaN);
-    };
-    el.src = url;
-  });
-}
-
-async function uploadClip(file: File): Promise<string> {
-  const supabase = createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) throw new Error("Not authenticated");
-  const ext = file.name.split(".").pop() || (file.type.startsWith("video/") ? "mp4" : "m4a");
-  const path = `${user.id}/${crypto.randomUUID()}.${ext}`;
-  const { error } = await supabase.storage.from("comparison-media").upload(path, file, { contentType: file.type });
-  if (error) throw new Error("Couldn't upload your clip - try a shorter or smaller one.");
-  return supabase.storage.from("comparison-media").getPublicUrl(path).data.publicUrl;
-}
 
 const MIN_OPTIONS = 2;
 const MAX_OPTIONS = 8;
 
 // The type picker (Debate Types.dc.html, section 06): two most-used types
 // one tap away, the rest a row down. "Poll" is This or That with 3+ slots.
-type PickerValue = PostType | "poll" | "duel";
+type PickerValue = PostType | "poll" | "duel" | "match";
 const TYPE_PICKER: { value: PickerValue; label: string; description: string; glyph: string; top?: boolean }[] = [
   { value: "this_or_that", label: "This or That", description: "Two sides, photos", glyph: "◧", top: true },
   { value: "yes_no", label: "Yes / No", description: "One question, one tap", glyph: "✓", top: true },
@@ -102,6 +66,7 @@ const TYPE_PICKER: { value: PickerValue; label: string; description: string; gly
   { value: "hot_take", label: "Hot take", description: "Agree or not", glyph: "✺" },
   { value: "ranked_choice", label: "Ranked", description: "Rank every option", glyph: "≡" },
   { value: "duel", label: "Duel", description: "You vs a friend", glyph: "⚔" },
+  { value: "match", label: "Sports", description: "Real games", glyph: "⚽" },
 ];
 
 const LAYOUT_CHOICES: { value: PollLayout; label: string; glyph: string; hint: string }[] = [
@@ -141,14 +106,17 @@ export function CreateForm({
   categories,
   anonymousMode = false,
   username = null,
+  sportsEnabled = false,
 }: {
   categories: Category[];
   anonymousMode?: boolean;
   username?: string | null;
+  /** Sports (0125) is behind a feature flag until the data feed is paid for. */
+  sportsEnabled?: boolean;
 }) {
   const router = useRouter();
   const makeKey = useId();
-  const [mode, setMode] = useState<"comparison" | "duel" | "bracket">("comparison");
+  const [mode, setMode] = useState<"comparison" | "duel" | "bracket" | "match">("comparison");
   const [categoryId, setCategoryId] = useState(categories[0]?.id ?? "");
   const [prompt, setPrompt] = useState("");
   const [options, setOptions] = useState<OptionDraft[]>([
@@ -365,11 +333,11 @@ export function CreateForm({
     (pollLayout === "auto" ? `Auto → ${effectiveLayout}. ` : "") + (LAYOUT_HINTS[effectiveLayout] ?? "");
   const canPreview = canSubmit && !checkingSimilar;
   const primaryAction = () => (fixedAnswers ? handleSubmit() : setPreviewOpen(true));
-  const pickerValue: PickerValue = mode === "duel" ? "duel" : mode === "bracket" ? "bracket" : postType === "this_or_that" && n > 2 ? "poll" : postType;
+  const pickerValue: PickerValue = mode === "duel" ? "duel" : mode === "bracket" ? "bracket" : mode === "match" ? "match" : postType === "this_or_that" && n > 2 ? "poll" : postType;
   const pickerCurrent = TYPE_PICKER.find((t) => t.value === pickerValue) ?? TYPE_PICKER[0];
   const chooseType = (v: PickerValue) => {
     setTypeSheetOpen(false);
-    if (v === "duel" || v === "bracket") {
+    if (v === "duel" || v === "bracket" || v === "match") {
       setMode(v);
       return;
     }
@@ -426,6 +394,10 @@ export function CreateForm({
       ) : mode === "bracket" ? (
         <div className="pt-3">
           <CreateBracketForm categories={categories} />
+        </div>
+      ) : mode === "match" ? (
+        <div className="pt-3">
+          <CreateMatchForm anonymousMode={anonymousMode} />
         </div>
       ) : (
         <div className="space-y-5 pt-3">
@@ -982,7 +954,7 @@ export function CreateForm({
           </div>
           <p className="label-mono mb-2 mt-5 text-text-muted">More ways to ask</p>
           <div className="grid grid-cols-2 gap-2">
-            {TYPE_PICKER.filter((t) => !t.top).map((t) => (
+            {TYPE_PICKER.filter((t) => !t.top && (t.value !== "match" || sportsEnabled)).map((t) => (
               <TypeChoice key={t.value} t={t} active={pickerValue === t.value} onPick={() => chooseType(t.value)} />
             ))}
           </div>

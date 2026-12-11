@@ -40,6 +40,8 @@ export function PredictionStatus({
     return o && total ? Math.round((o.voteCount / total) * 100) : 0;
   };
   const kicker = "font-mono text-[10.5px] font-medium uppercase tracking-[0.12em]";
+  const match = prediction.match;
+  const score = match && match.homeScore !== null && match.awayScore !== null ? `${match.homeScore} - ${match.awayScore}` : null;
 
   if (!locked) {
     return (
@@ -47,7 +49,9 @@ export function PredictionStatus({
         <span className={clsx(kicker, "rounded-full bg-accent px-2.5 py-1 text-white")}>
           Locks in {(expiresAt && formatTimeLeft(expiresAt)?.replace(/ left$/, "")) || "soon"}
         </span>
-        <span className="text-[13px] text-text-secondary">Call it before it happens.</span>
+        <span className="text-[13px] text-text-secondary">
+          {match ? "Locks at kickoff. Settles itself at full time." : "Call it before it happens."}
+        </span>
         <Link href="/predictions" className="ml-auto shrink-0 text-[12px] font-medium text-text-muted">
           Leaderboard →
         </Link>
@@ -80,6 +84,7 @@ export function PredictionStatus({
         </div>
         <p className="mt-1.5 text-[13px] text-text-secondary">
           {upset ? `Only ${resultPct}% saw this coming.` : `${resultPct}% called it.`}
+          {match && score && <span className="mr-1">Full time {score}.</span>}
           {mine === true && <b className="ml-1 font-semibold text-success">You called it.</b>}
           {mine === false && <span className="ml-1">Your streak resets.</span>}
         </p>
@@ -100,6 +105,22 @@ export function PredictionStatus({
           </button>
         )}
         {msg && <p className="mt-1 text-[12px] text-text-secondary">{msg}</p>}
+      </div>
+    );
+  }
+
+  // A match prediction settles itself from the score feed. The creator only
+  // steps in if there's still no result a day after kickoff.
+  const feedHasTime =
+    // eslint-disable-next-line react-hooks/purity -- display-only window check
+    !!match && !!expiresAt && Date.now() - new Date(expiresAt).getTime() < 24 * 3600_000;
+  if (match && (!isOwner || feedHasTime)) {
+    return (
+      <div className={clsx("rounded-[18px] bg-surface-raised px-4 py-3", className)}>
+        <p className={clsx(kicker, match.status === "live" ? "text-danger" : "text-text-muted")}>
+          {match.status === "live" ? `● Live${score ? ` · ${score}` : ""}` : "Picks closed"}
+        </p>
+        <p className="mt-1 text-[14px] text-text-secondary">Settles itself at full time. Points land automatically.</p>
       </div>
     );
   }
