@@ -42,7 +42,9 @@ export function FixedRail({ children }: { children: ReactNode }) {
       className="max-h-[100dvh] overflow-hidden"
       onWheel={(e) => {
         const feed = document.querySelector<HTMLElement>("[data-feed-scroll]");
-        if (feed) feed.scrollBy({ top: e.deltaY });
+        const target =
+          feed && feed.scrollHeight > feed.clientHeight ? feed : document.getElementById("app-scroll-container");
+        target?.scrollBy({ top: e.deltaY });
       }}
     >
       {children}

@@ -13,8 +13,13 @@ export function DesktopColumns({ children, rail, fill = false }: { children: Rea
         {children}
       </div>
       {rail && (
+        // The aside only holds the space; the rail itself is pinned to the
+        // screen (position: fixed) so no scrolling anywhere can move it.
+        // Its left edge = centre of the area right of the 72px icon rail,
+        // minus half the frame, plus feed + gap: 50vw + 240px at desk
+        // (1008 frame, 680 + 28), 50vw + 256px at xl (1080, 720 + 40).
         <aside className="hidden w-[300px] shrink-0 desk:block xl:w-[320px]">
-          <div className={`sticky top-0 ${fill ? "h-full" : "h-[calc(100dvh-56px)]"}`}>
+          <div className="fixed bottom-0 top-14 w-[300px] desk:left-[calc(50vw+240px)] xl:left-[calc(50vw+256px)] xl:w-[320px]">
             <FixedRail>{rail}</FixedRail>
           </div>
         </aside>
