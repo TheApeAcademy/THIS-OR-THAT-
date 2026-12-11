@@ -167,7 +167,7 @@ export function CreateBracketForm({ categories }: { categories: Category[] }) {
                 <span className="sr-only">Add a photo for contender {i + 1}</span>
                 <input
                   type="file"
-                  accept="image/*"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
                   className="hidden"
                   onChange={(e) => {
                     const f = e.target.files?.[0];

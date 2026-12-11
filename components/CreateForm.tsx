@@ -1182,14 +1182,22 @@ function OptionField({
       <input
         id={inputId}
         type="file"
-        accept="image/*"
-        onChange={(e) => onFile(e.target.files?.[0] ?? null)}
+        accept="image/png,image/jpeg,image/webp,image/gif"
+        onChange={(e) => {
+          const f = e.target.files?.[0] ?? null;
+          e.target.value = "";
+          if (f && !["image/png", "image/jpeg", "image/webp", "image/gif"].includes(f.type)) {
+            setClipError("Photos can be JPG, PNG, WebP or GIF.");
+            return;
+          }
+          onFile(f);
+        }}
         className="sr-only"
       />
       <input
         id={clipInputId}
         type="file"
-        accept="video/mp4,video/webm,video/quicktime,audio/*"
+        accept="video/mp4,video/webm,video/quicktime,audio/mpeg,audio/mp4,audio/aac,audio/x-m4a,audio/wav,audio/webm,audio/ogg"
         onChange={(e) => {
           void pickClip(e.target.files?.[0] ?? null);
           e.target.value = "";
