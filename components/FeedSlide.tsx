@@ -24,6 +24,7 @@ import { ShareSheet } from "@/components/ShareSheet";
 import { CallCard } from "@/components/results/CallCard";
 import { typeBadge } from "@/lib/debateType";
 import { PredictionStatus } from "@/components/results/PredictionStatus";
+import { BracketStrip } from "@/components/bracket/BracketStrip";
 import { PostOptionsMenu } from "@/components/PostOptionsMenu";
 import type { VerdictState } from "@/components/VerdictBadge";
 import { SPRING_SNAPPY } from "@/lib/motion";
@@ -116,7 +117,7 @@ export function FeedSlide({
     buzz(18);
     animate(x, 0, SPRING_SNAPPY);
     // A prediction pick already is a call; no second guess on top.
-    if (!votedOptionId && comparison.expiresAt && !expired && options.length <= 4 && postType !== "prediction") setCallOpen(true);
+    if (!votedOptionId && comparison.expiresAt && !expired && options.length <= 4 && postType !== "prediction" && postType !== "bracket") setCallOpen(true);
     onVote(optionId);
   };
 
@@ -283,10 +284,13 @@ export function FeedSlide({
             {comparison.isSponsored && (
               <span className="tag-pill">Sponsored{comparison.sponsorLabel ? ` · ${comparison.sponsorLabel}` : ""}</span>
             )}
-            {timeLeft && postType !== "prediction" && (
+            {timeLeft && postType !== "prediction" && postType !== "bracket" && (
               <span className="tag-pill !border-danger/40 !text-danger">Ends {timeLeft.replace(/ left$/, "")}</span>
             )}
           </div>
+        )}
+        {postType === "bracket" && (
+          <BracketStrip className="mx-5 mt-3" meta={comparison.typeMeta ?? {}} expiresAt={comparison.expiresAt} />
         )}
         {comparison.prediction ? (
           <PredictionStatus

@@ -71,6 +71,11 @@ export function PollOptions(props: Props) {
     const k: [string, string] = props.typeMeta?.variant === "have_you_ever" ? ["GUILTY", "NEVER"] : ["YES", "NO"];
     return <SplitPoll {...props} kickers={k} />;
   }
+  if (props.postType === "bracket" && props.options.length === 2) {
+    const seeds = props.typeMeta?.seeds ?? [];
+    const k: [string, string] = seeds.length === 2 ? [`SEED ${seeds[0]}`, `SEED ${seeds[1]}`] : ["THIS", "THAT"];
+    return <SplitPoll {...props} kickers={k} />;
+  }
   const resolved = resolveLayout(props.layout, props.options);
   if (resolved === "split") return <SplitPoll {...props} />;
   if (resolved === "carousel") return <CarouselPoll {...props} />;

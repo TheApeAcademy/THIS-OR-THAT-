@@ -144,6 +144,94 @@ export type Database = {
           },
         ]
       }
+      bracket_contenders: {
+        Row: {
+          bracket_id: string
+          image_url: string | null
+          label: string
+          seed: number
+        }
+        ComputedFields: never
+        Insert: {
+          bracket_id: string
+          image_url?: string | null
+          label: string
+          seed: number
+        }
+        Update: {
+          bracket_id?: string
+          image_url?: string | null
+          label?: string
+          seed?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bracket_contenders_bracket_id_fkey"
+            columns: ["bracket_id"]
+            isOneToOne: false
+            referencedRelation: "brackets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      brackets: {
+        Row: {
+          category_id: string | null
+          champion_seed: number | null
+          created_at: string
+          creator_id: string
+          current_round: number
+          finished_at: string | null
+          id: string
+          round_hours: number
+          size: number
+          status: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          category_id?: string | null
+          champion_seed?: number | null
+          created_at?: string
+          creator_id: string
+          current_round?: number
+          finished_at?: string | null
+          id?: string
+          round_hours: number
+          size: number
+          status?: string
+          title: string
+        }
+        Update: {
+          category_id?: string | null
+          champion_seed?: number | null
+          created_at?: string
+          creator_id?: string
+          current_round?: number
+          finished_at?: string | null
+          id?: string
+          round_hours?: number
+          size?: number
+          status?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brackets_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brackets_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       card_access_rules: {
         Row: {
           blocked: boolean
@@ -915,6 +1003,7 @@ export type Database = {
           ai_opinion_generated_at: string | null
           angle: string | null
           angle_key: string
+          bracket_id: string | null
           caption: string | null
           category_id: string | null
           comment_count: number
@@ -958,6 +1047,7 @@ export type Database = {
           ai_opinion_generated_at?: string | null
           angle?: string | null
           angle_key?: string
+          bracket_id?: string | null
           caption?: string | null
           category_id?: string | null
           comment_count?: number
@@ -1000,6 +1090,7 @@ export type Database = {
           ai_opinion_generated_at?: string | null
           angle?: string | null
           angle_key?: string
+          bracket_id?: string | null
           caption?: string | null
           category_id?: string | null
           comment_count?: number
@@ -1038,6 +1129,13 @@ export type Database = {
           vote_count?: number
         }
         Relationships: [
+          {
+            foreignKeyName: "comparisons_bracket_id_fkey"
+            columns: ["bracket_id"]
+            isOneToOne: false
+            referencedRelation: "brackets"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "comparisons_category_id_fkey"
             columns: ["category_id"]
@@ -3203,6 +3301,18 @@ export type Database = {
       compare_dna: { Args: { user_a: string; user_b: string }; Returns: Json }
       compare_users: { Args: { user_a: string; user_b: string }; Returns: Json }
       confirm_age: { Args: { p_birthdate: string }; Returns: boolean }
+      create_bracket: {
+        Args: {
+          p_category_id: string
+          p_images: string[]
+          p_labels: string[]
+          p_round_hours: number
+          p_shuffle: boolean
+          p_size: number
+          p_title: string
+        }
+        Returns: string
+      }
       current_user_is_admin: {
         Args: Record<PropertyKey, never>
         Returns: boolean

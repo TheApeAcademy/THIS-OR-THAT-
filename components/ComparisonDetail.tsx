@@ -1,6 +1,7 @@
 "use client";
 
 import { PredictionStatus } from "@/components/results/PredictionStatus";
+import { BracketStrip } from "@/components/bracket/BracketStrip";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { ComparisonCard, type ComparisonCardData } from "@/components/ComparisonCard";
@@ -214,6 +215,10 @@ export function ComparisonDetail({
           prompt={cardData.prompt ?? ""}
           options={cardData.options.map((o) => ({ id: o.id, label: o.label }))}
         />
+      )}
+
+      {postType === "bracket" && cardData.typeMeta && (
+        <BracketStrip meta={cardData.typeMeta} expiresAt={cardData.expiresAt ?? null} />
       )}
 
       {cardData.prediction && (

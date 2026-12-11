@@ -18,6 +18,7 @@ import {
 import { PLAY_SUBJECTS } from "@/lib/playFeed";
 import { Button } from "@/components/ui/Button";
 import { Toggle } from "@/components/ui/Toggle";
+import { CreateBracketForm } from "@/components/bracket/CreateBracketForm";
 import { CreateDuelForm } from "@/components/CreateDuelForm";
 import { CreatePreview } from "@/components/CreatePreview";
 import { StockPhotoPicker } from "@/components/StockPhotoPicker";
@@ -96,6 +97,7 @@ const TYPE_PICKER: { value: PickerValue; label: string; description: string; gly
   { value: "scale", label: "Scale", description: "How much?", glyph: "⋯" },
   { value: "tier_list", label: "Tier list", description: "S to D", glyph: "▤" },
   { value: "prediction", label: "Predict", description: "Call it early", glyph: "◔" },
+  { value: "bracket", label: "Bracket", description: "8 or 16 face off", glyph: "⊢" },
   { value: "hot_take", label: "Hot take", description: "Agree or not", glyph: "✺" },
   { value: "ranked_choice", label: "Ranked", description: "Rank every option", glyph: "≡" },
   { value: "duel", label: "Duel", description: "You vs a friend", glyph: "⚔" },
@@ -145,7 +147,7 @@ export function CreateForm({
 }) {
   const router = useRouter();
   const makeKey = useId();
-  const [mode, setMode] = useState<"comparison" | "duel">("comparison");
+  const [mode, setMode] = useState<"comparison" | "duel" | "bracket">("comparison");
   const [categoryId, setCategoryId] = useState(categories[0]?.id ?? "");
   const [prompt, setPrompt] = useState("");
   const [options, setOptions] = useState<OptionDraft[]>([
@@ -358,12 +360,12 @@ export function CreateForm({
     (pollLayout === "auto" ? `Auto → ${effectiveLayout}. ` : "") + (LAYOUT_HINTS[effectiveLayout] ?? "");
   const canPreview = canSubmit && !checkingSimilar;
   const primaryAction = () => (fixedAnswers ? handleSubmit() : setPreviewOpen(true));
-  const pickerValue: PickerValue = mode === "duel" ? "duel" : postType === "this_or_that" && n > 2 ? "poll" : postType;
+  const pickerValue: PickerValue = mode === "duel" ? "duel" : mode === "bracket" ? "bracket" : postType === "this_or_that" && n > 2 ? "poll" : postType;
   const pickerCurrent = TYPE_PICKER.find((t) => t.value === pickerValue) ?? TYPE_PICKER[0];
   const chooseType = (v: PickerValue) => {
     setTypeSheetOpen(false);
-    if (v === "duel") {
-      setMode("duel");
+    if (v === "duel" || v === "bracket") {
+      setMode(v);
       return;
     }
     setMode("comparison");
@@ -398,7 +400,7 @@ export function CreateForm({
             <path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
-        {mode === "duel" ? (
+        {mode !== "comparison" ? (
           <span className="w-[42px]" aria-hidden />
         ) : (
           <button
@@ -415,6 +417,10 @@ export function CreateForm({
       {mode === "duel" ? (
         <div className="pt-2">
           <CreateDuelForm categories={categories} />
+        </div>
+      ) : mode === "bracket" ? (
+        <div className="pt-3">
+          <CreateBracketForm categories={categories} />
         </div>
       ) : (
         <div className="space-y-5 pt-3">
