@@ -3,7 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { createAvatar } from "@dicebear/core";
 import { avataaars } from "@dicebear/collection";
-import { Button } from "@/components/ui/Button";
+import { clsx } from "clsx";
 import { saveDicebearAvatarAction } from "@/lib/actions/avatar";
 
 const TOP = [
@@ -88,103 +88,121 @@ function toAvatarUri(choice: DicebearChoice): string {
   }).toDataUri();
 }
 
-const containerClassName: Record<"sheet" | "inline" | "fullscreen", string> = {
-  fullscreen: "flex h-full w-full flex-col overflow-y-auto p-4",
-  sheet: "flex max-h-[70vh] w-full flex-col overflow-y-auto rounded-lg p-4",
-  inline: "flex w-full flex-col rounded-xl border border-border p-4",
-};
+type PartKey = "skinColor" | "top" | "hairColor" | "eyes" | "eyebrows" | "mouth" | "facialHair" | "accessories" | "clothing" | "clothesColor";
 
-function CyclerRow({
-  label,
-  options,
-  value,
-  onChange,
+// Part tabs from Avatar.dc.html. Shape parts show a live thumbnail of each
+// variant; colour parts show swatches.
+const PARTS: { key: PartKey; label: string; options: readonly string[]; color?: boolean }[] = [
+  { key: "skinColor", label: "Skin", options: SKIN_COLORS, color: true },
+  { key: "top", label: "Hair", options: TOP },
+  { key: "hairColor", label: "Hair colour", options: HAIR_COLORS, color: true },
+  { key: "eyes", label: "Eyes", options: EYES },
+  { key: "eyebrows", label: "Brows", options: EYEBROWS },
+  { key: "mouth", label: "Mouth", options: MOUTH },
+  { key: "facialHair", label: "Facial hair", options: FACIAL_HAIR },
+  { key: "accessories", label: "Glasses", options: ACCESSORIES },
+  { key: "clothing", label: "Outfit", options: CLOTHING },
+  { key: "clothesColor", label: "Outfit colour", options: CLOTHES_COLORS, color: true },
+];
+
+function PartPanel({
+  part,
+  choice,
+  onPick,
 }: {
-  label: string;
-  options: readonly string[];
-  value: string;
-  onChange: (v: string) => void;
+  part: (typeof PARTS)[number];
+  choice: DicebearChoice;
+  onPick: (v: string) => void;
 }) {
-  const idx = options.indexOf(value);
-  const step = (dir: 1 | -1) => {
-    const next = (idx + dir + options.length) % options.length;
-    onChange(options[next]);
-  };
-  return (
-    <div className="flex items-center justify-between py-2">
-      <span className="text-sm font-medium text-text-secondary">{label}</span>
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={() => step(-1)}
-          className="tap-scale flex h-8 w-8 items-center justify-center rounded-full bg-surface text-text-primary"
-          aria-label={`Previous ${label}`}
-        >
-          ‹
-        </button>
-        <span className="w-20 text-center text-xs text-text-secondary">{value}</span>
-        <button
-          type="button"
-          onClick={() => step(1)}
-          className="tap-scale flex h-8 w-8 items-center justify-center rounded-full bg-surface text-text-primary"
-          aria-label={`Next ${label}`}
-        >
-          ›
-        </button>
-      </div>
-    </div>
+  const value = choice[part.key];
+  // Thumbnails are rendered with everything else held constant so you see
+  // exactly what that one change would look like.
+  const thumbs = useMemo(
+    () =>
+      part.color ? [] : part.options.map((o) => toAvatarUri({ ...choice, [part.key]: o } as DicebearChoice)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [part, part.color ? null : choice]
   );
-}
 
-function ColorRow({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string;
-  options: string[];
-  value: string;
-  onChange: (v: string) => void;
-}) {
-  return (
-    <div className="py-2">
-      <p className="mb-1.5 text-sm font-medium text-text-secondary">{label}</p>
-      <div className="flex flex-wrap gap-2">
-        {options.map((hex) => (
+  if (part.color) {
+    return (
+      <div className="grid grid-cols-5 gap-2.5 sm:grid-cols-6">
+        {part.options.map((hex, i) => (
           <button
             key={hex}
             type="button"
-            onClick={() => onChange(hex)}
-            aria-label={`${label} ${hex}`}
-            className="tap-scale h-7 w-7 rounded-full border-2"
-            style={{ background: `#${hex}`, borderColor: value === hex ? "var(--accent)" : "transparent" }}
+            onClick={() => onPick(hex)}
+            aria-label={`${part.label} ${i + 1}`}
+            aria-pressed={value === hex}
+            className={clsx(
+              "tap-scale aspect-square rounded-2xl ring-offset-2 ring-offset-surface",
+              value === hex && "ring-2 ring-accent"
+            )}
+            style={{ background: `#${hex}` }}
           />
         ))}
       </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-5">
+      {part.options.map((o, i) => (
+        <button
+          key={o}
+          type="button"
+          onClick={() => onPick(o)}
+          aria-label={`${part.label} ${String(i + 1).padStart(2, "0")}`}
+          aria-pressed={value === o}
+          className={clsx(
+            "tap-scale relative aspect-square overflow-hidden rounded-2xl border-2 bg-surface-2",
+            value === o ? "border-accent" : "border-transparent"
+          )}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={thumbs[i]} alt="" className="h-full w-full object-cover" />
+          <span className="absolute bottom-1 left-1.5 font-mono text-[9px] text-text-muted">
+            {String(i + 1).padStart(2, "0")}
+          </span>
+        </button>
+      ))}
     </div>
   );
 }
 
+const pillBtn =
+  "tap-scale flex h-9 items-center gap-1.5 rounded-full border border-border-strong px-3.5 text-[13px] font-semibold text-text-primary disabled:opacity-40";
+
 export function DicebearAvatarBuilder({
-  variant,
   initialOptions,
   onSaved,
+  onCancel,
 }: {
-  variant: "sheet" | "inline" | "fullscreen";
+  variant?: "fullscreen";
   initialOptions?: Partial<DicebearChoice> | null;
   onSaved: (avatarUrl: string) => void;
+  onCancel?: () => void;
 }) {
   const [choice, setChoice] = useState<DicebearChoice>(() => ({ ...randomChoice(), ...(initialOptions ?? {}) }));
+  const [history, setHistory] = useState<DicebearChoice[]>([]);
+  const [partKey, setPartKey] = useState<PartKey>("skinColor");
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
   const dataUri = useMemo(() => toAvatarUri(choice), [choice]);
+  const part = PARTS.find((p) => p.key === partKey) ?? PARTS[0];
 
-  const set =
-    <K extends keyof DicebearChoice>(key: K) =>
-    (value: string) =>
-      setChoice((c) => ({ ...c, [key]: value }));
+  const update = (next: DicebearChoice) => {
+    setHistory((h) => [...h.slice(-19), choice]);
+    setChoice(next);
+  };
+  const undo = () => {
+    setHistory((h) => {
+      const prev = h[h.length - 1];
+      if (prev) setChoice(prev);
+      return h.slice(0, -1);
+    });
+  };
 
   const save = () => {
     setError(null);
@@ -198,35 +216,90 @@ export function DicebearAvatarBuilder({
     });
   };
 
+  const partIndex = part.options.indexOf(choice[part.key]);
+
   return (
-    <div className={containerClassName[variant]}>
-      <div className="mb-4 flex items-center justify-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={dataUri} alt="Your avatar" width={128} height={128} className="h-32 w-32 rounded-full bg-surface" />
+    <div className="flex h-full w-full flex-col bg-background lg:flex-row">
+      {/* Preview */}
+      <div className="flex shrink-0 flex-col lg:flex-1 lg:border-r lg:border-border">
+        <div className="flex h-14 items-center justify-between px-5">
+          <button type="button" onClick={onCancel} className="text-[15px] text-text-secondary">
+            Cancel
+          </button>
+          <p className="text-[15px] font-semibold text-text-primary lg:hidden">Your avatar</p>
+          <button
+            type="button"
+            onClick={save}
+            disabled={isPending}
+            className="text-[15px] font-semibold text-accent disabled:opacity-60 lg:hidden"
+          >
+            {isPending ? "Saving" : "Done"}
+          </button>
+        </div>
+        <div className="flex flex-1 flex-col items-center justify-center pb-4">
+          <div className="relative">
+            <div className="rounded-full p-2.5" style={{ background: `#${choice.skinColor}33` }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={dataUri}
+                alt="Your avatar"
+                className="h-44 w-44 rounded-full bg-surface lg:h-72 lg:w-72"
+              />
+            </div>
+            <span className="absolute bottom-3 right-0 rounded-full bg-white px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-black">
+              {part.label} {partIndex + 1}
+            </span>
+          </div>
+          <div className="mt-4 flex gap-2">
+            <button type="button" className={pillBtn} onClick={() => update(randomChoice())} disabled={isPending}>
+              <span aria-hidden>⤨</span> Shuffle
+            </button>
+            <button type="button" className={pillBtn} onClick={undo} disabled={isPending || history.length === 0}>
+              <span aria-hidden>↶</span> Undo
+            </button>
+          </div>
+        </div>
       </div>
 
-      <div className="flex-1 divide-y divide-border overflow-y-auto">
-        <CyclerRow label="Hair / hat" options={TOP} value={choice.top} onChange={set("top")} />
-        <CyclerRow label="Outfit" options={CLOTHING} value={choice.clothing} onChange={set("clothing")} />
-        <CyclerRow label="Eyes" options={EYES} value={choice.eyes} onChange={set("eyes")} />
-        <CyclerRow label="Eyebrows" options={EYEBROWS} value={choice.eyebrows} onChange={set("eyebrows")} />
-        <CyclerRow label="Mouth" options={MOUTH} value={choice.mouth} onChange={set("mouth")} />
-        <CyclerRow label="Facial hair" options={FACIAL_HAIR} value={choice.facialHair} onChange={set("facialHair")} />
-        <CyclerRow label="Glasses" options={ACCESSORIES} value={choice.accessories} onChange={set("accessories")} />
-        <ColorRow label="Skin tone" options={SKIN_COLORS} value={choice.skinColor} onChange={set("skinColor")} />
-        <ColorRow label="Hair color" options={HAIR_COLORS} value={choice.hairColor} onChange={set("hairColor")} />
-        <ColorRow label="Outfit color" options={CLOTHES_COLORS} value={choice.clothesColor} onChange={set("clothesColor")} />
-      </div>
-
-      {error && <p className="mt-2 text-sm text-danger">{error}</p>}
-
-      <div className="mt-4 flex gap-2">
-        <Button variant="ghost" className="flex-1" onClick={() => setChoice(randomChoice())} disabled={isPending}>
-          Shuffle
-        </Button>
-        <Button className="flex-1" onClick={save} disabled={isPending}>
-          {isPending ? "Saving…" : "Save avatar"}
-        </Button>
+      {/* Controls */}
+      <div className="flex min-h-0 flex-1 flex-col lg:max-w-[520px]">
+        <div className="hidden items-center justify-between px-6 pb-2 pt-6 lg:flex">
+          <h2 className="text-[30px] font-semibold tracking-[-0.02em] text-text-primary">Your avatar</h2>
+          <button
+            type="button"
+            onClick={save}
+            disabled={isPending}
+            className="h-10 rounded-full bg-accent px-5 text-[14px] font-semibold text-white disabled:opacity-60"
+          >
+            {isPending ? "Saving" : "Save"}
+          </button>
+        </div>
+        <div className="no-scrollbar flex shrink-0 gap-1.5 overflow-x-auto px-4 pb-3 lg:flex-wrap lg:px-6">
+          {PARTS.map((p) => (
+            <button
+              key={p.key}
+              type="button"
+              onClick={() => setPartKey(p.key)}
+              aria-pressed={partKey === p.key}
+              className={clsx(
+                "h-8 shrink-0 rounded-full border px-3 text-[13px] font-medium transition-colors",
+                partKey === p.key
+                  ? "border-transparent bg-this text-this-contrast"
+                  : "border-border text-text-secondary"
+              )}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+        <div
+          className="min-h-0 flex-1 overflow-y-auto rounded-t-[24px] bg-surface px-4 pt-4 lg:rounded-none lg:bg-transparent lg:px-6"
+          style={{ paddingBottom: "calc(var(--safe-bottom) + 20px)" }}
+        >
+          <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.12em] text-text-muted">{part.label}</p>
+          <PartPanel part={part} choice={choice} onPick={(v) => update({ ...choice, [part.key]: v })} />
+          {error && <p className="mt-3 text-sm text-danger">{error}</p>}
+        </div>
       </div>
     </div>
   );
