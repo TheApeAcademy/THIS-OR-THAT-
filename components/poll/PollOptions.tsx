@@ -8,6 +8,8 @@ import { SquircleTile } from "@/components/SquircleTile";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import type { VerdictState } from "@/components/VerdictBadge";
 import type { FeedOptionData, PollLayout } from "@/lib/feedComparisons";
+import type { PostType, TypeMeta } from "@/lib/debateType";
+import { ScalePoll } from "@/components/poll/ScalePoll";
 
 export type ResolvedLayout = "split" | "grid" | "mosaic" | "carousel" | "bars";
 
@@ -52,9 +54,19 @@ type Props = {
   locked?: boolean;
   resultTint?: (optionId: string) => string | undefined;
   className?: string;
+  /** Debate type: Yes/No always splits, Scale draws a 5-point row. */
+  postType?: PostType;
+  typeMeta?: TypeMeta;
+  /** Split only: corner kickers (default THIS / THAT). */
+  kickers?: [string, string];
 };
 
 export function PollOptions(props: Props) {
+  if (props.postType === "scale" && props.options.length === 5) return <ScalePoll {...props} />;
+  if (props.postType === "yes_no" && props.options.length === 2) {
+    const k: [string, string] = props.typeMeta?.variant === "have_you_ever" ? ["GUILTY", "NEVER"] : ["YES", "NO"];
+    return <SplitPoll {...props} kickers={k} />;
+  }
   const resolved = resolveLayout(props.layout, props.options);
   if (resolved === "split") return <SplitPoll {...props} />;
   if (resolved === "carousel") return <CarouselPoll {...props} />;
@@ -103,7 +115,7 @@ function SplitPoll(p: Props) {
           fill
           size="lg"
           radius="var(--ra)"
-          kicker="THIS"
+          kicker={p.kickers?.[0] ?? "THIS"}
           tone={0}
         />
       </div>
@@ -114,7 +126,7 @@ function SplitPoll(p: Props) {
           fill
           size="lg"
           radius="var(--rb)"
-          kicker="THAT"
+          kicker={p.kickers?.[1] ?? "THAT"}
           align="right"
           tone={1}
         />

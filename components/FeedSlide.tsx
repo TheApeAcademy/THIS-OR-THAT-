@@ -22,6 +22,7 @@ import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { VerdictBanner } from "@/components/VerdictBanner";
 import { ShareSheet } from "@/components/ShareSheet";
 import { CallCard } from "@/components/results/CallCard";
+import { typeBadge } from "@/lib/debateType";
 import { PostOptionsMenu } from "@/components/PostOptionsMenu";
 import type { VerdictState } from "@/components/VerdictBadge";
 import { SPRING_SNAPPY } from "@/lib/motion";
@@ -48,7 +49,9 @@ export function FeedSlide({
   const { options, votedOptionId } = comparison;
   const hasVoted = !!votedOptionId;
   // Swipe-to-vote only where the poll actually renders as the split.
-  const isBinary = options.length === 2 && resolveLayout(comparison.pollLayout, options) === "split";
+  const postType = comparison.postType ?? "this_or_that";
+  const isYesNo = postType === "yes_no" && options.length === 2;
+  const isBinary = options.length === 2 && (isYesNo || resolveLayout(comparison.pollLayout, options) === "split");
   const total = options.reduce((sum, o) => sum + o.voteCount, 0);
   const pctFor = (o: FeedOptionData) => (total > 0 ? Math.round((o.voteCount / total) * 100) : 0);
   const verdict = computeVerdict(options);
@@ -131,10 +134,13 @@ export function FeedSlide({
 
   const handlePanEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     if (!isBinary) return;
+    // Yes/No swipes like a dating app: right is Yes. This or That swipes
+    // toward the side you want (left tile = left swipe).
+    const [leftPick, rightPick] = isYesNo ? [options[1].id, options[0].id] : [options[0].id, options[1].id];
     if (info.offset.x < -VOTE_DISTANCE_THRESHOLD || info.velocity.x < -VOTE_VELOCITY_THRESHOLD) {
-      vote(options[0].id);
+      vote(leftPick);
     } else if (info.offset.x > VOTE_DISTANCE_THRESHOLD || info.velocity.x > VOTE_VELOCITY_THRESHOLD) {
-      vote(options[1].id);
+      vote(rightPick);
     } else {
       animate(x, 0, SPRING_SNAPPY);
     }
@@ -202,13 +208,14 @@ export function FeedSlide({
   };
 
   const pill =
-    options.length > 2
+    typeBadge(postType, comparison.typeMeta ?? {}, options.length)?.toLowerCase() ??
+    (options.length > 2
       ? `${options.length} options`
       : comparison.category
         ? `#${comparison.category.replace(/\s*&\s*/g, "&").replace(/\s+/g, "")}`
         : comparison.hashtags[0]
           ? `#${comparison.hashtags[0]}`
-          : null;
+          : null);
   const extraTags = comparison.hashtags.filter((t) => `#${t}`.toLowerCase() !== pill?.toLowerCase());
   const timeLeft = comparison.expiresAt && !expired ? formatTimeLeft(comparison.expiresAt) : null;
   const hasBadges = comparison.verified || comparison.trending || !!comparison.angle || comparison.isSponsored || !!timeLeft;
@@ -301,6 +308,8 @@ export function FeedSlide({
             onVote={vote}
             onDoubleTap={likeViaDoubleTap}
             onZoom={setZoomedImage}
+            postType={postType}
+            typeMeta={comparison.typeMeta}
             swipe={isBinary ? { x, rotate, leftGlow, rightGlow } : undefined}
           />
           <AnimatePresence>

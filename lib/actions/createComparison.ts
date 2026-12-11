@@ -9,7 +9,8 @@ import { attachHashtags } from "@/lib/actions/hashtags";
 import { parseHashtags } from "@/lib/hashtags";
 
 export type ComparisonVisibility = "public" | "followers";
-export type PostType = "this_or_that" | "multi_choice" | "ranked_choice" | "hot_take";
+import { toTypeMeta, type PostType, type TypeMeta } from "@/lib/debateType";
+export type { PostType };
 
 export interface CreateComparisonInput {
   categoryId: string | null;
@@ -29,6 +30,8 @@ export interface CreateComparisonInput {
   angle?: string | null;
   /** Feed layout override (Poll Layouts.dc.html); validated against POLL_LAYOUTS. */
   pollLayout?: string | null;
+  /** Per-type settings (scale ends, "Have you ever" variant). */
+  typeMeta?: TypeMeta;
 }
 
 /** The live debate that already covers this topic (see 0107). */
@@ -232,6 +235,7 @@ async function createComparison(input: CreateComparisonInput): Promise<string> {
       parent_id: parentId,
       angle: parentId ? angle : null,
       poll_layout: toPollLayout(input.pollLayout),
+      type_meta: JSON.parse(JSON.stringify(toTypeMeta(input.typeMeta ?? {}))),
     })
     .select("id")
     .single();

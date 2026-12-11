@@ -12,6 +12,7 @@ import { computeVerdict } from "@/lib/verdict";
 import { formatTimeLeft, isExpired } from "@/lib/countdown";
 import { incrementComparisonViewAction } from "@/lib/actions/viewComparison";
 import type { PollLayout } from "@/lib/pollLayout";
+import type { PostType, TypeMeta } from "@/lib/debateType";
 import type { FeedOptionData } from "@/lib/feedComparisons";
 
 export interface ComparisonOptionData {
@@ -38,6 +39,8 @@ export interface ComparisonCardData {
   sponsorLabel?: string | null;
   pollLayout?: PollLayout;
   category?: string | null;
+  postType?: PostType;
+  typeMeta?: TypeMeta;
 }
 
 interface ComparisonCardProps {
@@ -120,6 +123,8 @@ export function ComparisonCard({ comparison, onVote, variant = "card" }: Compari
           onVote(optionId);
         }}
         height={height}
+        postType={comparison.postType}
+        typeMeta={comparison.typeMeta}
       />
       {hashtags && hashtags.length > 0 && (
         <div className={clsx("mt-3 flex flex-wrap gap-x-2.5 font-mono text-xs font-medium uppercase tracking-[0.06em] text-text-muted", !isDetail && "px-2")}>

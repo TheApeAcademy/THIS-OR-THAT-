@@ -24,6 +24,8 @@ import { StockPhotoPicker } from "@/components/StockPhotoPicker";
 import { CameraIcon, SparkleIcon } from "@/components/ui/icons";
 import { resolveLayout } from "@/components/poll/PollOptions";
 import type { PollLayout } from "@/lib/pollLayout";
+import { Sheet } from "@/components/ui/Sheet";
+import { SCALE_DEFAULT, SCALE_PRESETS, type TypeMeta } from "@/lib/debateType";
 
 interface Category {
   id: string;
@@ -84,12 +86,17 @@ async function uploadClip(file: File): Promise<string> {
 const MIN_OPTIONS = 2;
 const MAX_OPTIONS = 8;
 
-// Poll covers 2-8 options (stored as multi_choice above 2); Duel is its
-// own form. Create.dc.html: Poll · Hot take · Ranked · Duel.
-const POST_TYPES: { value: PostType; label: string; description: string }[] = [
-  { value: "this_or_that", label: "Poll", description: "Pick one - 2 to 8 options." },
-  { value: "hot_take", label: "Hot take", description: "One statement, agree or disagree." },
-  { value: "ranked_choice", label: "Ranked", description: "Voters rank every option." },
+// The type picker (Debate Types.dc.html, section 06): two most-used types
+// one tap away, the rest a row down. "Poll" is This or That with 3+ slots.
+type PickerValue = PostType | "poll" | "duel";
+const TYPE_PICKER: { value: PickerValue; label: string; description: string; glyph: string; top?: boolean }[] = [
+  { value: "this_or_that", label: "This or That", description: "Two sides, photos", glyph: "◧", top: true },
+  { value: "yes_no", label: "Yes / No", description: "One question, one tap", glyph: "✓", top: true },
+  { value: "poll", label: "Poll", description: "3–8 options", glyph: "☰" },
+  { value: "scale", label: "Scale", description: "How much?", glyph: "⋯" },
+  { value: "hot_take", label: "Hot take", description: "Agree or not", glyph: "✺" },
+  { value: "ranked_choice", label: "Ranked", description: "Rank every option", glyph: "≡" },
+  { value: "duel", label: "Duel", description: "You vs a friend", glyph: "⚔" },
 ];
 
 const LAYOUT_CHOICES: { value: PollLayout; label: string; glyph: string; hint: string }[] = [
@@ -165,19 +172,35 @@ export function CreateForm({
   const [aiSuggestion, setAiSuggestion] = useState<string | null>(null);
   const [aiError, setAiError] = useState<string | null>(null);
   const [pollLayout, setPollLayout] = useState<PollLayout>("auto");
+  const [typeSheetOpen, setTypeSheetOpen] = useState(false);
+  const [yesNoLabels, setYesNoLabels] = useState<[string, string]>(["Yes", "No"]);
+  const [renameAnswers, setRenameAnswers] = useState(false);
+  const [haveYouEver, setHaveYouEver] = useState(false);
+  const [scaleEnds, setScaleEnds] = useState(SCALE_DEFAULT);
 
   const selectedCategory = useMemo(() => categories.find((c) => c.id === categoryId), [categories, categoryId]);
   const isTriviaCategory = selectedCategory?.slug === "trivia";
   const isHotTake = postType === "hot_take";
+  const isYesNo = postType === "yes_no";
+  const isScale = postType === "scale";
+  // Types with a fixed answer set: no option editor, no layout, no preview.
+  const fixedAnswers = isHotTake || isYesNo || isScale;
 
   const trimmedLabels = options.map((o) => o.label.trim());
   const allFilled = trimmedLabels.every((l) => l.length > 0);
   const filledLabels = trimmedLabels.filter(Boolean).map((l) => l.toLowerCase());
   const noDuplicates = new Set(filledLabels).size === filledLabels.length;
   const triviaValid = !isTriviaCategory || !isTrivia || (funFact.trim().length > 0 && correctIndex !== null);
+  const yesNoValid =
+    !!yesNoLabels[0].trim() && !!yesNoLabels[1].trim() && yesNoLabels[0].trim().toLowerCase() !== yesNoLabels[1].trim().toLowerCase();
+  const scaleValid = !!scaleEnds.left.trim() && !!scaleEnds.right.trim();
   const canSubmit = isHotTake
     ? hotTakeStatement.trim().length > 0 && !isSubmitting
-    : allFilled && noDuplicates && triviaValid && !isSubmitting;
+    : isYesNo
+      ? prompt.trim().length > 0 && yesNoValid && !isSubmitting
+      : isScale
+        ? prompt.trim().length > 0 && scaleValid && !isSubmitting
+        : allFilled && noDuplicates && triviaValid && !isSubmitting;
 
   const updateOption = (key: string, patch: Partial<OptionDraft>) => {
     setOptions((prev) => prev.map((o) => (o.key === key ? { ...o, ...patch } : o)));
@@ -250,7 +273,11 @@ export function CreateForm({
             { label: "Agree", imageUrl: null },
             { label: "Disagree", imageUrl: null },
           ]
-        : await Promise.all(
+        : isYesNo
+          ? yesNoLabels.map((l) => ({ label: l.trim(), imageUrl: null }))
+          : isScale
+            ? [scaleEnds.left.trim(), "2", "3", "4", scaleEnds.right.trim()].map((label) => ({ label, imageUrl: null }))
+            : await Promise.all(
             options.map(async (o, i) => ({
               label: trimmedLabels[i],
               imageUrl: o.stockImageUrl ?? (o.file ? await uploadImage(o.file) : null),
@@ -264,20 +291,28 @@ export function CreateForm({
       // to catch.
       // eslint-disable-next-line react-hooks/purity
       const expiresAt = expiryMinutes ? new Date(Date.now() + expiryMinutes * 60 * 1000).toISOString() : null;
+      const typeMeta: TypeMeta = isYesNo
+        ? haveYouEver
+          ? { variant: "have_you_ever" }
+          : {}
+        : isScale
+          ? { left: scaleEnds.left.trim(), right: scaleEnds.right.trim() }
+          : {};
       const result = await createComparisonAction({
         categoryId: categoryId || null,
         prompt: isHotTake ? hotTakeStatement.trim() : prompt.trim() || null,
         options: submitOptions,
         funFact: isTriviaCategory && isTrivia ? funFact.trim() : null,
         subject: isTriviaCategory && isTrivia ? subject || null : null,
-        correctOptionIndex: isTriviaCategory && isTrivia ? correctIndex : null,
+        correctOptionIndex: isTriviaCategory && isTrivia && !fixedAnswers ? correctIndex : null,
         expiresAt,
         visibility,
         sensitiveContent,
         isAnonymous,
         postType: postType === "this_or_that" && options.length > 2 ? "multi_choice" : postType,
         angle: duplicate ? angle.trim() || null : null,
-        pollLayout: postType === "ranked_choice" || isHotTake ? "auto" : pollLayout,
+        pollLayout: postType === "ranked_choice" || fixedAnswers ? "auto" : pollLayout,
+        typeMeta,
       });
 
       if (result.error !== undefined && result.duplicate) {
@@ -305,7 +340,24 @@ export function CreateForm({
   const layoutHint =
     (pollLayout === "auto" ? `Auto → ${effectiveLayout}. ` : "") + (LAYOUT_HINTS[effectiveLayout] ?? "");
   const canPreview = canSubmit && !checkingSimilar;
-  const primaryAction = () => (isHotTake ? handleSubmit() : setPreviewOpen(true));
+  const primaryAction = () => (fixedAnswers ? handleSubmit() : setPreviewOpen(true));
+  const pickerValue: PickerValue = mode === "duel" ? "duel" : postType === "this_or_that" && n > 2 ? "poll" : postType;
+  const pickerCurrent = TYPE_PICKER.find((t) => t.value === pickerValue) ?? TYPE_PICKER[0];
+  const chooseType = (v: PickerValue) => {
+    setTypeSheetOpen(false);
+    if (v === "duel") {
+      setMode("duel");
+      return;
+    }
+    setMode("comparison");
+    if (v === "poll") {
+      setPostType("this_or_that");
+      if (options.length < 3) addOption();
+      return;
+    }
+    if (v === "this_or_that" && options.length > 2) setOptions((prev) => prev.slice(0, 2));
+    setPostType(v);
+  };
 
   return (
     <div className="mx-auto max-w-md px-4 pb-8">
@@ -316,35 +368,18 @@ export function CreateForm({
         <button type="button" onClick={() => router.back()} className="tap-scale text-base text-text-secondary">
           Cancel
         </button>
-        <div className="flex gap-0.5 rounded-full bg-surface-raised p-1">
-          {POST_TYPES.map((t) => (
-            <button
-              key={t.value}
-              type="button"
-              title={t.description}
-              onClick={() => {
-                setMode("comparison");
-                setPostType(t.value);
-              }}
-              className={clsx(
-                "tap-scale whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-medium transition-colors",
-                mode === "comparison" && postType === t.value ? "bg-this text-this-contrast" : "text-text-secondary"
-              )}
-            >
-              {t.label}
-            </button>
-          ))}
-          <button
-            type="button"
-            onClick={() => setMode("duel")}
-            className={clsx(
-              "tap-scale whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-medium transition-colors",
-              mode === "duel" ? "bg-this text-this-contrast" : "text-text-secondary"
-            )}
-          >
-            Duel
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setTypeSheetOpen(true)}
+          className="tap-scale flex items-center gap-1.5 rounded-full bg-surface-raised px-3.5 py-2 text-[14px] font-semibold text-text-primary"
+          aria-haspopup="dialog"
+        >
+          <span aria-hidden className="text-text-secondary">{pickerCurrent.glyph}</span>
+          {pickerCurrent.label}
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden className="text-text-secondary">
+            <path d="m6 9 6 6 6-6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
         {mode === "duel" ? (
           <span className="w-[42px]" aria-hidden />
         ) : (
@@ -384,7 +419,7 @@ export function CreateForm({
                 placeholder="Ask something…"
                 maxLength={200}
               />
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className={clsx("mt-3 flex flex-wrap gap-2", (isYesNo || isScale) && "hidden")}>
                 <button
                   type="button"
                   onClick={improveQuestion}
@@ -488,7 +523,117 @@ export function CreateForm({
             </div>
           )}
 
-          {!isHotTake && (
+          {isYesNo && (
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-1 overflow-hidden rounded-[28px]" style={{ height: 150 }}>
+                {[0, 1].map((i) => (
+                  <div
+                    key={i}
+                    className={clsx("flex flex-col justify-end p-4", i === 0 ? "bg-this text-this-contrast" : "bg-accent text-white")}
+                  >
+                    <span className="label-mono opacity-70">{i === 0 ? "Swipe →" : "← Swipe"}</span>
+                    {renameAnswers && !haveYouEver ? (
+                      <input
+                        value={yesNoLabels[i]}
+                        maxLength={24}
+                        aria-label={i === 0 ? "First answer" : "Second answer"}
+                        onChange={(e) => setYesNoLabels((prev) => (i === 0 ? [e.target.value, prev[1]] : [prev[0], e.target.value]))}
+                        className="mt-1 w-full border-b border-current/40 bg-transparent text-[26px] font-semibold tracking-[-0.02em] outline-none"
+                      />
+                    ) : (
+                      <span className="mt-1 text-[26px] font-semibold tracking-[-0.02em]">{yesNoLabels[i]}</span>
+                    )}
+                  </div>
+                ))}
+              </div>
+              <div className="divide-y divide-border overflow-hidden rounded-2xl bg-surface-raised">
+                <label className="flex items-center justify-between gap-3 px-4 py-3.5">
+                  <span>
+                    <span className="block text-[15px] font-medium text-text-primary">&ldquo;Have you ever…&rdquo; style</span>
+                    <span className="block text-[13px] text-text-secondary">Guilty or Never. Answers are never shown on anyone&apos;s profile.</span>
+                  </span>
+                  <Toggle
+                    checked={haveYouEver}
+                    onChange={(v) => {
+                      setHaveYouEver(v);
+                      setYesNoLabels(v ? ["Guilty", "Never"] : ["Yes", "No"]);
+                      if (v && !prompt.trim()) setPrompt("Have you ever ");
+                    }}
+                    label="Have you ever style"
+                  />
+                </label>
+                {!haveYouEver && (
+                  <button
+                    type="button"
+                    onClick={() => setRenameAnswers((v) => !v)}
+                    className="flex w-full items-center justify-between px-4 py-3.5 text-left text-[15px] font-medium text-text-primary"
+                  >
+                    Rename answers
+                    <span className="text-[13px] text-text-secondary">{renameAnswers ? "Done" : `${yesNoLabels[0]} / ${yesNoLabels[1]} ›`}</span>
+                  </button>
+                )}
+              </div>
+              {!yesNoValid && <p className="text-xs text-danger">Both answers need a name, and they can&apos;t match.</p>}
+            </div>
+          )}
+
+          {isScale && (
+            <div className="space-y-3">
+              <p className="label-mono text-text-muted">Scale ends</p>
+              <div className="grid grid-cols-2 gap-2">
+                {(["left", "right"] as const).map((side) => (
+                  <label key={side} className="rounded-2xl bg-surface-raised px-4 py-3">
+                    <span className="label-mono block text-text-muted">{side === "left" ? "Left · 1" : "Right · 5"}</span>
+                    <input
+                      value={scaleEnds[side]}
+                      maxLength={24}
+                      onChange={(e) => setScaleEnds((prev) => ({ ...prev, [side]: e.target.value }))}
+                      className="mt-1 w-full bg-transparent text-[16px] font-semibold text-text-primary outline-none"
+                    />
+                  </label>
+                ))}
+              </div>
+              <p className="label-mono pt-1 text-text-muted">Quick presets</p>
+              <div className="flex flex-wrap gap-2">
+                {[SCALE_DEFAULT, ...SCALE_PRESETS].map((p) => {
+                  const active = p.left === scaleEnds.left && p.right === scaleEnds.right;
+                  return (
+                    <button
+                      key={p.left + p.right}
+                      type="button"
+                      onClick={() => setScaleEnds(p)}
+                      className={clsx(
+                        "tap-scale rounded-full border px-3 py-1.5 text-[13px] font-medium",
+                        active ? "border-accent bg-accent/10 text-accent" : "border-border text-text-secondary"
+                      )}
+                    >
+                      {p.left} ↔ {p.right}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="rounded-[22px] bg-surface-2 px-4 py-4">
+                <p className="label-mono mb-3 text-text-muted">Preview</p>
+                <div className="flex items-center justify-between">
+                  {[58, 50, 44, 50, 58].map((sz, i) => (
+                    <span
+                      key={i}
+                      className="flex items-center justify-center rounded-full border-2 border-border-strong font-mono text-[14px] text-text-secondary"
+                      style={{ width: sz * 0.8, height: sz * 0.8 }}
+                    >
+                      {i + 1}
+                    </span>
+                  ))}
+                </div>
+                <div className="mt-2 flex justify-between text-[12px] font-semibold text-text-primary">
+                  <span>{scaleEnds.left || "…"}</span>
+                  <span>{scaleEnds.right || "…"}</span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {!fixedAnswers && (
             <>
               {postType === "ranked_choice" && (
                 <p className="text-sm text-text-secondary">Voters will rank these options instead of picking just one.</p>
@@ -605,7 +750,7 @@ export function CreateForm({
             </SettingRow>
           </div>
 
-          {isTriviaCategory && !isHotTake && (
+          {isTriviaCategory && !fixedAnswers && (
             <div className="space-y-3 rounded-2xl bg-surface-raised p-4">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-[15px] font-semibold text-text-primary">Make this a trivia question</p>
@@ -678,7 +823,7 @@ export function CreateForm({
               )}
             </p>
             <Button className="shrink-0" disabled={!canPreview} onClick={primaryAction}>
-              {checkingSimilar ? "Checking…" : isSubmitting ? "Posting…" : isHotTake ? "Post" : "Post poll"}
+              {checkingSimilar ? "Checking…" : isSubmitting ? "Posting…" : fixedAnswers ? "Post" : "Post poll"}
             </Button>
           </div>
 
@@ -697,6 +842,26 @@ export function CreateForm({
           )}
         </div>
       )}
+
+      <Sheet open={typeSheetOpen} onClose={() => setTypeSheetOpen(false)}>
+        <div className="px-5 pb-[calc(var(--safe-bottom)+24px)] pt-1">
+          <p className="text-[28px] font-semibold leading-[1.05] tracking-[-0.035em] text-text-primary">
+            What are we <span className="serif-or">arguing</span> about?
+          </p>
+          <p className="label-mono mb-2 mt-5 text-text-muted">Most used</p>
+          <div className="grid grid-cols-2 gap-2">
+            {TYPE_PICKER.filter((t) => t.top).map((t) => (
+              <TypeChoice key={t.value} t={t} active={pickerValue === t.value} big onPick={() => chooseType(t.value)} />
+            ))}
+          </div>
+          <p className="label-mono mb-2 mt-5 text-text-muted">More ways to ask</p>
+          <div className="grid grid-cols-2 gap-2">
+            {TYPE_PICKER.filter((t) => !t.top).map((t) => (
+              <TypeChoice key={t.value} t={t} active={pickerValue === t.value} onPick={() => chooseType(t.value)} />
+            ))}
+          </div>
+        </div>
+      </Sheet>
     </div>
   );
 }
@@ -929,5 +1094,45 @@ function OptionField({
         onPick={(url) => onStockImageUrl(url)}
       />
     </div>
+  );
+}
+
+
+function TypeChoice({
+  t,
+  active,
+  big = false,
+  onPick,
+}: {
+  t: { label: string; description: string; glyph: string };
+  active: boolean;
+  big?: boolean;
+  onPick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onPick}
+      className={clsx(
+        "tap-scale flex items-center gap-3 rounded-[20px] border p-3.5 text-left transition-colors",
+        active ? "border-accent bg-accent/10" : "border-border bg-surface-raised",
+        big && "flex-col items-start py-4"
+      )}
+    >
+      <span
+        aria-hidden
+        className={clsx(
+          "flex shrink-0 items-center justify-center rounded-full font-semibold",
+          big ? "h-10 w-10 text-[18px]" : "h-8 w-8 text-[15px]",
+          active ? "bg-accent text-white" : "bg-surface-2 text-text-primary"
+        )}
+      >
+        {t.glyph}
+      </span>
+      <span className="min-w-0">
+        <span className="block text-[15px] font-semibold text-text-primary">{t.label}</span>
+        <span className="block text-[12.5px] text-text-secondary">{t.description}</span>
+      </span>
+    </button>
   );
 }

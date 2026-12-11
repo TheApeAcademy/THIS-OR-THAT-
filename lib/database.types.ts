@@ -944,6 +944,7 @@ export type Database = {
           subject: string | null
           topic_key: string | null
           trending_since: string | null
+          type_meta: NonNullable<Json>
           verified_at: string | null
           view_count: number
           visibility: string
@@ -984,6 +985,7 @@ export type Database = {
           subject?: string | null
           topic_key?: string | null
           trending_since?: string | null
+          type_meta?: NonNullable<Json>
           verified_at?: string | null
           view_count?: number
           visibility?: string
@@ -1023,6 +1025,7 @@ export type Database = {
           subject?: string | null
           topic_key?: string | null
           trending_since?: string | null
+          type_meta?: NonNullable<Json>
           verified_at?: string | null
           view_count?: number
           visibility?: string

@@ -68,9 +68,13 @@ export interface FeedComparisonData {
   pollLayout: PollLayout;
   /** Category label for the mono pill on the card ("TRAVEL"). */
   category: string | null;
+  /** Debate type and its settings (lib/debateType.ts). */
+  postType?: PostType;
+  typeMeta?: TypeMeta;
 }
 
 import { toPollLayout, type PollLayout } from "@/lib/pollLayout";
+import { toPostType, toTypeMeta, type PostType, type TypeMeta } from "@/lib/debateType";
 export { toPollLayout, type PollLayout };
 
 export interface RawFeedComparison {
@@ -94,6 +98,8 @@ export interface RawFeedComparison {
   trending_since?: string | null;
   angle?: string | null;
   poll_layout?: string | null;
+  post_type?: string | null;
+  type_meta?: unknown;
   category?: { label: string } | null;
   creator: {
     id: string;
@@ -179,5 +185,7 @@ export function toFeedComparisonData(
     commentsLocked: raw.comments_locked ?? false,
     pollLayout: toPollLayout(raw.poll_layout),
     category: raw.category?.label ?? null,
+    postType: toPostType(raw.post_type),
+    typeMeta: toTypeMeta(raw.type_meta),
   };
 }
