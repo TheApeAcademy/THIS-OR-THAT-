@@ -12,7 +12,7 @@ import { computeVerdict } from "@/lib/verdict";
 import { formatTimeLeft, isExpired } from "@/lib/countdown";
 import { incrementComparisonViewAction } from "@/lib/actions/viewComparison";
 import type { PollLayout } from "@/lib/pollLayout";
-import type { PostType, TypeMeta } from "@/lib/debateType";
+import type { PostType, PredictionState, TypeMeta } from "@/lib/debateType";
 import type { FeedOptionData } from "@/lib/feedComparisons";
 
 export interface ComparisonOptionData {
@@ -41,6 +41,7 @@ export interface ComparisonCardData {
   category?: string | null;
   postType?: PostType;
   typeMeta?: TypeMeta;
+  prediction?: PredictionState;
 }
 
 interface ComparisonCardProps {
@@ -98,7 +99,7 @@ export function ComparisonCard({ comparison, onVote, variant = "card" }: Compari
           {timeLeft && !expired && <span className="tag-pill !border-danger/40 !text-danger">Ends {timeLeft.replace(/ left$/, "")}</span>}
         </div>
       )}
-      {expiresAt && expired && (
+      {expiresAt && expired && comparison.postType !== "prediction" && (
         <div className={clsx("mt-3", !isDetail && "px-2")}>
           <VerdictBanner comparisonId={id} options={options} />
         </div>

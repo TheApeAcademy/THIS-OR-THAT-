@@ -20,6 +20,7 @@ type NotificationType =
   | "card_view"
   | "debate_result"
   | "debate_result_creator"
+  | "prediction_settle"
   | "debate_verified"
   | "content_removed"
   | "duel_challenge_received"
@@ -40,12 +41,12 @@ interface NotificationRow {
 const FILTERS = {
   all: { label: "All", types: null },
   replies: { label: "Replies", types: ["comment_comparison", "comment_card", "reply_comment", "mention"] },
-  results: { label: "Results", types: ["debate_result", "debate_result_creator", "debate_verified"] },
+  results: { label: "Results", types: ["debate_result", "debate_result_creator", "prediction_settle", "debate_verified"] },
   duels: { label: "Duels", types: ["duel_challenge_received", "duel_challenge_accepted", "duel_challenge_declined"] },
 } as const;
 type FilterKey = keyof typeof FILTERS;
 
-const SYSTEM_TYPES: NotificationType[] = ["debate_result", "debate_result_creator", "debate_verified", "content_removed"];
+const SYSTEM_TYPES: NotificationType[] = ["debate_result", "debate_result_creator", "prediction_settle", "debate_verified", "content_removed"];
 
 export default async function NotificationsPage({ searchParams }: { searchParams: Promise<{ f?: string }> }) {
   const { f } = await searchParams;
@@ -162,6 +163,8 @@ export default async function NotificationsPage({ searchParams }: { searchParams
         return `${who} viewed your card`;
       case "debate_result":
         return "The results are in on a debate you voted on";
+      case "prediction_settle":
+        return "Picks are locked 🔒 Settle what actually happened";
       case "debate_result_creator":
         return "Results are in 🏁 on your debate";
       case "content_removed":

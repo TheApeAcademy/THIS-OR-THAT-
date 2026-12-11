@@ -1,5 +1,6 @@
 "use client";
 
+import { PredictionStatus } from "@/components/results/PredictionStatus";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { ComparisonCard, type ComparisonCardData } from "@/components/ComparisonCard";
@@ -64,6 +65,8 @@ interface ComparisonDetailProps {
   editDeadline?: number | null;
   /** Attribution for stock/Wikimedia photos (their licences require it). */
   photoCredits?: string[];
+  /** Viewer posted this (settles predictions). */
+  isOwner?: boolean;
 }
 
 export function ComparisonDetail({
@@ -95,6 +98,7 @@ export function ComparisonDetail({
   rankedResults = [],
   editDeadline = null,
   photoCredits = [],
+  isOwner = false,
 }: ComparisonDetailProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -209,6 +213,17 @@ export function ComparisonDetail({
           deadline={editDeadline}
           prompt={cardData.prompt ?? ""}
           options={cardData.options.map((o) => ({ id: o.id, label: o.label }))}
+        />
+      )}
+
+      {cardData.prediction && (
+        <PredictionStatus
+          comparisonId={comparisonId}
+          expiresAt={cardData.expiresAt ?? null}
+          prediction={cardData.prediction}
+          options={liveCardData.options}
+          votedOptionId={cardData.votedOptionId ?? null}
+          isOwner={isOwner}
         />
       )}
 

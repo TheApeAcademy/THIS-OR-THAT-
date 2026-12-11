@@ -45,7 +45,18 @@ function endsAt(total: number): string {
   return `${end.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })} at ${time}`;
 }
 
-export function DurationPicker({ minutes, onChange }: { minutes: number | null; onChange: (m: number | null) => void }) {
+export function DurationPicker({
+  minutes,
+  onChange,
+  label = "Time limit",
+  allowNoLimit = true,
+}: {
+  minutes: number | null;
+  onChange: (m: number | null) => void;
+  label?: string;
+  /** Predictions must lock at a set time. */
+  allowNoLimit?: boolean;
+}) {
   const { d, h, m } = split(minutes ?? 60);
   const set = (nd: number, nh: number, nm: number) => {
     const total = Math.min(MAX_MINUTES, nd * 1440 + nh * 60 + nm);
@@ -55,9 +66,9 @@ export function DurationPicker({ minutes, onChange }: { minutes: number | null; 
 
   return (
     <div>
-      <p className="section-label mb-2.5">Time limit</p>
+      <p className="section-label mb-2.5">{label}</p>
       <div className="flex flex-wrap gap-2">
-        {PRESETS.map((p) => (
+        {PRESETS.filter((p) => allowNoLimit || p.minutes !== null).map((p) => (
           <button
             key={p.label}
             type="button"

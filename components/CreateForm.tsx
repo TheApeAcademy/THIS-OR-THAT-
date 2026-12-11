@@ -94,6 +94,7 @@ const TYPE_PICKER: { value: PickerValue; label: string; description: string; gly
   { value: "yes_no", label: "Yes / No", description: "One question, one tap", glyph: "✓", top: true },
   { value: "poll", label: "Poll", description: "3–8 options", glyph: "☰" },
   { value: "scale", label: "Scale", description: "How much?", glyph: "⋯" },
+  { value: "prediction", label: "Predict", description: "Call it early", glyph: "◔" },
   { value: "hot_take", label: "Hot take", description: "Agree or not", glyph: "✺" },
   { value: "ranked_choice", label: "Ranked", description: "Rank every option", glyph: "≡" },
   { value: "duel", label: "Duel", description: "You vs a friend", glyph: "⚔" },
@@ -200,7 +201,9 @@ export function CreateForm({
       ? prompt.trim().length > 0 && yesNoValid && !isSubmitting
       : isScale
         ? prompt.trim().length > 0 && scaleValid && !isSubmitting
-        : allFilled && noDuplicates && triviaValid && !isSubmitting;
+        : postType === "prediction" && !expiryMinutes
+          ? false
+          : allFilled && noDuplicates && triviaValid && !isSubmitting;
 
   const updateOption = (key: string, patch: Partial<OptionDraft>) => {
     setOptions((prev) => prev.map((o) => (o.key === key ? { ...o, ...patch } : o)));
@@ -356,6 +359,7 @@ export function CreateForm({
       return;
     }
     if (v === "this_or_that" && options.length > 2) setOptions((prev) => prev.slice(0, 2));
+    if (v === "prediction" && expiryMinutes === null) setExpiryMinutes(24 * 60);
     setPostType(v);
   };
 
@@ -700,7 +704,17 @@ export function CreateForm({
                 </div>
               )}
 
-              <DurationPicker minutes={expiryMinutes} onChange={setExpiryMinutes} />
+              <DurationPicker
+                minutes={expiryMinutes}
+                onChange={setExpiryMinutes}
+                label={postType === "prediction" ? "Picks lock in" : "Time limit"}
+                allowNoLimit={postType !== "prediction"}
+              />
+              {postType === "prediction" && (
+                <p className="mt-2 text-[12.5px] text-text-secondary">
+                  Set it to lock before it happens (kickoff, the award show). Afterwards you settle the result and right pickers earn points.
+                </p>
+              )}
 
               {categories.length > 0 && (
                 <label className="flex h-[52px] items-center justify-between gap-3 rounded-2xl bg-surface-raised px-4">

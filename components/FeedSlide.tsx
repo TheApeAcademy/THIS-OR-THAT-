@@ -23,6 +23,7 @@ import { VerdictBanner } from "@/components/VerdictBanner";
 import { ShareSheet } from "@/components/ShareSheet";
 import { CallCard } from "@/components/results/CallCard";
 import { typeBadge } from "@/lib/debateType";
+import { PredictionStatus } from "@/components/results/PredictionStatus";
 import { PostOptionsMenu } from "@/components/PostOptionsMenu";
 import type { VerdictState } from "@/components/VerdictBadge";
 import { SPRING_SNAPPY } from "@/lib/motion";
@@ -114,7 +115,8 @@ export function FeedSlide({
     }
     buzz(18);
     animate(x, 0, SPRING_SNAPPY);
-    if (!votedOptionId && comparison.expiresAt && !expired && options.length <= 4) setCallOpen(true);
+    // A prediction pick already is a call; no second guess on top.
+    if (!votedOptionId && comparison.expiresAt && !expired && options.length <= 4 && postType !== "prediction") setCallOpen(true);
     onVote(optionId);
   };
 
@@ -218,7 +220,8 @@ export function FeedSlide({
           : null);
   const extraTags = comparison.hashtags.filter((t) => `#${t}`.toLowerCase() !== pill?.toLowerCase());
   const timeLeft = comparison.expiresAt && !expired ? formatTimeLeft(comparison.expiresAt) : null;
-  const hasBadges = comparison.verified || comparison.trending || !!comparison.angle || comparison.isSponsored || !!timeLeft;
+  const hasBadges =
+    comparison.verified || comparison.trending || !!comparison.angle || comparison.isSponsored || (!!timeLeft && postType !== "prediction");
   const openDetail = () => router.push(`/comparison/${comparison.id}`);
   const votedLabel = options.find((o) => o.id === votedOptionId)?.label;
 
@@ -280,13 +283,28 @@ export function FeedSlide({
             {comparison.isSponsored && (
               <span className="tag-pill">Sponsored{comparison.sponsorLabel ? ` · ${comparison.sponsorLabel}` : ""}</span>
             )}
-            {timeLeft && <span className="tag-pill !border-danger/40 !text-danger">Ends {timeLeft.replace(/ left$/, "")}</span>}
+            {timeLeft && postType !== "prediction" && (
+              <span className="tag-pill !border-danger/40 !text-danger">Ends {timeLeft.replace(/ left$/, "")}</span>
+            )}
           </div>
         )}
-        {comparison.expiresAt && expired && (
-          <div className="mt-3 px-5">
-            <VerdictBanner comparisonId={comparison.id} options={options} />
-          </div>
+        {comparison.prediction ? (
+          <PredictionStatus
+            className="mx-5 mt-3"
+            comparisonId={comparison.id}
+            expiresAt={comparison.expiresAt}
+            prediction={comparison.prediction}
+            options={options}
+            votedOptionId={votedOptionId}
+            isOwner={isOwnPost}
+          />
+        ) : (
+          comparison.expiresAt &&
+          expired && (
+            <div className="mt-3 px-5">
+              <VerdictBanner comparisonId={comparison.id} options={options} />
+            </div>
+          )
         )}
 
         <PollTitle

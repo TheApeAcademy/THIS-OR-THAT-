@@ -24,6 +24,7 @@ function textFor(type: string, who: string): string | null {
     case "mention": return `${who} mentioned you`;
     case "debate_result": return "The results are in on a debate you voted on";
     case "debate_result_creator": return "Results are in 🏁";
+    case "prediction_settle": return "Picks are locked 🔒 What actually happened?";
     case "content_removed": return "We removed one of your comments";
     case "debate_verified": return "Your debate blew up and got verified ✓";
     case "duel_challenge_received": return `${who} challenged you to a duel ⚔️`;
@@ -42,12 +43,12 @@ function fmt(n: number): string {
 async function resultText(admin: Admin, userId: string, comparisonId: string) {
   const { data: r } = await admin
     .from("result_reveals")
-    .select("kind, my_option_id, called_option_id, winner_option_id, my_pct, winner_pct, total_votes, streak")
+    .select("kind, my_option_id, called_option_id, winner_option_id, my_pct, winner_pct, total_votes, streak, points")
     .eq("user_id", userId)
     .eq("comparison_id", comparisonId)
     .maybeSingle<{
       kind: string; my_option_id: string | null; called_option_id: string | null; winner_option_id: string | null;
-      my_pct: number | null; winner_pct: number | null; total_votes: number; streak: number | null;
+      my_pct: number | null; winner_pct: number | null; total_votes: number; streak: number | null; points: number | null;
     }>();
   if (!r) return null;
   const { data: opts } = await admin.from("comparison_options").select("id, label").eq("comparison_id", comparisonId);
@@ -68,6 +69,15 @@ async function resultText(admin: Admin, userId: string, comparisonId: string) {
       return { title: `You're with the ${r.my_pct}%`, body: `${q} is closed. ${winner} wins with ${fmt(r.total_votes)} votes.` };
     case "tie":
       return { title: "Dead heat 🤝", body: `${q} ended level after ${fmt(r.total_votes)} votes.` };
+    case "predicted":
+      return {
+        title: `Called it ✅ +${r.points ?? 100} pts`,
+        body: `${winner} happened.${(r.winner_pct ?? 100) < 30 ? ` Only ${r.winner_pct}% saw it coming.` : ""}${streak}`,
+      };
+    case "mispredicted":
+      return { title: `${winner} happened`, body: `${q} is settled. Your streak resets. Call the next one.` };
+    case "void":
+      return { title: "Prediction voided", body: `${q} didn't happen, so nobody wins or loses points.` };
     case "creator":
       return {
         title: "Results are in 🏁",

@@ -19,8 +19,9 @@ export async function makeCallAction(comparisonId: string, optionId: string): Pr
 export interface RevealData {
   id: string;
   comparisonId: string;
-  kind: "called" | "missed" | "majority" | "minority" | "tie" | "creator";
+  kind: "called" | "missed" | "majority" | "minority" | "tie" | "creator" | "predicted" | "mispredicted" | "void";
   heading: string;
+  points: number | null;
   myLabel: string | null;
   calledLabel: string | null;
   winnerLabel: string | null;
@@ -46,6 +47,7 @@ interface RevealRow {
   winner_pct: number | null;
   total_votes: number;
   streak: number | null;
+  points: number | null;
   comparisons: { prompt: string | null; comparison_options: { id: string; side: string; label: string; vote_count: number }[] } | null;
 }
 
@@ -60,7 +62,7 @@ export async function getUnseenRevealsAction(): Promise<RevealData[]> {
   const { data } = await supabase
     .from("result_reveals")
     .select(
-      "id, comparison_id, kind, my_option_id, called_option_id, winner_option_id, my_pct, winner_pct, total_votes, streak, comparisons(prompt, comparison_options!comparison_options_comparison_id_fkey(id, side, label, vote_count))"
+      "id, comparison_id, kind, my_option_id, called_option_id, winner_option_id, my_pct, winner_pct, total_votes, streak, points, comparisons(prompt, comparison_options!comparison_options_comparison_id_fkey(id, side, label, vote_count))"
     )
     .eq("user_id", user.id)
     .is("seen_at", null)
@@ -95,6 +97,7 @@ export async function getUnseenRevealsAction(): Promise<RevealData[]> {
       winnerPct: r.winner_pct,
       totalVotes: r.total_votes,
       streak: r.streak,
+      points: r.points,
       options: opts.map((o) => ({ id: o.id, label: o.label, pct: total > 0 ? Math.round((o.vote_count / total) * 100) : 0 })),
       underdogPct,
       callRate,

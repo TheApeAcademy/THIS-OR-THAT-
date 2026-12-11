@@ -71,10 +71,11 @@ export interface FeedComparisonData {
   /** Debate type and its settings (lib/debateType.ts). */
   postType?: PostType;
   typeMeta?: TypeMeta;
+  prediction?: PredictionState;
 }
 
 import { toPollLayout, type PollLayout } from "@/lib/pollLayout";
-import { toPostType, toTypeMeta, type PostType, type TypeMeta } from "@/lib/debateType";
+import { toPostType, toTypeMeta, toPredictionState, type PostType, type PredictionState, type TypeMeta } from "@/lib/debateType";
 export { toPollLayout, type PollLayout };
 
 export interface RawFeedComparison {
@@ -100,6 +101,9 @@ export interface RawFeedComparison {
   poll_layout?: string | null;
   post_type?: string | null;
   type_meta?: unknown;
+  settled_at?: string | null;
+  result_void?: boolean | null;
+  correct_side?: string | null;
   category?: { label: string } | null;
   creator: {
     id: string;
@@ -187,5 +191,6 @@ export function toFeedComparisonData(
     category: raw.category?.label ?? null,
     postType: toPostType(raw.post_type),
     typeMeta: toTypeMeta(raw.type_meta),
+    prediction: toPredictionState(toPostType(raw.post_type), raw, raw.comparison_options),
   };
 }

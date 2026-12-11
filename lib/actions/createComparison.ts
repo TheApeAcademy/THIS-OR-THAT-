@@ -167,6 +167,7 @@ async function createComparison(input: CreateComparisonInput): Promise<string> {
   const textBlocked = await checkTextAllowed(supabase, [prompt, ...labels]);
   if (textBlocked) throw new Error(textBlocked);
 
+  if (input.postType === "prediction" && !input.expiresAt) throw new Error("A prediction needs a time when picks lock.");
   let expiresAt: string | null = null;
   if (input.expiresAt) {
     const parsed = new Date(input.expiresAt);

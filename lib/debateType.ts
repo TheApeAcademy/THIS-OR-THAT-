@@ -128,3 +128,23 @@ export function scaleAverage(counts: number[]): number | null {
   if (!total) return null;
   return Math.round((counts.reduce((s, c, i) => s + c * (i + 1), 0) / total) * 10) / 10;
 }
+
+/** Prediction lifecycle (0116): open until expires_at, then locked until the creator settles. */
+export interface PredictionState {
+  settledAt: string | null;
+  void: boolean;
+  resultOptionId: string | null;
+}
+
+export function toPredictionState(
+  postType: PostType,
+  raw: { settled_at?: string | null; result_void?: boolean | null; correct_side?: string | null },
+  options: { id: string; side: string }[]
+): PredictionState | undefined {
+  if (postType !== "prediction") return undefined;
+  return {
+    settledAt: raw.settled_at ?? null,
+    void: !!raw.result_void,
+    resultOptionId: raw.correct_side ? (options.find((o) => o.side === raw.correct_side)?.id ?? null) : null,
+  };
+}

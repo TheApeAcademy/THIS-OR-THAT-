@@ -42,7 +42,7 @@ export function ResultReveal({ initial }: { initial?: RevealData[] }) {
 
   useEffect(() => {
     if (!current) return;
-    buzz(current.kind === "called" ? [20, 40, 30] : 18);
+    buzz(current.kind === "called" || current.kind === "predicted" ? [20, 40, 30] : 18);
   }, [current]);
 
   const open = !!current;
@@ -72,7 +72,7 @@ export function ResultReveal({ initial }: { initial?: RevealData[] }) {
           aria-modal="true"
           aria-label="Results"
         >
-          {current.kind === "called" && <Confetti />}
+          {(current.kind === "called" || current.kind === "predicted") && <Confetti />}
           <RevealBody r={current} onShare={() => setShareOpen(true)} onClose={next} more={queue.length - 1} />
           <ShareSheet
             open={shareOpen}
@@ -84,7 +84,7 @@ export function ResultReveal({ initial }: { initial?: RevealData[] }) {
             loggedIn
             onRequireLogin={() => {}}
             pickOptionId={current.kind === "creator" ? null : current.myOptionId}
-            mood={current.kind === "called" ? "called" : current.kind === "minority" ? "team" : null}
+            mood={current.kind === "called" || current.kind === "predicted" ? "called" : current.kind === "minority" ? "team" : null}
             caption={shareCaption(current)}
           />
         </motion.div>
@@ -94,6 +94,7 @@ export function ResultReveal({ initial }: { initial?: RevealData[] }) {
 }
 
 function shareCaption(r: RevealData): string {
+  if (r.kind === "predicted") return `Called it before it happened ✅ ${r.heading}\nCall the next one 👇`;
   if (r.kind === "called") return `Called it ✅ ${r.heading}\nThink you can call the next one? 👇`;
   if (r.kind === "minority") return `Team ${r.myPct}% and proud. ${r.heading}\nWhich side are you on? 👇`;
   return `${r.heading}\nThe results are in 👇`;
@@ -128,6 +129,16 @@ function copy(r: RevealData): { kicker: string; title: string; sub: string } {
       };
     case "tie":
       return { kicker: "Results are in", title: "Dead heat 🤝", sub: "Nobody could split it. Read how both sides argued it." };
+    case "predicted":
+      return {
+        kicker: `Called it ✅ +${r.points ?? 100} pts`,
+        title: "You saw it coming",
+        sub: `${w} happened.${(r.winnerPct ?? 100) < 30 ? ` Only ${r.winnerPct}% called it.` : ""}${r.streak && r.streak > 1 ? ` ${r.streak} right in a row.` : ""}`,
+      };
+    case "mispredicted":
+      return { kicker: "Prediction settled", title: `${w} happened`, sub: `You went with ${r.myLabel ?? "the other side"}. Streak resets. Call the next one.` };
+    case "void":
+      return { kicker: "Prediction voided", title: "It didn't happen", sub: "Nobody wins or loses points on this one." };
     case "creator":
       return {
         kicker: "Your debate is settled",
@@ -141,7 +152,7 @@ function RevealBody({ r, onShare, onClose, more }: { r: RevealData; onShare: () 
   const c = copy(r);
   const winnerPct = r.winnerPct ?? 0;
   const winnerId = r.options.find((o) => o.label === r.winnerLabel)?.id;
-  const shareLabel = r.kind === "called" ? "Share my win" : r.kind === "minority" ? "Rep my side" : "Share the result";
+  const shareLabel = r.kind === "called" || r.kind === "predicted" ? "Share my win" : r.kind === "minority" ? "Rep my side" : "Share the result";
 
   return (
     <div className="mx-auto flex min-h-full w-full max-w-[460px] flex-col px-6 pb-[max(env(safe-area-inset-bottom),24px)] pt-[max(env(safe-area-inset-top),20px)]">
@@ -160,7 +171,7 @@ function RevealBody({ r, onShare, onClose, more }: { r: RevealData; onShare: () 
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className={`mt-8 font-mono text-[12px] font-medium uppercase tracking-[0.16em] ${r.kind === "called" ? "text-[#34d399]" : "text-[#2f7bff]"}`}
+        className={`mt-8 font-mono text-[12px] font-medium uppercase tracking-[0.16em] ${r.kind === "called" || r.kind === "predicted" ? "text-[#34d399]" : "text-[#2f7bff]"}`}
       >
         {c.kicker}
       </motion.p>
@@ -243,6 +254,10 @@ function Stats({ r, winnerPct }: { r: RevealData; winnerPct: number }) {
         </p>
       </div>
     );
+  } else if (r.kind === "predicted") {
+    tiles.push({ k: "Points", v: `+${r.points ?? 100}` });
+    tiles.push({ k: "Streak", v: `${r.streak ?? 1}🔥` });
+    tiles.push({ k: "Crowd", v: `${winnerPct}%` });
   } else if (r.kind === "missed" && r.callRate != null) {
     tiles.push({ k: "Hit rate", v: `${r.callRate}%` });
     tiles.push({ k: "Streak", v: "0" });

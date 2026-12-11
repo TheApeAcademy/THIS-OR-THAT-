@@ -938,7 +938,9 @@ export type Database = {
           prompt: string | null
           rematch_of_id: string | null
           repost_count: number
+          result_void: boolean
           sensitive_content: boolean
+          settled_at: string | null
           sponsor_label: string | null
           status: string
           subject: string | null
@@ -979,7 +981,9 @@ export type Database = {
           prompt?: string | null
           rematch_of_id?: string | null
           repost_count?: number
+          result_void?: boolean
           sensitive_content?: boolean
+          settled_at?: string | null
           sponsor_label?: string | null
           status?: string
           subject?: string | null
@@ -1019,7 +1023,9 @@ export type Database = {
           prompt?: string | null
           rematch_of_id?: string | null
           repost_count?: number
+          result_void?: boolean
           sensitive_content?: boolean
+          settled_at?: string | null
           sponsor_label?: string | null
           status?: string
           subject?: string | null
@@ -2008,6 +2014,40 @@ export type Database = {
           },
         ]
       }
+      prediction_reports: {
+        Row: {
+          comparison_id: string
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          comparison_id: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          comparison_id?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prediction_reports_comparison_id_fkey"
+            columns: ["comparison_id"]
+            isOneToOne: false
+            referencedRelation: "comparisons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prediction_reports_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       predictions: {
         Row: {
           comparison_id: string
@@ -2235,6 +2275,11 @@ export type Database = {
           onboarding_completed_at: string | null
           play_best_streak: number
           play_streak: number
+          predict_best_streak: number
+          predict_correct: number
+          predict_points: number
+          predict_streak: number
+          predict_total: number
           preference_visibility: string
           pro_expires_at: string | null
           profile_photo_url: string | null
@@ -2300,6 +2345,11 @@ export type Database = {
           onboarding_completed_at?: string | null
           play_best_streak?: number
           play_streak?: number
+          predict_best_streak?: number
+          predict_correct?: number
+          predict_points?: number
+          predict_streak?: number
+          predict_total?: number
           preference_visibility?: string
           pro_expires_at?: string | null
           profile_photo_url?: string | null
@@ -2364,6 +2414,11 @@ export type Database = {
           onboarding_completed_at?: string | null
           play_best_streak?: number
           play_streak?: number
+          predict_best_streak?: number
+          predict_correct?: number
+          predict_points?: number
+          predict_streak?: number
+          predict_total?: number
           preference_visibility?: string
           pro_expires_at?: string | null
           profile_photo_url?: string | null
@@ -2527,6 +2582,7 @@ export type Database = {
           kind: string
           my_option_id: string | null
           my_pct: number | null
+          points: number | null
           seen_at: string | null
           streak: number | null
           total_votes: number
@@ -2543,6 +2599,7 @@ export type Database = {
           kind: string
           my_option_id?: string | null
           my_pct?: number | null
+          points?: number | null
           seen_at?: string | null
           streak?: number | null
           total_votes?: number
@@ -2558,6 +2615,7 @@ export type Database = {
           kind?: string
           my_option_id?: string | null
           my_pct?: number | null
+          points?: number | null
           seen_at?: string | null
           streak?: number | null
           total_votes?: number
@@ -3347,6 +3405,19 @@ export type Database = {
       normalize_topic_text: { Args: { p: string }; Returns: string }
       owns_comparison: { Args: { p_comparison_id: string }; Returns: boolean }
       photo_queue: { Args: { p_limit?: number }; Returns: string[] }
+      prediction_leaderboard: {
+        Args: { p_limit?: number }
+        Returns: {
+          accuracy: number
+          avatar_url: string
+          points: number
+          streak: number
+          total: number
+          user_id: string
+          username: string
+        }[]
+      }
+      prediction_report_count: { Args: { p_id: string }; Returns: number }
       recent_comment_count: { Args: { p_user_id: string }; Returns: number }
       recent_comparison_count: {
         Args: Record<PropertyKey, never>
@@ -3389,6 +3460,10 @@ export type Database = {
       }
       set_vote_privacy: {
         Args: { p_comparison_id: string; p_private: boolean }
+        Returns: undefined
+      }
+      settle_prediction: {
+        Args: { p_id: string; p_option_id: string }
         Returns: undefined
       }
       show_limit: { Args: Record<PropertyKey, never>; Returns: number }
