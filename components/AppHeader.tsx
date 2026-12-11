@@ -14,7 +14,7 @@ export const APP_HEADER_HEIGHT = 56;
 
 // Only the tab destinations carry the logo header; inner pages (a poll,
 // a topic, settings...) get their own back-chevron bar per Inner Pages.dc.html.
-const HEADER_ROUTES = ["/home", "/discover", "/play", "/notifications", "/profile", "/groups", "/duels"];
+const HEADER_ROUTES = ["/home", "/discover", "/play", "/notifications", "/groups", "/duels"];
 // Pages that draw their own top bar (poll detail, Create's Back/Post row).
 const BARE_ROUTES = ["/comparison/", "/create"];
 export const BACK_BAR_HEIGHT = 48;
@@ -23,7 +23,7 @@ export type HeaderMode = "tab" | "back" | "bare";
 export function useHeaderMode(): HeaderMode {
   const pathname = usePathname() ?? "";
   if (HEADER_ROUTES.includes(pathname)) return "tab";
-  if (BARE_ROUTES.some((r) => pathname.startsWith(r))) return "bare";
+  if (pathname === "/profile" || BARE_ROUTES.some((r) => pathname.startsWith(r))) return "bare";
   return "back";
 }
 export function useShowsAppHeader() {

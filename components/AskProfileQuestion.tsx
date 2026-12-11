@@ -45,15 +45,15 @@ export function AskProfileQuestion() {
   };
 
   return (
-    <div className="space-y-3 rounded-xl border border-border bg-surface-raised p-4">
-      <p className="text-sm font-semibold text-text-secondary">Ask your profile anything</p>
+    <div className="space-y-2.5 rounded-[20px] bg-surface-raised p-4">
+      <p className="label-mono text-text-muted">Ask your profile anything</p>
       <input
         value={question}
         onChange={(e) => setQuestion(e.target.value)}
         onKeyDown={(e) => e.key === "Enter" && ask()}
         placeholder="e.g. Am I more into cars or tech?"
         maxLength={300}
-        className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text-primary outline-none focus:border-accent"
+        className="h-11 w-full rounded-full border border-border bg-surface px-4 text-sm text-text-primary outline-none placeholder:text-text-muted focus:border-accent"
       />
       {answer && <p className="text-sm leading-relaxed text-text-primary">{answer}</p>}
       {note && <p className="text-sm text-text-secondary">{note}</p>}

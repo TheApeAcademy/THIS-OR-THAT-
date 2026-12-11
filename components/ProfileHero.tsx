@@ -1,9 +1,10 @@
 "use client";
 
+import { formatCount } from "@/lib/formatCount";
+
 import { useEffect, useState, useTransition } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { clsx } from "clsx";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/Button";
 import { UpgradeProButton } from "@/components/UpgradeProButton";
@@ -142,70 +143,82 @@ export function ProfileHero({
 
   return (
     <div className="space-y-3">
-      <div
-        className="relative flex flex-col items-center gap-3 overflow-hidden rounded-2xl p-6 text-center"
-        style={{ background: "linear-gradient(180deg, var(--accent) 0%, var(--accent-2) 100%)" }}
-      >
-        <ProfilePhotoUpload username={username} photoUrl={photoUrl} size={104} />
-
-        <div>
-          <p className="flex items-center gap-1.5 text-xl font-semibold text-white">
+      <div className="relative flex items-center gap-3.5">
+        <ProfilePhotoUpload username={username} photoUrl={photoUrl} size={56} />
+        <div className="min-w-0 flex-1">
+          <p className="flex items-center gap-1.5 truncate text-[17px] font-semibold text-text-primary">
             {displayName || username}
             {verificationType !== "none" && <VerifiedBadge type={verificationType} />}
           </p>
-          <div className="flex items-center justify-center gap-1.5">
-            <p className="text-sm font-medium text-white/70">@{username}</p>
+          <div className="flex items-center gap-1.5">
+            <p className="text-sm text-text-muted">@{username}</p>
             <ZodiacChip birthdate={birthdate} />
           </div>
         </div>
-
-        <div className="flex gap-2">
-          <HeroPillButton onClick={() => setStudioOpen(true)}>
-            {optimisticUpgraded ? "View my avatar" : "Build my avatar"}
-          </HeroPillButton>
-          <Link href="/card">
-            <HeroPillButton>View my Card</HeroPillButton>
-          </Link>
-        </div>
-
-        <div className="flex flex-wrap justify-center gap-2 pt-1">
-          <StatChip>{totalVotes} votes</StatChip>
-          <StatChip>{followerCount} followers</StatChip>
-          {currentStreak > 0 && (
-            <StatChip icon={<StreakFlame tier={flameTier(currentStreak)} />}>
-              {currentStreak} day streak{longestStreak > currentStreak ? ` · best ${longestStreak}` : ""}
-            </StatChip>
-          )}
-          {streakFreezes > 0 && <StatChip icon={<span>🧊</span>}>{streakFreezes}</StatChip>}
-          {debateWinStreak > 1 && (
-            <StatChip icon={<TrophyIcon size={12} />}>{debateWinStreak} debate win streak</StatChip>
-          )}
-        </div>
-
-        <AnimatePresence>
-          {celebrateMilestone && (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.6 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
-              className="pointer-events-none absolute inset-0 flex items-center justify-center"
-            >
-              <div className="relative flex items-center gap-2 rounded-full bg-black/60 px-5 py-2.5 backdrop-blur-sm">
-                <Confetti count={16} radius={90} />
-                <span className="text-2xl">🔥</span>
-                <p className="text-sm font-semibold text-white">{celebrateMilestone}-day streak!</p>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <button
+          type="button"
+          onClick={() => setStudioOpen(true)}
+          className="tap-scale h-9 shrink-0 rounded-full border border-border-strong px-3.5 text-[13px] font-semibold text-text-primary"
+        >
+          {optimisticUpgraded ? "Avatar" : "Build avatar"}
+        </button>
       </div>
 
+      <div className="grid grid-cols-3 gap-2">
+        <StatTile value={totalVotes} label="Votes" />
+        <StatTile
+          value={currentStreak}
+          label={longestStreak > currentStreak ? `Day streak · best ${longestStreak}` : "Day streak"}
+          icon={currentStreak > 0 ? <StreakFlame tier={flameTier(currentStreak)} /> : null}
+        />
+        <StatTile value={followerCount} label="Followers" />
+      </div>
+      {(streakFreezes > 0 || debateWinStreak > 1) && (
+        <div className="flex flex-wrap gap-1.5">
+          {streakFreezes > 0 && <span className="tag-pill">🧊 {streakFreezes} streak freeze{streakFreezes === 1 ? "" : "s"}</span>}
+          {debateWinStreak > 1 && (
+            <span className="tag-pill inline-flex items-center gap-1">
+              <TrophyIcon size={11} /> {debateWinStreak} debate win streak
+            </span>
+          )}
+        </div>
+      )}
+
+      <div className="grid grid-cols-2 gap-2">
+        <Link href="/card" className="tap-scale flex h-12 items-center justify-center rounded-full bg-accent text-[15px] font-semibold text-white">
+          Share card
+        </Link>
+        <Link
+          href="/profile/connections"
+          className="tap-scale flex h-12 items-center justify-center rounded-full border border-border-strong text-[15px] font-semibold text-text-primary"
+        >
+          Compare
+        </Link>
+      </div>
+
+      <AnimatePresence>
+        {celebrateMilestone && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.6 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.8 }}
+            className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center"
+          >
+            <div className="relative flex items-center gap-2 rounded-full bg-black/70 px-5 py-2.5 backdrop-blur-sm">
+              <Confetti count={16} radius={90} />
+              <span className="text-2xl">🔥</span>
+              <p className="text-sm font-semibold text-white">{celebrateMilestone}-day streak!</p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {showUpgradeBanner && (
-        <div className="glass flex gap-3 rounded-xl p-4">
-          <div
-            className="h-14 w-14 shrink-0 rounded-full"
-            style={{ background: "linear-gradient(180deg, var(--accent) 0%, var(--accent-2) 100%)" }}
-          />
+        <div className="flex gap-3 rounded-[20px] bg-surface-raised p-4">
+          <div className="flex h-12 w-12 shrink-0 overflow-hidden rounded-full">
+            <span className="flex-1 bg-this" />
+            <span className="flex-1 bg-accent" />
+          </div>
           <div className="flex-1 space-y-2">
             <div>
               <p className="text-sm font-semibold text-text-primary">
@@ -250,34 +263,14 @@ export function ProfileHero({
   );
 }
 
-function HeroPillButton({
-  children,
-  onClick,
-}: {
-  children: React.ReactNode;
-  onClick?: () => void;
-}) {
+function StatTile({ value, label, icon }: { value: number; label: string; icon?: React.ReactNode }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="tap-scale flex h-9 items-center justify-center rounded-full bg-white/15 px-4 text-sm font-semibold text-white backdrop-blur-sm"
-    >
-      {children}
-    </button>
-  );
-}
-
-function StatChip({ children, icon, className }: { children: React.ReactNode; icon?: React.ReactNode; className?: string }) {
-  return (
-    <span
-      className={clsx(
-        "flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white",
-        className
-      )}
-    >
-      {icon}
-      {children}
-    </span>
+    <div className="rounded-[18px] bg-surface-raised px-3.5 py-3">
+      <p className="flex items-center gap-1 text-[24px] font-semibold leading-none tracking-[-0.04em] text-text-primary">
+        {formatCount(value)}
+        {icon}
+      </p>
+      <p className="label-mono mt-2 truncate text-[10px] text-text-muted">{label}</p>
+    </div>
   );
 }

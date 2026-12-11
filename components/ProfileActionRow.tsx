@@ -30,10 +30,10 @@ export function ProfileActionRow({
 
   const row = (
     <>
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-2 text-text-primary">
         {icon}
       </span>
-      <span className="flex-1 text-sm font-semibold text-text-primary">{label}</span>
+      <span className="flex-1 text-[15px] text-text-primary">{label}</span>
       {trailing}
       <ChevronRightIcon size={16} className="text-text-secondary" />
     </>
@@ -41,7 +41,7 @@ export function ProfileActionRow({
 
   if (href) {
     return (
-      <Link href={href} className="tap-scale flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left">
+      <Link href={href} className="tap-scale flex w-full items-center gap-3 px-4 py-3.5 text-left">
         {row}
       </Link>
     );
@@ -52,7 +52,7 @@ export function ProfileActionRow({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="tap-scale flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left"
+        className="tap-scale flex w-full items-center gap-3 px-4 py-3.5 text-left"
       >
         {row}
       </button>

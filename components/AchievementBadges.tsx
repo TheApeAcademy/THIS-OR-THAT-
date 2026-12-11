@@ -14,9 +14,9 @@ const BADGES: { type: string; emoji: string; label: string; how: string }[] = [
 export function AchievementBadges({ earned, reputation }: { earned: string[]; reputation: number }) {
   const have = new Set(earned);
   return (
-    <section className="rounded-2xl border border-border bg-surface-raised p-3">
+    <section className="rounded-[20px] bg-surface-raised p-4">
       <div className="mb-2 flex items-baseline justify-between px-1">
-        <h2 className="text-sm font-semibold text-text-primary">Badges</h2>
+        <h2 className="label-mono text-text-muted">Badges</h2>
         <span className="text-xs text-text-secondary">
           <span className="font-semibold text-accent">{reputation}</span> rep · {have.size}/{BADGES.length}
         </span>
