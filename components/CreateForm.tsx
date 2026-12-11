@@ -1,5 +1,6 @@
 "use client";
 
+import { DurationPicker } from "@/components/create/DurationPicker";
 import { track } from "@/lib/analytics";
 
 import { useEffect, useId, useMemo, useState } from "react";
@@ -106,13 +107,6 @@ const LAYOUT_HINTS: Record<string, string> = {
   bars: "Text list that fills as results come in.",
 };
 
-const EXPIRY_OPTIONS = [
-  { label: "No limit", hours: null },
-  { label: "1 hour", hours: 1 },
-  { label: "4 hours", hours: 4 },
-  { label: "8 hours", hours: 8 },
-  { label: "24 hours", hours: 24 },
-] as const;
 
 async function uploadImage(file: File): Promise<string> {
   const supabase = createClient();
@@ -153,7 +147,7 @@ export function CreateForm({
   const [funFact, setFunFact] = useState("");
   const [subject, setSubject] = useState("");
   const [correctIndex, setCorrectIndex] = useState<number | null>(null);
-  const [expiryHours, setExpiryHours] = useState<number | null>(null);
+  const [expiryMinutes, setExpiryMinutes] = useState<number | null>(null);
   const [postType, setPostType] = useState<PostType>("this_or_that");
   const [hotTakeStatement, setHotTakeStatement] = useState("");
   const [visibility, setVisibility] = useState<ComparisonVisibility>("public");
@@ -269,7 +263,7 @@ export function CreateForm({
       // during render, so it's not the render-purity issue this rule exists
       // to catch.
       // eslint-disable-next-line react-hooks/purity
-      const expiresAt = expiryHours ? new Date(Date.now() + expiryHours * 60 * 60 * 1000).toISOString() : null;
+      const expiresAt = expiryMinutes ? new Date(Date.now() + expiryMinutes * 60 * 1000).toISOString() : null;
       const result = await createComparisonAction({
         categoryId: categoryId || null,
         prompt: isHotTake ? hotTakeStatement.trim() : prompt.trim() || null,
@@ -561,26 +555,7 @@ export function CreateForm({
                 </div>
               )}
 
-              <div>
-                <p className="section-label mb-2.5">Time limit</p>
-                <div className="flex flex-wrap gap-2">
-                  {EXPIRY_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.label}
-                      type="button"
-                      onClick={() => setExpiryHours(opt.hours)}
-                      className={clsx(
-                        "tap-scale h-9 rounded-full border px-3.5 text-[13px] font-medium transition-colors",
-                        expiryHours === opt.hours
-                          ? "border-transparent bg-this text-this-contrast"
-                          : "border-border text-text-secondary"
-                      )}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <DurationPicker minutes={expiryMinutes} onChange={setExpiryMinutes} />
 
               {categories.length > 0 && (
                 <label className="flex h-[52px] items-center justify-between gap-3 rounded-2xl bg-surface-raised px-4">
