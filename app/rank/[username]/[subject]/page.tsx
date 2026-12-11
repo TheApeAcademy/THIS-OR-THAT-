@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { cache } from "react";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
+import { LogoMark } from "@/components/brand/Logo";
 import { Avatar } from "@/components/ui/Avatar";
 import { PLAY_SUBJECTS } from "@/lib/playFeed";
 import { generateQrDataUrl } from "@/lib/qr";
@@ -91,38 +93,48 @@ export default async function RankPage({
 
   return (
     <div
-      className="mx-auto max-w-md space-y-6 px-4 py-8"
-      style={{ paddingTop: "calc(var(--safe-top) + 24px)", paddingBottom: "calc(var(--safe-bottom) + 24px)" }}
+      className="mx-auto flex min-h-[100dvh] max-w-md flex-col px-5"
+      style={{ paddingTop: "calc(var(--safe-top) + 16px)", paddingBottom: "calc(var(--safe-bottom) + 24px)" }}
     >
-      <div className="flex flex-col items-center gap-2">
-        <Avatar
-          name={data.profile.username}
-          src={data.profile.profile_photo_url ?? data.profile.avatar_url}
-          size={64}
-        />
-        <p className="text-lg font-semibold text-text-primary">@{data.profile.username}</p>
-        <p className="text-sm text-text-secondary">
-          {subjectMeta ? `${subjectMeta.emoji} ${subjectMeta.label}` : "Overall"} Trivia
-        </p>
+      <div className="flex items-center justify-between">
+        <Link href="/" aria-label="This or That">
+          <LogoMark size={24} />
+        </Link>
+        <Link href="/play" className="rounded-full bg-this px-3.5 py-1.5 text-[13px] font-semibold text-this-contrast">
+          Play now
+        </Link>
       </div>
 
-      {data.result ? (
-        <div className="rounded-xl border border-border bg-surface-raised p-6 text-center shadow-sm">
-          <p className="text-5xl font-semibold text-accent">#{data.result.rank_position}</p>
-          <p className="mt-1 text-sm text-text-secondary">
-            {data.result.correct}/{data.result.total} correct
-          </p>
-        </div>
-      ) : (
-        <p className="py-8 text-center text-sm text-text-secondary">No rank yet - play a few rounds first.</p>
-      )}
+      <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
+        <Avatar name={data.profile.username} src={data.profile.profile_photo_url ?? data.profile.avatar_url} size={56} />
+        <p className="mt-1 text-[16px] font-semibold text-text-primary">@{data.profile.username}</p>
+        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-text-muted">
+          {subjectMeta ? subjectMeta.label : "Overall"} trivia
+        </p>
 
-      {qrDataUrl && (
-        <div className="flex justify-center">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={qrDataUrl} alt="QR code to this rank" width={160} height={160} />
-        </div>
-      )}
+        {data.result ? (
+          <>
+            <p className="font-display-tight mt-4 text-[120px] font-semibold leading-none text-text-primary">
+              #{data.result.rank_position}
+            </p>
+            <p className="text-[14px] text-text-secondary">
+              {data.result.correct.toLocaleString()} / {data.result.total.toLocaleString()} correct
+            </p>
+          </>
+        ) : (
+          <p className="py-8 text-[14px] text-text-secondary">No rank yet - play a few rounds first.</p>
+        )}
+
+        {qrDataUrl && (
+          <div className="mt-8 flex flex-col items-center gap-2">
+            <span className="rounded-[20px] bg-white p-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={qrDataUrl} alt="QR code to this rank" width={132} height={132} />
+            </span>
+            <p className="text-[12px] text-text-muted">Scan to challenge this score</p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
