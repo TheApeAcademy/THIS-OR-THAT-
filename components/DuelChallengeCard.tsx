@@ -4,7 +4,6 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Avatar } from "@/components/ui/Avatar";
-import { Button } from "@/components/ui/Button";
 import { respondToDuelAction } from "@/lib/actions/duels";
 import { buzz, HAPTIC } from "@/lib/haptics";
 import { SPRING_SMOOTH } from "@/lib/motion";
@@ -18,7 +17,13 @@ export interface DuelChallengeSummary {
   challenger: { username: string; avatarUrl: string | null };
 }
 
-export function DuelChallengeCard({ challenge }: { challenge: DuelChallengeSummary }) {
+export function DuelChallengeCard({
+  challenge,
+  variant = "feature",
+}: {
+  challenge: DuelChallengeSummary;
+  variant?: "feature" | "row";
+}) {
   const router = useRouter();
   const [expanded, setExpanded] = useState(false);
   const [label, setLabel] = useState("");
@@ -58,80 +63,142 @@ export function DuelChallengeCard({ challenge }: { challenge: DuelChallengeSumma
   };
 
   if (resolved === "declined") {
-    return <div className="rounded-xl border border-border bg-surface px-4 py-3 text-sm text-text-secondary">Declined.</div>;
+    return <p className="py-3 font-mono text-[11px] uppercase tracking-[0.1em] text-text-muted">Declined.</p>;
+  }
+
+  const field =
+    "w-full rounded-[12px] border border-border bg-surface-2 px-3 py-2.5 text-[13px] text-text-primary outline-none placeholder:text-text-muted focus:border-accent";
+  const stanceFields = (
+    <>
+      <input
+        value={label}
+        onChange={(e) => setLabel(e.target.value)}
+        placeholder="Your stance"
+        maxLength={60}
+        className={field}
+        autoFocus={variant === "row"}
+      />
+      <textarea
+        value={statement}
+        onChange={(e) => setStatement(e.target.value)}
+        placeholder="Make your case (optional)"
+        maxLength={220}
+        rows={2}
+        className={`${field} resize-none`}
+      />
+    </>
+  );
+
+  if (variant === "row") {
+    return (
+      <div className="border-b border-border py-3.5">
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[15px] font-semibold text-text-primary">{challenge.prompt ?? "Open duel"}</p>
+            <p className="truncate text-[12px] text-text-secondary">
+              {challenge.challenger.username} says <span className="font-semibold text-text-primary">{challenge.challengerLabel}</span>
+            </p>
+          </div>
+          {!expanded && (
+            <button
+              onClick={() => setExpanded(true)}
+              className="tap-scale h-8 shrink-0 rounded-full bg-this px-3.5 text-[12px] font-semibold text-this-contrast"
+            >
+              Take it
+            </button>
+          )}
+        </div>
+        <AnimatePresence initial={false}>
+          {expanded && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={SPRING_SMOOTH}
+              className="space-y-2 overflow-hidden pt-3"
+            >
+              {challenge.challengerStatement && (
+                <p className="text-[12px] italic text-text-secondary">&ldquo;{challenge.challengerStatement}&rdquo;</p>
+              )}
+              {stanceFields}
+              <div className="flex gap-2">
+                <button
+                  onClick={accept}
+                  disabled={isPending}
+                  className="tap-scale h-10 flex-1 rounded-full bg-accent text-[13px] font-semibold text-white disabled:opacity-60"
+                >
+                  {isPending ? "Starting…" : "Post my side"}
+                </button>
+                <button
+                  onClick={() => setExpanded(false)}
+                  disabled={isPending}
+                  className="tap-scale h-10 rounded-full border border-border px-4 text-[13px] text-text-primary"
+                >
+                  Cancel
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        {error && <p className="mt-2 text-sm text-danger">{error}</p>}
+      </div>
+    );
   }
 
   return (
-    <div className="space-y-3 rounded-xl border border-border bg-surface-raised p-4">
-      <div className="flex items-center gap-2.5">
-        <Avatar name={challenge.challenger.username} src={challenge.challenger.avatarUrl} size={32} />
-        <p className="text-sm font-semibold text-text-primary">@{challenge.challenger.username} says:</p>
+    <div className="rounded-[24px] border border-border bg-surface p-3.5">
+      <div className="flex items-center gap-2 px-0.5">
+        <Avatar name={challenge.challenger.username} src={challenge.challenger.avatarUrl} size={24} />
+        <p className="text-[13px] text-text-secondary">
+          <span className="font-semibold text-text-primary">{challenge.challenger.username}</span> challenged you
+        </p>
       </div>
-      {challenge.prompt && <p className="text-sm font-semibold text-text-primary">{challenge.prompt}</p>}
-      <p className="rounded-lg bg-accent-soft px-3 py-2 text-sm font-semibold text-text-primary">
-        {challenge.challengerLabel}
-        {challenge.challengerStatement && (
-          <span className="mt-1 block text-xs font-normal text-text-secondary">
-            &ldquo;{challenge.challengerStatement}&rdquo;
-          </span>
-        )}
-      </p>
-
-      <AnimatePresence mode="wait" initial={false}>
-        {!expanded ? (
-          <motion.div
-            key="actions"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="flex gap-2"
+      {challenge.prompt && (
+        <p className="mt-2.5 px-0.5 text-[20px] font-semibold leading-tight tracking-[-0.02em] text-text-primary">
+          {challenge.prompt}
+        </p>
+      )}
+      <div className="mt-3 flex min-h-[124px] gap-1.5">
+        <div className="flex min-w-0 flex-1 flex-col justify-end rounded-[18px_6px_6px_18px] bg-this p-3 text-this-contrast">
+          <span className="font-mono text-[9px] uppercase tracking-[0.1em] opacity-50">{challenge.challenger.username}</span>
+          <span className="mt-auto pt-6 text-[16px] font-semibold leading-tight">{challenge.challengerLabel}</span>
+          {challenge.challengerStatement && (
+            <span className="mt-0.5 line-clamp-2 text-[11px] opacity-60">&ldquo;{challenge.challengerStatement}&rdquo;</span>
+          )}
+        </div>
+        <div
+          className={`flex min-w-0 flex-1 flex-col rounded-[6px_18px_18px_6px] border border-dashed border-accent/60 p-2.5 ${
+            expanded ? "gap-2" : "items-center justify-center"
+          }`}
+        >
+          {expanded ? (
+            stanceFields
+          ) : (
+            <button onClick={() => setExpanded(true)} className="text-[13px] font-medium text-accent">
+              Your stance
+            </button>
+          )}
+        </div>
+      </div>
+      <div className="mt-3 flex gap-2">
+        {challenge.isDirect && (
+          <button
+            onClick={decline}
+            disabled={isPending}
+            className="tap-scale h-11 flex-1 rounded-full border border-border text-[14px] font-medium text-text-primary"
           >
-            <Button className="flex-1" onClick={() => setExpanded(true)} disabled={isPending}>
-              Take the other side
-            </Button>
-            {challenge.isDirect && (
-              <Button variant="secondary" onClick={decline} disabled={isPending}>
-                Decline
-              </Button>
-            )}
-          </motion.div>
-        ) : (
-          <motion.div
-            key="form"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={SPRING_SMOOTH}
-            className="space-y-2 overflow-hidden"
-          >
-            <input
-              value={label}
-              onChange={(e) => setLabel(e.target.value)}
-              placeholder="Your stance, e.g. 'Kendrick'"
-              maxLength={60}
-              className="w-full rounded-md border border-border bg-surface px-3 py-2.5 text-sm text-text-primary outline-none focus:border-accent"
-            />
-            <textarea
-              value={statement}
-              onChange={(e) => setStatement(e.target.value)}
-              placeholder="Make your case (optional)"
-              maxLength={220}
-              rows={2}
-              className="w-full resize-none rounded-md border border-border bg-surface px-3 py-2.5 text-sm text-text-primary outline-none focus:border-accent"
-            />
-            <div className="flex gap-2">
-              <Button className="flex-1" onClick={accept} disabled={isPending}>
-                {isPending ? "Starting…" : "Post my side"}
-              </Button>
-              <Button variant="secondary" onClick={() => setExpanded(false)} disabled={isPending}>
-                Cancel
-              </Button>
-            </div>
-          </motion.div>
+            Decline
+          </button>
         )}
-      </AnimatePresence>
-
-      {error && <p className="text-sm text-danger">{error}</p>}
+        <button
+          onClick={expanded ? accept : () => setExpanded(true)}
+          disabled={isPending}
+          className="tap-scale h-11 flex-1 rounded-full bg-accent text-[14px] font-semibold text-white disabled:opacity-60"
+        >
+          {isPending ? "Starting…" : expanded ? "Accept and post duel" : "Accept"}
+        </button>
+      </div>
+      {error && <p className="mt-2 text-sm text-danger">{error}</p>}
     </div>
   );
 }

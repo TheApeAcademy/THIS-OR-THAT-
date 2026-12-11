@@ -15,9 +15,12 @@ export function CreateGroupForm() {
 
   if (!open) {
     return (
-      <Button variant="secondary" className="w-full" onClick={() => setOpen(true)}>
+      <button
+        onClick={() => setOpen(true)}
+        className="tap-scale h-11 w-full rounded-full border border-dashed border-border-strong text-[14px] font-medium text-text-primary"
+      >
         + Start a group
-      </Button>
+      </button>
     );
   }
 
@@ -34,13 +37,13 @@ export function CreateGroupForm() {
   };
 
   return (
-    <div className="space-y-2 rounded-xl border border-border bg-surface-raised p-4">
+    <div className="space-y-2 rounded-[20px] border border-border bg-surface p-4">
       <input
         value={name}
         onChange={(e) => setName(e.target.value)}
         placeholder="Group name, e.g. Wizkid FC"
         maxLength={60}
-        className="w-full rounded-md border border-border bg-surface px-3 py-2.5 text-text-primary outline-none focus:border-accent"
+        className="h-12 w-full rounded-[14px] border border-border bg-background px-4 text-[15px] text-text-primary outline-none placeholder:text-text-muted focus:border-accent"
       />
       <textarea
         value={description}
@@ -48,7 +51,7 @@ export function CreateGroupForm() {
         placeholder="What's this group about? (optional)"
         maxLength={300}
         rows={2}
-        className="w-full resize-none rounded-md border border-border bg-surface px-3 py-2.5 text-sm text-text-primary outline-none focus:border-accent"
+        className="w-full resize-none rounded-[14px] border border-border bg-background px-4 py-3 text-[14px] text-text-primary outline-none placeholder:text-text-muted focus:border-accent"
       />
       {error && <p className="text-sm text-danger">{error}</p>}
       <div className="flex gap-2">

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { DuelChallengeCard, type DuelChallengeSummary } from "@/components/DuelChallengeCard";
@@ -61,26 +62,33 @@ export default async function DuelsPage() {
   const open = (openRaw ?? []).map(toSummary).filter((c) => c !== null);
 
   return (
-    <div className="mx-auto max-w-md space-y-6 px-4 py-4">
-      <h1 className="page-title">Duels</h1>
+    <div className="mx-auto max-w-md space-y-6 px-4 pb-6 pt-2">
+      <div className="flex items-center justify-between">
+        <h1 className="page-title">Duels</h1>
+        <Link href="/create" className="text-[13px] font-medium text-accent">
+          + Start a duel
+        </Link>
+      </div>
 
       {forYou.length > 0 && (
-        <div className="space-y-3">
-          <p className="text-sm font-semibold text-text-secondary">Challenges for you</p>
+        <section className="space-y-3">
+          <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-accent">
+            Challenges for you · {forYou.length}
+          </p>
           {forYou.map((c) => (
             <DuelChallengeCard key={c.id} challenge={c} />
           ))}
-        </div>
+        </section>
       )}
 
-      <div className="space-y-3">
-        <p className="text-sm font-semibold text-text-secondary">Open Duels</p>
+      <section>
+        <p className="section-label">Open duels</p>
         {open.length === 0 ? (
           <p className="py-6 text-center text-sm text-text-secondary">No open duels right now - start one from Create.</p>
         ) : (
-          open.map((c) => <DuelChallengeCard key={c.id} challenge={c} />)
+          open.map((c) => <DuelChallengeCard key={c.id} challenge={c} variant="row" />)
         )}
-      </div>
+      </section>
     </div>
   );
 }

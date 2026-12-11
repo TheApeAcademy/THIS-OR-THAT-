@@ -36,7 +36,19 @@ interface NotificationRow {
   actor: { username: string; avatar_url: string | null; profile_photo_url: string | null } | null;
 }
 
-export default async function NotificationsPage() {
+const FILTERS = {
+  all: { label: "All", types: null },
+  replies: { label: "Replies", types: ["comment_comparison", "comment_card", "reply_comment", "mention"] },
+  results: { label: "Results", types: ["debate_result", "debate_verified"] },
+  duels: { label: "Duels", types: ["duel_challenge_received", "duel_challenge_accepted", "duel_challenge_declined"] },
+} as const;
+type FilterKey = keyof typeof FILTERS;
+
+const SYSTEM_TYPES: NotificationType[] = ["debate_result", "debate_verified", "content_removed"];
+
+export default async function NotificationsPage({ searchParams }: { searchParams: Promise<{ f?: string }> }) {
+  const { f } = await searchParams;
+  const filter: FilterKey = f && f in FILTERS ? (f as FilterKey) : "all";
   const supabase = await createClient();
   const {
     data: { user },
@@ -59,6 +71,8 @@ export default async function NotificationsPage() {
     .order("created_at", { ascending: false })
     .limit(50);
   if (mutedTypes.length) query = query.not("type", "in", `(${mutedTypes.join(",")})`);
+  const filterTypes = FILTERS[filter].types;
+  if (filterTypes) query = query.in("type", [...filterTypes]);
   const { data: rows } = await query.returns<NotificationRow[]>();
 
   const list = rows ?? [];
@@ -109,7 +123,21 @@ export default async function NotificationsPage() {
     return null;
   }
 
-  function textFor(n: NotificationRow): string {
+  function textFor(n: NotificationRow): React.ReactNode {
+    const plain = plainTextFor(n);
+    const who = n.actor ? `@${n.actor.username}` : null;
+    if (who && plain.startsWith(who)) {
+      return (
+        <>
+          <span className="font-semibold">{who}</span>
+          {plain.slice(who.length)}
+        </>
+      );
+    }
+    return SYSTEM_TYPES.includes(n.type) ? <span className="font-semibold">{plain}</span> : plain;
+  }
+
+  function plainTextFor(n: NotificationRow): string {
     // Comment notifications with no actor come from a masked comment: never
     // guess a name. Anything else with no actor is a deleted account.
     const fromComment = n.type === "comment_comparison" || n.type === "reply_comment" || n.type === "mention";
@@ -146,44 +174,90 @@ export default async function NotificationsPage() {
     }
   }
 
+  const fresh = list.filter((n) => !n.read_at);
+  const earlier = list.filter((n) => n.read_at);
+
+  const renderRow = (n: NotificationRow) => {
+    const href = linkFor(n);
+    const system = SYSTEM_TYPES.includes(n.type);
+    const row = (
+      <div className="flex items-start gap-3 border-b border-border py-3.5">
+        {system ? (
+          <span
+            className={clsx(
+              "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[14px]",
+              n.type === "content_removed" ? "bg-danger/15 text-danger" : "bg-accent text-white"
+            )}
+          >
+            {n.type === "debate_verified" ? "★" : n.type === "content_removed" ? "!" : "✓"}
+          </span>
+        ) : (
+          <Avatar
+            name={n.actor?.username ?? "?"}
+            src={n.actor?.profile_photo_url ?? n.actor?.avatar_url ?? null}
+            masked={!n.actor && (n.type === "comment_comparison" || n.type === "reply_comment" || n.type === "mention")}
+            size={32}
+          />
+        )}
+        <div className="min-w-0 flex-1">
+          <p className="text-[14px] leading-snug text-text-primary">{textFor(n)}</p>
+          <p className="mt-0.5 font-mono text-[10px] text-text-muted">{formatRelativeTime(n.created_at)}</p>
+        </div>
+        {!n.read_at && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent" aria-label="Unread" />}
+      </div>
+    );
+    return href ? (
+      <Link key={n.id} href={href} className="block">
+        {row}
+      </Link>
+    ) : (
+      <div key={n.id}>{row}</div>
+    );
+  };
+
   return (
-    <div className="mx-auto max-w-md space-y-4 px-4 py-4">
+    <div className="mx-auto max-w-md space-y-4 px-4 pb-6 pt-2">
       <div className="flex items-center justify-between">
-        <h1 className="page-title">Notifications</h1>
+        <h1 className="page-title">Activity</h1>
         {list.some((n) => !n.read_at) && <MarkAllReadButton />}
       </div>
 
       <PushPrompt />
 
+      <div className="flex gap-2">
+        {(Object.keys(FILTERS) as FilterKey[]).map((k) => (
+          <Link
+            key={k}
+            href={k === "all" ? "/notifications" : `/notifications?f=${k}`}
+            className={clsx(
+              "tap-scale rounded-full border px-3.5 py-1.5 text-[13px] font-medium",
+              filter === k ? "border-this bg-this text-this-contrast" : "border-border text-text-secondary"
+            )}
+          >
+            {FILTERS[k].label}
+          </Link>
+        ))}
+      </div>
+
       {list.length === 0 ? (
-        <p className="py-8 text-center text-sm text-text-secondary">No notifications yet.</p>
+        <p className="py-12 text-center text-[14px] text-text-secondary">
+          {filter === "all" ? "Nothing yet. Vote on a few polls and this fills up." : "Nothing here yet."}
+        </p>
       ) : (
-        <div className="space-y-1">
-          {list.map((n) => {
-            const href = linkFor(n);
-            const row = (
-              <div className={clsx("flex items-center gap-3 rounded-xl px-3 py-3", !n.read_at && "bg-surface")}>
-                <Avatar
-                  name={n.actor?.username ?? "?"}
-                  src={n.actor?.profile_photo_url ?? n.actor?.avatar_url ?? null}
-                  masked={!n.actor && (n.type === "comment_comparison" || n.type === "reply_comment" || n.type === "mention")}
-                  size={36}
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm text-text-primary">{textFor(n)}</p>
-                  <p className="text-xs text-text-secondary">{formatRelativeTime(n.created_at)}</p>
-                </div>
-              </div>
-            );
-            return href ? (
-              <Link key={n.id} href={href}>
-                {row}
-              </Link>
-            ) : (
-              <div key={n.id}>{row}</div>
-            );
-          })}
-        </div>
+        <>
+          {fresh.length > 0 && (
+            <section>
+              <p className="section-label">New</p>
+              {fresh.map(renderRow)}
+            </section>
+          )}
+          {earlier.length > 0 && (
+            <section>
+              <p className="section-label mt-2">Earlier</p>
+              {earlier.map(renderRow)}
+            </section>
+          )}
+        </>
       )}
     </div>
   );
