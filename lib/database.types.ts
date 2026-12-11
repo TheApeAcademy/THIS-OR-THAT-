@@ -2192,6 +2192,109 @@ export type Database = {
         }
         Relationships: []
       }
+      duo_messages: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          test_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          test_id: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          test_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      duo_pack_items: {
+        Row: {
+          comparison_id: string
+          pack: string
+          position: number
+        }
+        ComputedFields: never
+        Insert: {
+          comparison_id: string
+          pack: string
+          position: number
+        }
+        Update: {
+          comparison_id?: string
+          pack?: string
+          position?: number
+        }
+        Relationships: []
+      }
+      duo_packs: {
+        Row: {
+          hot: boolean
+          name: string
+          slug: string
+          sort: number
+          sub: string
+        }
+        ComputedFields: never
+        Insert: {
+          hot?: boolean
+          name: string
+          slug: string
+          sort?: number
+          sub: string
+        }
+        Update: {
+          hot?: boolean
+          name?: string
+          slug?: string
+          sort?: number
+          sub?: string
+        }
+        Relationships: []
+      }
+      duo_tests: {
+        Row: {
+          code: string
+          comparison_ids: string[]
+          created_at: string
+          creator_id: string
+          expires_at: string
+          id: string
+          pack: string
+          partner_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          code?: string
+          comparison_ids: string[]
+          created_at?: string
+          creator_id: string
+          expires_at?: string
+          id?: string
+          pack: string
+          partner_id?: string | null
+        }
+        Update: {
+          code?: string
+          comparison_ids?: string[]
+          created_at?: string
+          creator_id?: string
+          expires_at?: string
+          id?: string
+          pack?: string
+          partner_id?: string | null
+        }
+        Relationships: []
+      }
       prediction_reports: {
         Row: {
           comparison_id: string
@@ -3662,6 +3765,24 @@ export type Database = {
         }[]
       }
       admin_take_down_clip: { Args: { p_option_id: string }; Returns: undefined }
+      duo_answer: { Args: { p_comparison: string; p_option: string; p_test: string }; Returns: undefined }
+      duo_create: { Args: { p_ids?: string[]; p_pack: string }; Returns: string }
+      duo_invite: {
+        Args: { p_code: string }
+        Returns: {
+          creator_avatar: string | null
+          creator_username: string
+          expired: boolean
+          has_partner: boolean
+          is_member: boolean
+          pack: string
+          pack_name: string
+          test_id: string
+        }[]
+      }
+      duo_join: { Args: { p_code: string }; Returns: string }
+      duo_nudge: { Args: { p_test: string }; Returns: undefined }
+      duo_state: { Args: { p_test: string }; Returns: Json }
       feature_on: { Args: { p_key: string }; Returns: boolean }
       search_sports_matches: {
         Args: { p_limit?: number; p_mode?: string; p_q: string }

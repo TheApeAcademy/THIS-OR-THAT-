@@ -54,7 +54,7 @@ const MAX_OPTIONS = 8;
 
 // The type picker (Debate Types.dc.html, section 06): two most-used types
 // one tap away, the rest a row down. "Poll" is This or That with 3+ slots.
-type PickerValue = PostType | "poll" | "duel" | "match";
+type PickerValue = PostType | "poll" | "duel" | "match" | "duo";
 const TYPE_PICKER: { value: PickerValue; label: string; description: string; glyph: string; top?: boolean }[] = [
   { value: "this_or_that", label: "This or That", description: "Two sides, photos", glyph: "◧", top: true },
   { value: "yes_no", label: "Yes / No", description: "One question, one tap", glyph: "✓", top: true },
@@ -66,6 +66,7 @@ const TYPE_PICKER: { value: PickerValue; label: string; description: string; gly
   { value: "hot_take", label: "Hot take", description: "Agree or not", glyph: "✺" },
   { value: "ranked_choice", label: "Ranked", description: "Rank every option", glyph: "≡" },
   { value: "duel", label: "Duel", description: "You vs a friend", glyph: "⚔" },
+  { value: "duo", label: "Duo test", description: "How in sync are you?", glyph: "♥" },
   { value: "match", label: "Sports", description: "Real games", glyph: "⚽" },
 ];
 
@@ -337,6 +338,11 @@ export function CreateForm({
   const pickerCurrent = TYPE_PICKER.find((t) => t.value === pickerValue) ?? TYPE_PICKER[0];
   const chooseType = (v: PickerValue) => {
     setTypeSheetOpen(false);
+    // The Duo test is its own flow (Together Mode.dc.html), not a post type.
+    if (v === "duo") {
+      router.push("/duo");
+      return;
+    }
     if (v === "duel" || v === "bracket" || v === "match") {
       setMode(v);
       return;

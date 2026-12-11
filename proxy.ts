@@ -45,6 +45,8 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith("/auth/") ||
     pathname.startsWith("/d/") ||
     pathname.startsWith("/explore") ||
+    // Duo invite links: the page itself shows a signed-out visitor the invite.
+    /^\/duo\/[a-z0-9]+$/.test(pathname) ||
     pathname === "/terms" ||
     pathname === "/privacy" ||
     pathname === "/guidelines" ||

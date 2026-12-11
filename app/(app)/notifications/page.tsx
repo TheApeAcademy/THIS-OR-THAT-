@@ -26,8 +26,11 @@ type NotificationType =
   | "content_removed"
   | "duel_challenge_received"
   | "duel_challenge_accepted"
-  | "duel_challenge_declined";
-type EntityType = "comparison" | "card" | "comment" | "card_comment" | "duel_challenge" | null;
+  | "duel_challenge_declined"
+  | "duo_joined"
+  | "duo_ready"
+  | "duo_nudge";
+type EntityType = "comparison" | "card" | "comment" | "card_comment" | "duel_challenge" | "duo" | null;
 
 interface NotificationRow {
   id: string;
@@ -47,7 +50,7 @@ const FILTERS = {
 } as const;
 type FilterKey = keyof typeof FILTERS;
 
-const SYSTEM_TYPES: NotificationType[] = ["debate_result", "debate_result_creator", "prediction_settle", "debate_verified", "content_removed", "poll_live"];
+const SYSTEM_TYPES: NotificationType[] = ["duo_ready", "debate_result", "debate_result_creator", "prediction_settle", "debate_verified", "content_removed", "poll_live"];
 
 export default async function NotificationsPage({ searchParams }: { searchParams: Promise<{ f?: string }> }) {
   const { f } = await searchParams;
@@ -88,7 +91,9 @@ export default async function NotificationsPage({ searchParams }: { searchParams
     ...new Set(list.filter((n) => n.entity_type === "card_comment" && n.entity_id).map((n) => n.entity_id!)),
   ];
 
-  const [{ data: cardRows }, { data: commentRows }, { data: cardCommentRows }] = await Promise.all([
+  const duoIds = [...new Set(list.filter((n) => n.entity_type === "duo" && n.entity_id).map((n) => n.entity_id!))];
+
+  const [{ data: cardRows }, { data: commentRows }, { data: cardCommentRows }, { data: duoRows }] = await Promise.all([
     cardIds.length
       ? supabase.from("cards").select("id, share_slug").in("id", cardIds)
       : Promise.resolve({ data: [] as { id: string; share_slug: string }[] }),
@@ -102,7 +107,11 @@ export default async function NotificationsPage({ searchParams }: { searchParams
           .in("id", cardCommentIds)
           .returns<{ id: string; cards: { share_slug: string } | null }[]>()
       : Promise.resolve({ data: [] as { id: string; cards: { share_slug: string } | null }[] }),
+    duoIds.length
+      ? supabase.from("duo_tests").select("id, code").in("id", duoIds)
+      : Promise.resolve({ data: [] as { id: string; code: string }[] }),
   ]);
+  const duoCodeById = new Map((duoRows ?? []).map((d) => [d.id, d.code]));
 
   const cardSlugById = new Map((cardRows ?? []).map((c) => [c.id, c.share_slug]));
   const comparisonIdByCommentId = new Map((commentRows ?? []).map((c) => [c.id, c.comparison_id]));
@@ -123,6 +132,10 @@ export default async function NotificationsPage({ searchParams }: { searchParams
       return slug ? `/card/${slug}` : null;
     }
     if (n.entity_type === "duel_challenge") return "/duels";
+    if (n.entity_type === "duo" && n.entity_id) {
+      const code = duoCodeById.get(n.entity_id);
+      return code ? `/duo/${code}` : null;
+    }
     return null;
   }
 
@@ -171,7 +184,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
       case "debate_result_creator":
         return "Results are in 🏁 on your debate";
       case "content_removed":
-        return "We removed one of your comments - it broke the Community Guidelines";
+        return "We removed something you posted. It broke the Community Guidelines or a copyright rule";
       case "debate_verified":
         return "Your debate blew up and got verified ✓";
       case "duel_challenge_received":
@@ -180,6 +193,12 @@ export default async function NotificationsPage({ searchParams }: { searchParams
         return `${who} accepted your duel challenge`;
       case "duel_challenge_declined":
         return `${who} declined your duel challenge`;
+      case "duo_joined":
+        return `${who} joined your Duo test`;
+      case "duo_ready":
+        return "Your Duo test results are in ♥";
+      case "duo_nudge":
+        return `${who} nudged you to finish your Duo test`;
     }
   }
 

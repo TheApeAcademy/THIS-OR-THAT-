@@ -155,6 +155,21 @@ export function PlayFeed({
         </div>
       )}
 
+      {/* Together Mode.dc.html · Play page card, kept slim so the game keeps the room. */}
+      <Link
+        href="/duo"
+        className="tap-scale flex shrink-0 items-center gap-3 rounded-[20px] px-4 py-3 text-white"
+        style={{ background: "linear-gradient(130deg,#ff5c8a,#8b6cff)" }}
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block text-[16px] font-bold tracking-[-0.02em]">♥ Duo test</span>
+          <span className="block truncate text-[12.5px] opacity-90">Test how in sync you are with your person.</span>
+        </span>
+        <span aria-hidden="true" className="text-[22px]">
+          →
+        </span>
+      </Link>
+
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden pb-4">
         {done ? (
           <EndOfQueue

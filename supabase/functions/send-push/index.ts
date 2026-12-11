@@ -26,11 +26,14 @@ function textFor(type: string, who: string): string | null {
     case "debate_result_creator": return "Results are in 🏁";
     case "prediction_settle": return "Picks are locked 🔒 What actually happened?";
     case "poll_live": return "Your poll is live 🟢 Go get the first votes";
-    case "content_removed": return "We removed one of your comments";
+    case "content_removed": return "We removed something you posted";
     case "debate_verified": return "Your debate blew up and got verified ✓";
     case "duel_challenge_received": return `${who} challenged you to a duel ⚔️`;
     case "duel_challenge_accepted": return `${who} accepted your duel`;
     case "duel_challenge_declined": return `${who} declined your duel`;
+    case "duo_joined": return `${who} joined your Duo test ♥`;
+    case "duo_ready": return "Your Duo test results are in ♥";
+    case "duo_nudge": return `${who} nudged you to finish your Duo test`;
     default: return null;
   }
 }
@@ -145,11 +148,15 @@ Deno.serve(async (req: Request) => {
     if (c?.status === "active" && c.body) body = `“${c.body.slice(0, 140)}”`;
   } else if (n.entity_type === "duel_challenge") {
     url = "/duels";
+  } else if (n.entity_type === "duo" && n.entity_id) {
+    const { data: d } = await admin.from("duo_tests").select("code").eq("id", n.entity_id).maybeSingle();
+    if (d?.code) url = `/duo/${d.code}`;
+    body = n.type === "duo_ready" ? "See how in sync you really are" : n.type === "duo_joined" ? "They’re answering blind now" : "10 debates, answer blind";
   } else if (n.type === "follow") {
     url = "/notifications";
   }
 
-  if (n.type === "content_removed") body = "It broke the Community Guidelines - tap to see the debate";
+  if (n.type === "content_removed") body = "It broke the Community Guidelines or a copyright rule - tap to see the debate";
 
   // Results: worded per person from their result_reveals row (see 0114).
   // Your pick is never a loss; only a crowd call can win.
