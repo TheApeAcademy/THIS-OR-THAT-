@@ -53,10 +53,11 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const options = [...comparison.comparison_options].sort((a, b) => a.side.localeCompare(b.side));
   const heading = comparison.prompt || options.map((o) => o.label).join(" or ");
   const total = options.reduce((sum, o) => sum + o.vote_count, 0);
+  const takes = comparison.comment_count ?? 0;
   const description =
     total > 0
-      ? `${formatVotes(total)} votes so far - see who's winning and add yours on This or That.`
-      : "Vote and see live results on This or That.";
+      ? `${formatVotes(total)} votes${takes > 0 ? ` · ${formatVotes(takes)} takes` : ""}. See who's winning and pick a side.`
+      : "Be the first to pick a side.";
 
   return {
     title: `${heading} · This or That`,
@@ -107,7 +108,7 @@ export default async function PublicComparisonPage({
   if (source) logLinkVisitAction(id, source).catch(() => {});
 
   const { data: commentRows } = await supabase
-    .rpc("get_comments", { p_comparison_ids: [id], p_top_per_comparison: 3 })
+    .rpc("get_comments", { p_comparison_ids: [id], p_top_per_comparison: 4 })
     .returns<FlatComment[]>();
 
   const host = hdrs.get("host");
@@ -150,6 +151,8 @@ export default async function PublicComparisonPage({
         .map((c) => ({
           id: c.id,
           body: c.body,
+          optionId: c.option_id,
+          likeCount: c.like_count,
           author: {
             username: commentAuthorLabel(c),
             avatarUrl: c.is_anonymous ? null : c.author_avatar_url,

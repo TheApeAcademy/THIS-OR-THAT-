@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { VerifiedDebateBadge } from "@/components/VerifiedDebateBadge";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { VerifiedDebateBadge } from "@/components/VerifiedDebateBadge";
 import { Avatar } from "@/components/ui/Avatar";
+import { Sheet } from "@/components/ui/Sheet";
 import { ShareSheet } from "@/components/ShareSheet";
 import { PollOptions } from "@/components/poll/PollOptions";
 import { PollTitle, pollTitleSize } from "@/components/poll/PollTitle";
@@ -12,6 +13,7 @@ import { PublicTopBar } from "@/components/PublicTopBar";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { formatCount } from "@/lib/formatCount";
 import { formatRelativeTime } from "@/lib/relativeTime";
+import { savePendingVote } from "@/lib/pendingVote";
 
 export interface PublicComparisonOption {
   id: string;
@@ -25,8 +27,17 @@ export interface PublicComparisonOption {
 export interface PublicComparisonComment {
   id: string;
   body: string;
+  optionId: string | null;
+  likeCount: number;
   author: { username: string; avatarUrl: string | null; masked?: boolean };
 }
+
+// Shared links land here signed out. Reading is free, like Reddit: the whole
+// poll, the counts and the top takes. Voting, replying and the rest of the
+// takes need an account, and a side tapped now is remembered and counted the
+// moment they join (see PendingVoteRunner). Layout follows the design file's
+// "Sharing" page, section 05.
+const VISIBLE_TAKES = 2;
 
 export function PublicComparisonView({
   comparisonId,
@@ -57,98 +68,172 @@ export function PublicComparisonView({
 }) {
   const router = useRouter();
   const [shareOpen, setShareOpen] = useState(false);
+  const [picked, setPicked] = useState<PublicComparisonOption | null>(null);
   const total = options.reduce((sum, o) => sum + o.voteCount, 0);
   const heading = prompt || options.map((o) => o.label).join(" or ");
-  const nextPath = `/comparison/${comparisonId}`;
-  const goToSignup = () => router.push(`/signup?next=${encodeURIComponent(nextPath)}`);
-  const goToLogin = () => router.push(`/login?next=${encodeURIComponent(nextPath)}`);
+  const next = encodeURIComponent(`/comparison/${comparisonId}`);
+  const signupHref = `/signup?next=${next}`;
+  const loginHref = `/login?next=${next}`;
+  const labelFor = (optionId: string | null) => options.find((o) => o.id === optionId)?.label ?? null;
 
-  const label = "font-mono text-[10px] uppercase tracking-[0.12em] text-text-muted";
+  const pick = (optionId: string) => {
+    const o = options.find((x) => x.id === optionId);
+    if (!o) return;
+    savePendingVote({ comparisonId, optionId: o.id, label: o.label });
+    setPicked(o);
+  };
+
+  const visible = topComments.slice(0, VISIBLE_TAKES);
+  const teased = topComments.slice(VISIBLE_TAKES, VISIBLE_TAKES + 2);
+  const hiddenCount = Math.max(0, commentCount - visible.length);
+  const kicker = "font-mono text-[11px] uppercase tracking-[0.08em]";
+
+  const takes = !commentsLocked && (
+    <section className="mt-2">
+      <p className={`${kicker} text-text-muted`}>Top takes</p>
+      {visible.length === 0 ? (
+        <div className="mt-3 rounded-[22px] border border-border bg-surface-2 p-4">
+          <p className="text-[17px] font-semibold tracking-[-0.02em] text-text-primary">No takes yet</p>
+          <p className="mt-1 text-[14px] text-text-secondary">Join and be the first to say why.</p>
+          <Link href={signupHref} className="tap-scale mt-3 flex h-11 items-center justify-center rounded-full bg-accent text-[15px] font-semibold text-white">
+            Join the debate
+          </Link>
+        </div>
+      ) : (
+        <div className="relative">
+          {visible.map((c) => (
+            <Take key={c.id} c={c} side={labelFor(c.optionId)} />
+          ))}
+          {hiddenCount > 0 && (
+            <>
+              <div aria-hidden="true" className="pointer-events-none select-none opacity-60 blur-[5px]">
+                {teased.length > 0
+                  ? teased.map((c) => <Take key={c.id} c={c} side={labelFor(c.optionId)} />)
+                  : visible.map((c) => <Take key={`t-${c.id}`} c={c} side={labelFor(c.optionId)} />)}
+              </div>
+              <div className="relative -mt-24 rounded-[22px] border border-border bg-surface-2 p-4 shadow-[0_-30px_40px_var(--background)]">
+                <p className="text-[17px] font-semibold tracking-[-0.02em] text-text-primary">
+                  {formatCount(hiddenCount)} more {hiddenCount === 1 ? "take" : "takes"} in here
+                </p>
+                <p className="mb-3 mt-1 text-[14px] text-text-secondary">Join to read them all, reply and pick a side.</p>
+                <Link href={signupHref} className="tap-scale flex h-11 items-center justify-center rounded-full bg-accent text-[15px] font-semibold text-white">
+                  Join the debate
+                </Link>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+    </section>
+  );
 
   return (
-    <div className="mx-auto flex min-h-[100dvh] max-w-md flex-col gap-4 px-4 pb-10 md:max-w-5xl" style={{ paddingTop: "var(--safe-top)" }}>
+    <div className="mx-auto flex min-h-[100dvh] max-w-md flex-col gap-3 px-4 pb-10 md:max-w-[1080px]" style={{ paddingTop: "var(--safe-top)" }}>
       <PublicTopBar next={`/d/${comparisonId}`} />
 
-      <div className="md:grid md:grid-cols-[1.5fr_1fr] md:items-end md:gap-10">
-        <div className="space-y-3">
-          {creator && (
-            <div className="flex items-center gap-2 text-[13px]">
-              <Avatar name={creator.username} src={creator.avatarUrl} size={24} />
-              <span className="font-semibold text-text-primary">{creator.username}</span>
-              <span className="text-text-muted">shared a poll · {formatRelativeTime(createdAt)}</span>
-            </div>
-          )}
-          {verified && <VerifiedDebateBadge className="self-start" />}
-          <PollTitle text={heading.endsWith("?") ? heading : `${heading}?`} size={pollTitleSize(heading, 38)} />
-          {hashtags.length > 0 && (
-            <div className="flex flex-wrap gap-x-2 font-mono text-[11px] text-text-muted">
-              {hashtags.map((tag) => (
-                <Link key={tag} href={`/hashtag/${tag}`}>
-                  #{tag}
+      <div className="md:flex md:justify-center md:gap-10">
+        <main className="min-w-0 md:w-[680px]">
+          <div className="space-y-3">
+            <div className="flex items-center gap-2.5 text-[14px]">
+              {creator ? (
+                <>
+                  <Avatar name={creator.username} src={creator.avatarUrl} size={28} />
+                  <span className="font-semibold text-text-primary">{creator.username}</span>
+                </>
+              ) : (
+                <span className="font-semibold text-text-primary">Someone</span>
+              )}
+              <span className="text-text-muted">{formatRelativeTime(createdAt)}</span>
+              {hashtags[0] && (
+                <Link
+                  href={`/hashtag/${hashtags[0]}`}
+                  className="ml-auto whitespace-nowrap rounded-full border border-border px-2.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.06em] text-text-secondary"
+                >
+                  #{hashtags[0]}
                 </Link>
-              ))}
+              )}
             </div>
-          )}
-          <PollOptions
-            options={options.map((o) => ({ ...o }))}
-            layout="auto"
-            hasVoted={false}
-            votedOptionId={null}
-            pctFor={() => 0}
-            onVote={goToSignup}
-            height="clamp(260px, 50dvh, 440px)"
-          />
-        </div>
+            {verified && <VerifiedDebateBadge className="self-start" />}
+            <PollTitle text={heading.endsWith("?") ? heading : `${heading}?`} size={pollTitleSize(heading, 36)} />
+            <PollOptions
+              options={options.map((o) => ({ ...o }))}
+              layout="auto"
+              hasVoted={false}
+              votedOptionId={picked?.id ?? null}
+              pctFor={() => 0}
+              onVote={pick}
+              height="clamp(280px, 52dvh, 440px)"
+            />
+          </div>
 
-        <div className="mt-5 space-y-3 md:mt-0 md:pb-4">
-          <p className={label}>{total.toLocaleString()} people have voted</p>
-          <p className="text-[26px] font-semibold tracking-[-0.03em] text-text-primary">Vote to see the split.</p>
-          <p className="text-[14px] leading-relaxed text-text-secondary">
-            Pick a side. Sign up and your vote starts your Preference DNA.
-          </p>
-          <button
-            onClick={goToSignup}
-            className="tap-scale h-12 w-full rounded-full bg-accent text-[15px] font-semibold text-white"
-          >
-            Sign up to vote
-          </button>
-          <button
-            onClick={goToLogin}
-            className="tap-scale h-12 w-full rounded-full border border-border text-[15px] font-medium text-text-primary"
-          >
-            I have an account
-          </button>
-          <div className="flex items-center justify-between pt-1 text-[12px] text-text-muted">
+          <div className="flex items-center justify-between border-b border-border py-3.5 text-[14px] text-text-secondary">
+            <span>
+              <b className="font-semibold text-text-primary">{formatCount(total)}</b> {total === 1 ? "vote" : "votes"}
+              {!commentsLocked && (
+                <>
+                  {" · "}
+                  <b className="font-semibold text-text-primary">{formatCount(commentCount)}</b> {commentCount === 1 ? "take" : "takes"}
+                </>
+              )}
+            </span>
+            <span className={`${kicker} text-accent`}>{options.length > 2 ? "Tap to vote" : "Tap a side to vote"}</span>
+          </div>
+
+          <div className="mt-3">{takes}</div>
+          {commentsLocked && <p className={`${kicker} mt-3 text-text-muted`}>Takes are locked on this poll</p>}
+
+          <div className="mt-6 flex items-center justify-between text-[13px] text-text-muted">
             <span>{formatCount(viewCount)} views</span>
             <button onClick={() => setShareOpen(true)} className="tap-scale font-medium text-text-primary">
-              Share
+              Share this debate
             </button>
           </div>
-        </div>
+          <Link href="/explore" className="mt-5 block text-center text-[14px] text-text-secondary">
+            Explore more debates →
+          </Link>
+        </main>
+
+        <aside className="hidden w-[320px] shrink-0 md:block">
+          <div className="sticky top-20 rounded-[24px] bg-this p-[22px] text-this-contrast">
+            <p className="text-[30px] font-semibold leading-none tracking-[-0.04em]">
+              Every choice <span className="serif-or !text-current opacity-60">tells a story.</span>
+            </p>
+            <p className="mt-2.5 text-[14px] leading-snug opacity-70">
+              Vote on the internet’s pettiest debates. Your picks build your Preference DNA.
+            </p>
+            <Link href={signupHref} className="tap-scale mt-4 flex h-[46px] items-center justify-center rounded-full bg-accent text-[15px] font-semibold text-white">
+              Join free
+            </Link>
+            <Link href={loginHref} className="mt-2.5 block text-center text-[13px] opacity-70">
+              I have an account
+            </Link>
+          </div>
+        </aside>
       </div>
 
-      <section className="mt-4">
-        <p className={label}>
-          {commentsLocked ? "Comments are locked" : `Takes${commentCount > 0 ? ` · ${formatCount(commentCount)}` : ""}`}
-        </p>
-        {!commentsLocked &&
-          (topComments.length > 0 ? (
-            topComments.map((c) => (
-              <div key={c.id} className="flex items-start gap-2.5 border-b border-border py-3">
-                <Avatar name={c.author.username} src={c.author.avatarUrl} masked={c.author.masked} size={28} />
-                <p className="min-w-0 flex-1 text-[14px] leading-snug text-text-primary">
-                  <span className="font-semibold">{c.author.username}</span>{" "}
-                  <span className="text-text-secondary">{c.body}</span>
-                </p>
-              </div>
-            ))
-          ) : (
-            <p className="py-3 text-[14px] text-text-secondary">No takes yet. Be first.</p>
-          ))}
-        <Link href="/explore" className="mt-4 block text-center text-[13px] text-text-secondary">
-          Explore more polls →
-        </Link>
-      </section>
+      <Sheet open={!!picked} onClose={() => setPicked(null)}>
+        {picked && (
+          <div className="px-5 pb-[calc(var(--safe-bottom)+28px)] pt-2">
+            <span className={`${kicker} inline-flex rounded-full bg-accent px-2.5 py-1.5 font-semibold text-white`}>Your pick · {picked.label}</span>
+            <p className="mt-3.5 text-[28px] font-semibold leading-[1.05] tracking-[-0.035em] text-text-primary">
+              Lock it in and see <span className="serif-or">who’s</span> with you.
+            </p>
+            <p className="mb-5 mt-2 text-[15px] text-text-secondary">
+              Takes 10 seconds. Your vote counts the moment you’re in.
+            </p>
+            <Link href={signupHref} className="tap-scale flex h-[50px] items-center justify-center rounded-full bg-this text-[15px] font-semibold text-this-contrast">
+              Sign up and vote
+            </Link>
+            <Link href={loginHref} className="tap-scale mt-2 flex h-[50px] items-center justify-center rounded-full border border-border text-[15px] font-semibold text-text-primary">
+              Log in
+            </Link>
+            <button onClick={() => setPicked(null)} className="mt-3 w-full text-center text-[13px] text-text-muted">
+              Just looking
+            </button>
+          </div>
+        )}
+      </Sheet>
+
       <ShareSheet
         open={shareOpen}
         onClose={() => setShareOpen(false)}
@@ -159,13 +244,33 @@ export function PublicComparisonView({
         loggedIn={false}
         onRequireLogin={() => {
           setShareOpen(false);
-          goToSignup();
+          router.push(signupHref);
         }}
         shareUrl={shareUrl}
         caption={total > 0 ? `${heading} — ${formatCount(total)} votes so far on This or That` : heading}
       />
 
       <InstallPrompt bottomOffset={16} />
+    </div>
+  );
+}
+
+function Take({ c, side }: { c: PublicComparisonComment; side: string | null }) {
+  return (
+    <div className="flex gap-3 border-b border-border py-3.5">
+      <Avatar name={c.author.username} src={c.author.avatarUrl} masked={c.author.masked} size={30} />
+      <div className="min-w-0 flex-1">
+        <p className="flex items-center gap-1.5 text-[13px]">
+          <b className="font-semibold text-text-primary">{c.author.username}</b>
+          {side && (
+            <span className="max-w-[40%] truncate rounded-full bg-accent px-1.5 font-mono text-[9px] font-semibold uppercase leading-4 tracking-[0.08em] text-white">
+              {side}
+            </span>
+          )}
+          {c.likeCount > 0 && <span className="text-text-muted">♡ {formatCount(c.likeCount)}</span>}
+        </p>
+        <p className="mt-0.5 text-[15px] leading-snug text-text-primary">{c.body}</p>
+      </div>
     </div>
   );
 }

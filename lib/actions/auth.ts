@@ -20,7 +20,7 @@ export interface ResetActionState {
 // must never be honored.
 function safeNextPath(value: FormDataEntryValue | null): string | null {
   const path = typeof value === "string" ? value : null;
-  if (!path || !path.startsWith("/") || path.startsWith("//")) return null;
+  if (!path || !/^\/(?![/\\])/.test(path)) return null;
   return path;
 }
 
@@ -60,10 +60,13 @@ export async function signUpAction(
   }
 
   const supabase = await createClient();
+  // Carry `next` through the confirmation email too, so someone who signed up
+  // from a shared debate lands back on it after confirming.
+  const after = next ? `/onboarding?next=${encodeURIComponent(next)}` : "/onboarding";
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { username } },
+    options: { data: { username }, emailRedirectTo: `${await getOrigin()}/auth/callback?next=${encodeURIComponent(after)}` },
   });
   if (error) return { error: error.message };
 

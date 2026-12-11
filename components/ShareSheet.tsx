@@ -83,7 +83,7 @@ export function ShareSheet({
       .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
       .then((blob) => {
         if (cancelled) return;
-        const file = new File([blob], "this-or-that.png", { type: "image/png" });
+        const file = new File([blob], `this-or-that.${blob.type === "image/png" ? "png" : "jpg"}`, { type: blob.type || "image/jpeg" });
         setCard((prev) => {
           if (prev) URL.revokeObjectURL(prev.preview);
           return { key: cardKey, file, preview: URL.createObjectURL(blob) };
@@ -122,7 +122,7 @@ export function ShareSheet({
     // Desktop / no file sharing: save the image, copy the link.
     const a = document.createElement("a");
     a.href = card.preview;
-    a.download = "this-or-that.png";
+    a.download = card.file.name;
     a.click();
     try {
       await navigator.clipboard.writeText(link);

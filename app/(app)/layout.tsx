@@ -7,6 +7,7 @@ import { CardViewListener } from "@/components/CardViewListener";
 import { ScrollRestoration } from "@/components/ScrollRestoration";
 import { SwipeBackGate } from "@/components/SwipeBackGate";
 import { OfflineVoteSync } from "@/components/OfflineVoteSync";
+import { PendingVoteRunner } from "@/components/PendingVoteRunner";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -56,6 +57,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <OfflineVoteSync />
       {user && <CardViewListener userId={user.id} />}
       {user && <PushSync />}
+      {user && <PendingVoteRunner />}
       <BottomTabBar unreadCount={unreadCount} />
     </div>
   );
