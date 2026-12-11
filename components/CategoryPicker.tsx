@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { clsx } from "clsx";
-import { Button } from "@/components/ui/Button";
+import { OnboardingShell, primaryCta } from "@/components/onboarding/OnboardingShell";
 import { buzz, HAPTIC } from "@/lib/haptics";
 
 export interface CategoryOption {
@@ -19,7 +19,11 @@ export function CategoryPicker({
   onContinue,
   isPending,
   error,
+  step = 1,
+  steps = 4,
 }: {
+  step?: number;
+  steps?: number;
   categories: CategoryOption[];
   onContinue: (categoryIds: string[]) => void;
   isPending: boolean;
@@ -42,53 +46,46 @@ export function CategoryPicker({
     setSelected(new Set(categories.map((c) => c.id)));
   };
 
-  return (
-    <div
-      className="flex h-[100dvh] flex-col gap-6 px-6 pb-10"
-      style={{ paddingTop: "calc(var(--safe-top) + 40px)" }}
-    >
-      <div>
-        <p className="text-2xl font-semibold tracking-tight text-text-primary">
-          What are you into?
-        </p>
-        <p className="mt-2 text-text-secondary">
-          Pick at least {MIN_SELECTED}. We&rsquo;ll build your Preference DNA from a couple of
-          picks in each.
-        </p>
-      </div>
+  const remaining = MIN_SELECTED - selected.size;
 
-      <div className="grid flex-1 grid-cols-2 content-start gap-3 overflow-y-auto">
+  return (
+    <OnboardingShell
+      step={step}
+      steps={steps}
+      title="What do you"
+      tail="argue about?"
+      sub={`Pick at least ${MIN_SELECTED}. You’ll see more of these first.`}
+      bodyClassName="overflow-y-auto"
+      footer={
+        <>
+          {error && <p className="text-center text-sm text-danger">{error}</p>}
+          <button className={primaryCta} disabled={remaining > 0 || isPending} onClick={() => onContinue([...selected])}>
+            {isPending ? "Building your deck…" : remaining > 0 ? `Pick ${remaining} more` : `Continue with ${selected.size}`}
+          </button>
+        </>
+      }
+    >
+      <div className="flex flex-wrap gap-2">
         {categories.map((c) => {
           const active = selected.has(c.id);
           return (
             <button
               key={c.id}
               onClick={() => toggle(c.id)}
+              aria-pressed={active}
               className={clsx(
-                "tap-scale flex items-center gap-2 rounded-xl px-4 py-4 text-left transition-colors",
-                active ? "accent-gradient text-white" : "glass text-text-primary"
+                "tap-scale h-10 rounded-full border px-4 text-[14px] font-medium transition-colors",
+                active ? "border-accent bg-accent text-white" : "border-border bg-transparent text-text-primary"
               )}
             >
-              <span className="text-2xl">{c.emoji}</span>
-              <span className="font-semibold">{c.label}</span>
+              {c.label}
             </button>
           );
         })}
       </div>
-
-      <div className="flex flex-col gap-3">
-        {error && <p className="text-center text-sm text-danger">{error}</p>}
-        <button onClick={selectAll} className="tap-scale text-center text-sm font-semibold text-accent">
-          Select all {categories.length}
-        </button>
-        <Button
-          className="w-full"
-          disabled={selected.size < MIN_SELECTED || isPending}
-          onClick={() => onContinue([...selected])}
-        >
-          {isPending ? "Building your deck…" : `Continue with ${selected.size}`}
-        </Button>
-      </div>
-    </div>
+      <button onClick={selectAll} className="tap-scale mt-5 font-mono text-[11px] uppercase tracking-[0.12em] text-text-muted">
+        Select all {categories.length}
+      </button>
+    </OnboardingShell>
   );
 }

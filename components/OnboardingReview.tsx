@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { Button } from "@/components/ui/Button";
 import { CardRevealCard } from "@/components/CardRevealCard";
 
 interface RevealData {
@@ -19,7 +18,11 @@ interface RevealData {
 export function OnboardingReview({
   votesSettled,
   onFinish,
+  step,
+  steps,
 }: {
+  step?: number;
+  steps?: number;
   // Swipes save in the background; wait for them so the DNA shown is whole.
   votesSettled: Promise<unknown>;
   onFinish: () => Promise<string | null>;
@@ -78,12 +81,21 @@ export function OnboardingReview({
 
   return (
     <div
-      className="flex h-[100dvh] flex-col items-center justify-center gap-6 px-6 pb-10"
-      style={{ paddingTop: "var(--safe-top)" }}
+      className="mx-auto flex h-[100dvh] max-w-md flex-col items-center gap-6 px-6"
+      style={{ paddingTop: "calc(var(--safe-top) + 20px)", paddingBottom: "calc(var(--safe-bottom) + 24px)" }}
     >
-      <div className="text-center">
-        <p className="text-2xl font-semibold tracking-tight text-text-primary">Meet your TOT card</p>
-        <p className="mt-1 text-sm text-text-secondary">
+      {steps ? (
+        <div className="flex w-full gap-1.5">
+          {Array.from({ length: steps }, (_, i) => (
+            <span key={i} className={`h-[3px] flex-1 rounded-full ${i <= (step ?? 0) ? "bg-text-primary" : "bg-surface-2"}`} />
+          ))}
+        </div>
+      ) : null}
+      <div className="mt-4 text-center">
+        <p className="text-[32px] font-semibold leading-[1.02] tracking-[-0.035em] text-text-primary">
+          Meet your <span className="font-serif font-normal italic text-text-secondary">card.</span>
+        </p>
+        <p className="mt-2 text-[14px] text-text-secondary">
           {revealData ? "This is you - share it instead of a phone number." : "Reading your picks…"}
         </p>
       </div>
@@ -101,11 +113,15 @@ export function OnboardingReview({
       )}
       {error && <p className="text-sm text-danger">{error}</p>}
       {revealDone && (
-        <div className="w-full max-w-sm space-y-2 text-center">
-          <Button className="w-full" onClick={complete} disabled={completing}>
+        <div className="mt-auto w-full space-y-2 text-center">
+          <button
+            className="flex h-[52px] w-full items-center justify-center rounded-full bg-this text-[15px] font-semibold text-this-contrast disabled:opacity-60"
+            onClick={complete}
+            disabled={completing}
+          >
             {completing ? "Opening your feed…" : "Start voting"}
-          </Button>
-          <p className="text-xs text-text-secondary">Add a bio and avatar any time from your profile.</p>
+          </button>
+          <p className="text-[12px] text-text-muted">Add a bio and avatar any time from your profile.</p>
         </div>
       )}
     </div>
