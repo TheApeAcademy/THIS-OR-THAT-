@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { DashedSplit, StateTitle } from "@/components/ui/StateArt";
 import { setHomeFeedTab } from "@/lib/homeFeedTabStore";
@@ -31,6 +31,80 @@ export function FullScreenFeed({
   const [pullDistance, setPullDistance] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+
+  // Mouse wheels and trackpads send small deltas (~100px a tick), and with
+  // mandatory snapping anything under half a slide snaps straight back - so
+  // on desktop the feed never moved. Page one slide per wheel gesture
+  // instead, unless the pointer is over something that can itself scroll
+  // that way (a long caption, the comments).
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    let acc = 0;
+    let locked = false;
+    let lockedAt = 0;
+    let idleTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const canScrollInside = (target: EventTarget | null, dy: number) => {
+      let n = target instanceof Element ? target : null;
+      while (n && n !== el) {
+        if (n instanceof HTMLElement && n.scrollHeight > n.clientHeight + 1) {
+          const oy = getComputedStyle(n).overflowY;
+          if (oy === "auto" || oy === "scroll") {
+            if (dy > 0 && n.scrollTop + n.clientHeight < n.scrollHeight - 1) return true;
+            if (dy < 0 && n.scrollTop > 0) return true;
+          }
+        }
+        n = n.parentElement;
+      }
+      return false;
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      if (canScrollInside(e.target, e.deltaY)) return;
+      e.preventDefault();
+      const now = performance.now();
+      if (idleTimer) clearTimeout(idleTimer);
+      // Unlock once the gesture (including trackpad inertia) has gone quiet
+      // and the page animation has had time to land.
+      idleTimer = setTimeout(
+        () => {
+          locked = false;
+          acc = 0;
+        },
+        locked ? Math.max(160, 450 - (now - lockedAt)) : 160
+      );
+      if (locked) return;
+      acc += e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY;
+      if (Math.abs(acc) < 24) return;
+      const h = el.clientHeight;
+      const idx = Math.round(el.scrollTop / h) + (acc > 0 ? 1 : -1);
+      const max = Math.round((el.scrollHeight - h) / h);
+      el.scrollTo({ top: Math.max(0, Math.min(max, idx)) * h, behavior: "smooth" });
+      acc = 0;
+      locked = true;
+      lockedAt = now;
+    };
+
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      const dir = e.key === "ArrowDown" || e.key === "PageDown" || e.key === "j" ? 1 : e.key === "ArrowUp" || e.key === "PageUp" || e.key === "k" ? -1 : 0;
+      if (!dir) return;
+      e.preventDefault();
+      const h = el.clientHeight;
+      el.scrollTo({ top: (Math.round(el.scrollTop / h) + dir) * h, behavior: "smooth" });
+    };
+
+    el.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("keydown", onKey);
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      window.removeEventListener("keydown", onKey);
+      if (idleTimer) clearTimeout(idleTimer);
+    };
+  }, [comparisons.length]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
     if (!onRefresh || refreshing) return;
