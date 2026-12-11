@@ -3417,7 +3417,7 @@ export type Database = {
         }[]
       }
       get_feed_order: {
-        Args: { p_limit?: number; p_user_id?: string }
+        Args: { p_exclude?: string[]; p_limit?: number; p_user_id?: string }
         Returns: {
           comparison_id: string
         }[]

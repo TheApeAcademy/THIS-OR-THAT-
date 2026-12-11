@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { clsx } from "clsx";
 import { Avatar } from "@/components/ui/Avatar";
 import { LogoMark, Wordmark } from "@/components/brand/Logo";
-import { setHomeFeedTab, useHomeFeedTab, type HomeFeedTab } from "@/lib/homeFeedTabStore";
+import { FEED_REFRESH_EVENT, setHomeFeedTab, useHomeFeedTab, type HomeFeedTab } from "@/lib/homeFeedTabStore";
 import { buzz, HAPTIC } from "@/lib/haptics";
 
 const HIDE_THRESHOLD_PX = 24;
@@ -102,7 +102,7 @@ export function AppHeader({ avatarUrl, username }: { avatarUrl: string | null; u
       )}
       style={{ paddingTop: "var(--safe-top)" }}
     >
-      <div className="mx-auto flex items-center justify-between px-5 lg:w-[640px] xl:w-[1028px] 2xl:w-[1048px]" style={{ height: APP_HEADER_HEIGHT }}>
+      <div className="mx-auto flex items-center justify-between px-5 lg:w-[640px] desk:w-[1028px] 2xl:w-[1048px]" style={{ height: APP_HEADER_HEIGHT }}>
         <div className="flex min-w-0 items-center gap-[18px]">
           <Link href="/home" aria-label="This or That home" className="tap-scale shrink-0 lg:hidden">
             <LogoMark size={26} />
@@ -127,6 +127,21 @@ export function AppHeader({ avatarUrl, username }: { avatarUrl: string | null; u
                   {t.label}
                 </button>
               ))}
+              <button
+                type="button"
+                aria-label="Refresh feed"
+                title="Refresh"
+                onClick={() => {
+                  buzz(HAPTIC.tap);
+                  window.dispatchEvent(new Event(FEED_REFRESH_EVENT));
+                }}
+                className="tap-scale -ml-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-surface-raised hover:text-text-primary"
+              >
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                  <path d="M21 4v5h-5" />
+                </svg>
+              </button>
             </nav>
           ) : (
             <Link href="/home" className="-ml-2.5 lg:hidden">

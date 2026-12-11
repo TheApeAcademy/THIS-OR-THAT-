@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { DashedSplit, StateTitle } from "@/components/ui/StateArt";
-import { setHomeFeedTab } from "@/lib/homeFeedTabStore";
+import { FEED_REFRESH_EVENT, setHomeFeedTab } from "@/lib/homeFeedTabStore";
 import { motion } from "framer-motion";
 import { FeedSlide } from "@/components/FeedSlide";
 import { Button } from "@/components/ui/Button";
@@ -18,11 +18,14 @@ export function FullScreenFeed({
   initialComparisons,
   viewerId = null,
   onRefresh,
+  loadMore,
 }: {
   initialComparisons: FeedComparisonData[];
   viewerId?: string | null;
   /** When provided, enables pull-to-refresh at the top of the feed. */
   onRefresh?: () => Promise<FeedComparisonData[]>;
+  /** When provided, the next page loads as you near the end (given the ids shown). */
+  loadMore?: (seenIds: string[]) => Promise<FeedComparisonData[]>;
 }) {
   const [comparisons, setComparisons] = useState(initialComparisons);
   const [, startTransition] = useTransition();
@@ -31,6 +34,82 @@ export function FullScreenFeed({
   const [pullDistance, setPullDistance] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [exhausted, setExhausted] = useState(!loadMore);
+  const loadingRef = useRef(false);
+  const wheelTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wheelPull = useRef(0);
+
+  const runRefresh = useCallback(() => {
+    if (!onRefresh || refreshing) return;
+    setRefreshing(true);
+    setPullDistance(PULL_THRESHOLD);
+    scrollRef.current?.scrollTo({ top: 0 });
+    onRefresh()
+      .then((fresh) => {
+        setComparisons(fresh);
+        setExhausted(!loadMore || fresh.length === 0);
+      })
+      .finally(() => {
+        setRefreshing(false);
+        setPullDistance(0);
+      });
+  }, [onRefresh, refreshing, loadMore]);
+
+  // The header's refresh button.
+  useEffect(() => {
+    const on = () => runRefresh();
+    window.addEventListener(FEED_REFRESH_EVENT, on);
+    return () => window.removeEventListener(FEED_REFRESH_EVENT, on);
+  }, [runRefresh]);
+
+  const fetchMore = useCallback(() => {
+    if (!loadMore || loadingRef.current || exhausted) return;
+    loadingRef.current = true;
+    setLoadingMore(true);
+    const shown = comparisons.map((c) => c.id);
+    loadMore(shown)
+      .then((more) => {
+        const have = new Set(shown);
+        const fresh = more.filter((c) => !have.has(c.id));
+        if (fresh.length === 0) setExhausted(true);
+        else setComparisons((prev) => [...prev, ...fresh.filter((c) => !prev.some((p) => p.id === c.id))]);
+      })
+      .catch(() => {})
+      .finally(() => {
+        loadingRef.current = false;
+        setLoadingMore(false);
+      });
+  }, [loadMore, exhausted, comparisons]);
+
+  // Start the next page while a few screens are still left.
+  const handleScroll = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    if (el.scrollHeight - el.scrollTop - el.clientHeight < el.clientHeight * 3) fetchMore();
+  };
+
+  // A short first page may not fill the screen; check once it renders.
+  useEffect(() => {
+    handleScroll();
+  });
+
+  // Desktop pull-to-refresh: scrolling up (wheel or trackpad) past the top
+  // drags the feed down, and letting go past the threshold refreshes.
+  const handleWheel = (e: React.WheelEvent) => {
+    const el = scrollRef.current;
+    if (!onRefresh || refreshing || !el) return;
+    if (el.scrollTop > 0 || (e.deltaY >= 0 && wheelPull.current === 0)) return;
+    wheelPull.current = Math.max(0, Math.min(wheelPull.current - e.deltaY * 0.35, PULL_MAX));
+    setPullDistance(wheelPull.current);
+    if (wheelTimer.current) clearTimeout(wheelTimer.current);
+    wheelTimer.current = setTimeout(() => {
+      const pulled = wheelPull.current;
+      wheelPull.current = 0;
+      if (pulled >= PULL_THRESHOLD) runRefresh();
+      else setPullDistance(0);
+    }, 220);
+  };
 
   const handleTouchStart = (e: React.TouchEvent) => {
     if (!onRefresh || refreshing) return;
@@ -57,14 +136,8 @@ export function FullScreenFeed({
     touchStartY.current = null;
     setIsDragging(false);
     if (pullDistance >= PULL_THRESHOLD && onRefresh) {
-      setRefreshing(true);
       buzz(HAPTIC.confirm);
-      onRefresh()
-        .then((fresh) => setComparisons(fresh))
-        .finally(() => {
-          setRefreshing(false);
-          setPullDistance(0);
-        });
+      runRefresh();
     } else {
       setPullDistance(0);
     }
@@ -156,6 +229,8 @@ export function FullScreenFeed({
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
+        onScroll={handleScroll}
+        onWheel={handleWheel}
       >
         {comparisons.map((comparison) => (
           <FeedSlide
@@ -165,6 +240,23 @@ export function FullScreenFeed({
             viewerId={viewerId}
           />
         ))}
+        {loadMore && (
+          <div className="flex snap-start flex-col items-center gap-3 px-6 py-10 text-center">
+            {loadingMore || !exhausted ? (
+              <span className="h-5 w-5 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-label="Loading more" />
+            ) : (
+              <>
+                <p className="text-[15px] font-semibold text-text-primary">You&apos;re all caught up.</p>
+                <p className="text-sm text-text-secondary">Refresh for a new mix, or ask the next question yourself.</p>
+                {onRefresh && (
+                  <Button variant="secondary" onClick={runRefresh}>
+                    Refresh
+                  </Button>
+                )}
+              </>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

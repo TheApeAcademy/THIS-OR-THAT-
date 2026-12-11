@@ -39,16 +39,18 @@ export function HomeFeedTabs({
   useEffect(() => {
     if (cache[tab]) return;
     startTransition(async () => {
-      const data = await FETCHERS[tab]();
+      const data = await FETCHERS[tab]([]);
       setCache((prev) => ({ ...prev, [tab]: data }));
     });
   }, [tab, cache]);
 
   const refreshActiveTab = async () => {
-    const data = await FETCHERS[tab]();
+    const data = await FETCHERS[tab]([]);
     setCache((prev) => ({ ...prev, [tab]: data }));
     return data;
   };
+
+  const loadMore = (seen: string[]) => FETCHERS[tab](seen);
 
   const cards = cache[tab];
 
@@ -60,7 +62,7 @@ export function HomeFeedTabs({
             {isPending ? "Loading…" : ""}
           </div>
         ) : (
-          <FullScreenFeed key={tab} initialComparisons={cards} viewerId={viewerId} onRefresh={refreshActiveTab} />
+          <FullScreenFeed key={tab} initialComparisons={cards} viewerId={viewerId} onRefresh={refreshActiveTab} loadMore={loadMore} />
         )}
       </div>
     </div>

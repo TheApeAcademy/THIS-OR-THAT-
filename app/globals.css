@@ -85,6 +85,8 @@
 }
 
 @theme inline {
+  /* Desktop with the right rail: between lg (1024) and xl (1280). */
+  --breakpoint-desk: 68.75rem;
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);

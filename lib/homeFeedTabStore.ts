@@ -28,3 +28,6 @@ export function useHomeFeedTab() {
     () => "forYou" as HomeFeedTab
   );
 }
+
+/** Window event the header refresh button fires; the home feed listens. */
+export const FEED_REFRESH_EVENT = "tot:feed-refresh";
