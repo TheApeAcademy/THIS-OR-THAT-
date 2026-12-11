@@ -88,7 +88,7 @@ export function CreateBracketForm({ categories }: { categories: Category[] }) {
   };
 
   const seg = (on: boolean) =>
-    clsx("tap-scale flex-1 rounded-full py-2 text-[14px] font-semibold", on ? "bg-text-primary text-bg" : "text-text-secondary");
+    clsx("tap-scale flex-1 rounded-full py-2 text-[14px] font-semibold", on ? "bg-text-primary text-background" : "text-text-secondary");
 
   return (
     <div className="space-y-5">

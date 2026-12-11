@@ -18,8 +18,8 @@ export function BracketStrip({
   const left = expiresAt ? formatTimeLeft(expiresAt) : null;
   const parts = [
     meta.roundName,
-    meta.match && meta.matchesInRound && meta.matchesInRound > 1 ? `Match ${meta.match} of ${meta.matchesInRound}` : null,
-    left ? `Ends in ${left.replace(/ left$/, "")}` : "Decided",
+    meta.match && meta.matchesInRound && meta.matchesInRound > 1 ? `${meta.match} of ${meta.matchesInRound}` : null,
+    left ? left.replace(/ left$/, "") : "Decided",
   ].filter(Boolean);
   return (
     <div className={clsx("flex items-center justify-between gap-3 rounded-[14px] bg-surface-raised px-3.5 py-2.5", className)}>
@@ -29,7 +29,7 @@ export function BracketStrip({
         onClick={(e) => e.stopPropagation()}
         className="shrink-0 text-[13px] font-semibold text-accent"
       >
-        See the full bracket ›
+        Full bracket ›
       </Link>
     </div>
   );

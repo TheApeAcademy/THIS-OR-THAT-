@@ -79,7 +79,7 @@ export function BracketBoard({ bracket }: { bracket: BracketView }) {
               onClick={() => setRound(r)}
               className={clsx(
                 "tap-scale shrink-0 rounded-full px-4 py-2 text-[13px] font-semibold",
-                r === round ? "bg-text-primary text-bg" : "bg-surface-raised text-text-secondary"
+                r === round ? "bg-text-primary text-background" : "bg-surface-raised text-text-secondary"
               )}
             >
               {name}
