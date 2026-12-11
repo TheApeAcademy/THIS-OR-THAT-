@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ReportCopyrightSheet } from "@/components/ReportCopyrightSheet";
 
 /**
  * Video/audio for an option tile. Videos autoplay muted and loop while on
@@ -12,15 +13,19 @@ export function OptionMedia({
   url,
   type,
   poster,
+  reportOptionId,
 }: {
   url: string;
   type: "video" | "audio";
   poster?: string | null;
+  /** Option id: adds a ••• › Report copyright menu on video clips. */
+  reportOptionId?: string;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const [muted, setMuted] = useState(true);
   const [playing, setPlaying] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
 
   // Only play while visible - saves battery/data in a long feed.
   useEffect(() => {
@@ -77,6 +82,24 @@ export function OptionMedia({
         >
           {muted ? "🔇" : "🔊"}
         </button>
+        {reportOptionId && (
+          <>
+            <button
+              type="button"
+              aria-label="Report copyright on this clip"
+              title="Report copyright"
+              onClick={(e) => {
+                stop(e);
+                setReportOpen(true);
+              }}
+              onTouchStart={(e) => e.stopPropagation()}
+              className="tap-scale absolute right-11 top-2.5 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-black/50 text-[11px] text-white backdrop-blur-sm"
+            >
+              •••
+            </button>
+            <ReportCopyrightSheet optionId={reportOptionId} open={reportOpen} onClose={() => setReportOpen(false)} />
+          </>
+        )}
       </>
     );
   }

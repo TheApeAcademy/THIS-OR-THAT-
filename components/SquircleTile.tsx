@@ -15,6 +15,7 @@ export interface SquircleTileOption {
   label: string;
   imageUrl: string | null;
   mediaUrl?: string | null;
+  mediaRemoved?: boolean;
   mediaType?: "video" | "audio" | null;
   /** Set on Duel Mode options - the debater's own point, shown on their tile. */
   statement?: string | null;
@@ -168,7 +169,13 @@ export function SquircleTile({
       style={{ borderRadius: R, background: hasVisual ? "var(--surface-raised)" : textTone.bg }}
     >
       {option.mediaUrl && option.mediaType === "video" ? (
-        <OptionMedia url={option.mediaUrl} type="video" poster={option.imageUrl} />
+        <OptionMedia url={option.mediaUrl} type="video" poster={option.imageUrl} reportOptionId={option.id} />
+      ) : option.mediaRemoved && !option.imageUrl ? (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 border border-dashed border-border bg-surface px-4 text-center">
+          <span aria-hidden className="text-lg text-text-secondary">©</span>
+          <span className="text-[13px] font-semibold text-text-primary">Clip removed for copyright</span>
+          <span className="text-[11px] text-text-secondary">Votes on it still count.</span>
+        </div>
       ) : option.imageUrl ? (
         <FitImage src={option.imageUrl} alt={option.label} sizes="(max-width: 640px) 60vw, 400px" />
       ) : null}

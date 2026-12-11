@@ -8,11 +8,14 @@ import {
   removeComparisonAction,
   resolveReportAction,
   setUserSuspendedAction,
+  takeDownClipAction,
 } from "@/lib/actions/admin";
 
 export interface AdminReportRow {
   id: string;
-  targetType: "comment" | "comparison" | "profile";
+  targetType: "comment" | "comparison" | "profile" | "option";
+  /** Reported clip (copyright reports). */
+  mediaUrl?: string | null;
   targetId: string;
   reason: string;
   details: string | null;
@@ -59,6 +62,9 @@ export function AdminReportList({ reports }: { reports: AdminReportRow[] }) {
             <p className="text-xs text-text-secondary">by @{r.authorUsername}</p>
           )}
           {r.details && <p className="text-xs text-text-secondary">&ldquo;{r.details}&rdquo;</p>}
+          {r.mediaUrl && (
+            <video src={r.mediaUrl} controls playsInline preload="metadata" className="max-h-64 w-full rounded-lg bg-black" />
+          )}
 
           <div className="flex flex-wrap gap-2">
             <Button
@@ -92,6 +98,17 @@ export function AdminReportList({ reports }: { reports: AdminReportRow[] }) {
                 }
               >
                 Remove content
+              </Button>
+            )}
+            {r.targetType === "option" && !r.alreadyRemoved && (
+              <Button
+                size="sm"
+                variant="secondary"
+                className="text-danger"
+                disabled={isPending}
+                onClick={() => handle(r.id, () => takeDownClipAction(r.targetId))}
+              >
+                Take down clip
               </Button>
             )}
             {r.authorId && !r.alreadySuspended && (

@@ -860,6 +860,7 @@ export type Database = {
       }
       comparison_options: {
         Row: {
+          media_removed_at: string | null
           match_outcome: string | null
           claimed_by: string | null
           comparison_id: string
@@ -878,6 +879,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          media_removed_at?: string | null
           match_outcome?: string | null
           claimed_by?: string | null
           comparison_id: string
@@ -895,6 +897,7 @@ export type Database = {
           vote_count?: number
         }
         Update: {
+          media_removed_at?: string | null
           match_outcome?: string | null
           claimed_by?: string | null
           comparison_id?: string
@@ -2408,6 +2411,8 @@ export type Database = {
       }
       profiles: {
         Row: {
+          clip_takedowns: number
+          clips_paused_until: string | null
           age_verified_at: string | null
           ai_bio: string | null
           ai_bio_generated_at: string | null
@@ -2478,6 +2483,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          clip_takedowns?: number
+          clips_paused_until?: string | null
           age_verified_at?: string | null
           ai_bio?: string | null
           ai_bio_generated_at?: string | null
@@ -2547,6 +2554,8 @@ export type Database = {
           verified_at?: string | null
         }
         Update: {
+          clip_takedowns?: number
+          clips_paused_until?: string | null
           age_verified_at?: string | null
           ai_bio?: string | null
           ai_bio_generated_at?: string | null
@@ -3652,6 +3661,7 @@ export type Database = {
           username: string
         }[]
       }
+      admin_take_down_clip: { Args: { p_option_id: string }; Returns: undefined }
       feature_on: { Args: { p_key: string }; Returns: boolean }
       search_sports_matches: {
         Args: { p_limit?: number; p_mode?: string; p_q: string }

@@ -190,6 +190,9 @@ export function CreateMatchForm({ anonymousMode = false }: { anonymousMode?: boo
             ESPN, Sky Sports, FotMob and most score sites work.
           </p>
           <div className="space-y-2">
+            {results && results.length > 0 && (
+              <p className={clsx(kicker, "px-1 pt-1 text-text-muted")}>{query.trim() ? "Matching games" : "Coming up"}</p>
+            )}
             {results === null ? (
               <p className="py-6 text-center text-[13px] text-text-muted">Loading games…</p>
             ) : results.length === 0 ? (
@@ -218,27 +221,40 @@ export function CreateMatchForm({ anonymousMode = false }: { anonymousMode?: boo
           {kind === "predict" ? (
             <div className="rounded-[18px] bg-surface-raised p-4">
               <p className={clsx(kicker, "text-accent")}>The picks</p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {[match.homeName, ...(match.hasDraw ? ["Draw"] : []), match.awayName].map((l) => (
-                  <span key={l} className="rounded-full border border-border px-3 py-1.5 text-[14px] font-semibold text-text-primary">
-                    {l}
+              <div className="mt-2 flex gap-2">
+                {[
+                  { l: match.homeName, logo: match.homeLogo },
+                  ...(match.hasDraw ? [{ l: "Draw", logo: null as string | null, draw: true }] : []),
+                  { l: match.awayName, logo: match.awayLogo },
+                ].map((o) => (
+                  <span
+                    key={o.l}
+                    className="flex min-w-0 flex-1 flex-col items-center gap-2 rounded-2xl border border-border bg-background px-2 py-3.5"
+                  >
+                    {"draw" in o ? (
+                      <span aria-hidden className="h-7 w-7 rounded-full border-[1.5px] border-dashed border-border-strong" />
+                    ) : (
+                      <Badge src={o.logo} name={o.l} />
+                    )}
+                    <span className="w-full truncate text-center text-[14px] font-semibold text-text-primary">{o.l}</span>
                   </span>
                 ))}
               </div>
-              <p className="mt-3 text-[13px] text-text-secondary">
-                Picks lock at kickoff ({when(match.kickoffAt)}). The result settles itself at full time, so there&apos;s nothing
-                for you to do after.
-              </p>
+              <div className="mt-3.5 flex items-start gap-2.5">
+                <span aria-hidden className="text-accent">◔</span>
+                <p className="text-[13px] leading-snug text-text-secondary">
+                  <b className="font-semibold text-text-primary">Picks lock at kickoff</b>, {when(match.kickoffAt)}. At full time it
+                  settles itself: points, streaks and &ldquo;you called it&rdquo; land on their own.
+                </p>
+              </div>
             </div>
           ) : (
             <div className="space-y-3">
-              <p className="text-[13px] text-text-secondary">
-                Add 2 to 6 goals, each a video clip up to {MAX_CLIP_SECONDS} seconds. Only post clips you filmed yourself or have
-                the right to share; broadcast footage gets taken down.
-              </p>
+              <p className="text-[13px] text-text-secondary">Add 2 to 6 goals, each a video clip up to {MAX_CLIP_SECONDS} seconds.</p>
               {goals.map((g, i) => (
                 <div key={g.key} className="space-y-2 rounded-[18px] border border-border bg-surface-raised p-3">
                   <div className="flex items-center gap-2">
+                    <span className="font-mono text-[11px] text-text-muted">0{i + 1}</span>
                     <input
                       value={g.label}
                       onChange={(e) => setGoal(g.key, { label: e.target.value })}
@@ -257,12 +273,19 @@ export function CreateMatchForm({ anonymousMode = false }: { anonymousMode?: boo
                     )}
                   </div>
                   <label className="tap-scale flex cursor-pointer items-center justify-center rounded-full border border-dashed border-border py-2 text-[13px] font-semibold text-accent">
-                    {g.file ? `Clip: ${g.file.name}` : "Add the clip"}
+                    {g.file ? `Clip: ${g.file.name} · Replace` : "+ Add the clip"}
                     <input type="file" accept="video/*" className="hidden" onChange={(e) => pickClip(g.key, e.target.files?.[0])} />
                   </label>
                   {g.error && <p className="text-[12px] text-danger">{g.error}</p>}
                 </div>
               ))}
+              <div className="flex gap-2.5 rounded-2xl border border-danger/30 bg-danger/[0.08] px-3.5 py-3">
+                <span aria-hidden className="text-danger">©</span>
+                <p className="text-[12.5px] leading-snug text-text-secondary">
+                  <b className="font-semibold text-text-primary">Your own clips only.</b> Film it yourself or have the right to share
+                  it. TV and broadcast footage gets taken down.
+                </p>
+              </div>
               {goals.length < 6 && (
                 <button
                   type="button"

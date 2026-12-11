@@ -37,7 +37,7 @@ const getComparison = cache(async (id: string) => {
   const { data } = await supabase
     .from("comparisons")
     .select(
-      "id, prompt, view_count, comment_count, comments_locked, verified_at, created_at, creator_id, comparison_hashtags(hashtags(tag)), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, media_url, media_type, vote_count), profiles!comparisons_creator_id_fkey(username, avatar_url, profile_photo_url, verification_type)"
+      "id, prompt, view_count, comment_count, comments_locked, verified_at, created_at, creator_id, comparison_hashtags(hashtags(tag)), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, media_url, media_type, media_removed_at, vote_count), profiles!comparisons_creator_id_fkey(username, avatar_url, profile_photo_url, verification_type)"
     )
     .eq("id", id)
     .eq("status", "active")

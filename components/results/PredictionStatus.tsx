@@ -50,7 +50,7 @@ export function PredictionStatus({
           Locks in {(expiresAt && formatTimeLeft(expiresAt)?.replace(/ left$/, "")) || "soon"}
         </span>
         <span className="text-[13px] text-text-secondary">
-          {match ? "Locks at kickoff. Settles itself at full time." : "Call it before it happens."}
+          {match ? "Settles itself at full time" : "Call it before it happens."}
         </span>
         <Link href="/predictions" className="ml-auto shrink-0 text-[12px] font-medium text-text-muted">
           Leaderboard →
@@ -118,9 +118,13 @@ export function PredictionStatus({
     return (
       <div className={clsx("rounded-[18px] bg-surface-raised px-4 py-3", className)}>
         <p className={clsx(kicker, match.status === "live" ? "text-danger" : "text-text-muted")}>
-          {match.status === "live" ? `● Live${score ? ` · ${score}` : ""}` : "Picks closed"}
+          {match.status === "live" ? `● Live${score ? ` · ${score}` : ""}` : "Picks closed · Full time soon"}
         </p>
-        <p className="mt-1 text-[14px] text-text-secondary">Settles itself at full time. Points land automatically.</p>
+        <p className="mt-1 text-[14px] text-text-secondary">
+          {match.status === "live" && votedOptionId
+            ? `Picks closed. You picked ${options.find((o) => o.id === votedOptionId)?.label ?? "a side"}.`
+            : "Settles itself at full time. Points land automatically."}
+        </p>
       </div>
     );
   }

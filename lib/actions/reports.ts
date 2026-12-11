@@ -27,3 +27,21 @@ export async function reportContentAction(
 
   if (error) throw error;
 }
+
+/** Report a clip on an option for copyright (0126). Admins take it down from the queue. */
+export async function reportClipCopyrightAction(optionId: string, reason: string, link?: string): Promise<{ error?: string }> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Log in to report a clip." };
+  const details = [reason.slice(0, 120), link?.trim().slice(0, 300)].filter(Boolean).join(" · ");
+  const { error } = await supabase.from("reports").insert({
+    reporter_id: user.id,
+    target_type: "option",
+    target_id: optionId,
+    reason: "copyright",
+    details: details.slice(0, 500) || null,
+  });
+  return error ? { error: "Couldn't send the report. Try again." } : {};
+}

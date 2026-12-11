@@ -43,6 +43,18 @@ export default async function AdminPage() {
   const commentIds = list.filter((r) => r.target_type === "comment").map((r) => r.target_id);
   const comparisonIds = list.filter((r) => r.target_type === "comparison").map((r) => r.target_id);
   const profileIds = list.filter((r) => r.target_type === "profile").map((r) => r.target_id);
+  const optionIds = list.filter((r) => r.target_type === "option").map((r) => r.target_id);
+  const { data: reportedOptions } = optionIds.length
+    ? await supabase
+        .from("comparison_options")
+        .select("id, label, media_url, media_removed_at, comparison_id, comparisons!comparison_options_comparison_id_fkey(prompt)")
+        .in("id", optionIds)
+    : { data: [] };
+  const optionMap = new Map((reportedOptions ?? []).map((o) => [o.id, o]));
+  const { data: clipAuthors } = reportedOptions?.length
+    ? await supabase.rpc("admin_comparison_authors", { p_ids: reportedOptions.map((o) => o.comparison_id) })
+    : { data: [] as { comparison_id: string; author_id: string; author_username: string }[] };
+  const clipAuthorMap = new Map((clipAuthors ?? []).map((a) => [a.comparison_id, a]));
 
   const [{ data: comments }, { data: comparisons }, { data: profiles }, { data: comparisonAuthors }] = await Promise.all([
     commentIds.length
@@ -115,6 +127,21 @@ export default async function AdminPage() {
         authorUsername: authorMap.get(r.target_id)?.author_username ?? null,
         authorId: authorMap.get(r.target_id)?.author_id ?? c?.creator_id ?? null,
         alreadyRemoved: c?.status === "removed",
+      };
+    }
+
+    if (r.target_type === "option") {
+      const o = optionMap.get(r.target_id);
+      const author = o ? clipAuthorMap.get(o.comparison_id) : undefined;
+      return {
+        ...base,
+        targetType: "option" as const,
+        targetId: r.target_id,
+        preview: o ? `Clip: ${o.label}${o.comparisons?.prompt ? ` - ${o.comparisons.prompt}` : ""}` : "(clip not found)",
+        mediaUrl: o?.media_url ?? null,
+        authorUsername: author?.author_username ?? null,
+        authorId: author?.author_id ?? null,
+        alreadyRemoved: !!o?.media_removed_at,
       };
     }
 

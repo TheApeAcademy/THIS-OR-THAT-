@@ -49,6 +49,13 @@ export async function resolveReportAction(reportId: string, status: "resolved" |
   revalidatePath("/admin");
 }
 
+export async function takeDownClipAction(optionId: string) {
+  const { supabase } = await requireAdmin();
+  const { error } = await supabase.rpc("admin_take_down_clip", { p_option_id: optionId });
+  if (error) throw error;
+  revalidatePath("/admin");
+}
+
 export async function removeCommentAction(commentId: string) {
   const { supabase, adminId } = await requireAdmin();
   const { error } = await supabase.from("comments").update({ status: "removed" }).eq("id", commentId);

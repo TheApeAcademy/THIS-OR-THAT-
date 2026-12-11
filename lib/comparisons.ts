@@ -10,6 +10,7 @@ interface RawOption {
   /** Credit line for a stock/Wikimedia photo the matcher picked. */
   image_credit?: string | null;
   media_url?: string | null;
+  media_removed_at?: string | null;
   media_type?: string | null;
   vote_count: number;
   statement?: string | null;
@@ -62,6 +63,7 @@ export function toComparisonCardData(
       label: o.label,
       imageUrl: o.image_url,
       mediaUrl: o.media_url ?? null,
+      mediaRemoved: !!o.media_removed_at,
       mediaType: toMediaType(o.media_type),
       voteCount: o.vote_count,
       statement: o.statement ?? null,
