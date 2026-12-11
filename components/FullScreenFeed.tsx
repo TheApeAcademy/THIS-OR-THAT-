@@ -148,7 +148,7 @@ export function FullScreenFeed({
         ref={scrollRef}
         // Phones: one poll per swipe (snap). Desktop: a normal free-scrolling
         // feed - snapping fights mouse wheels and two-finger trackpad scroll.
-        className="h-full snap-y snap-mandatory overflow-y-auto overscroll-y-contain lg:snap-none"
+        className="h-full snap-y snap-mandatory overflow-y-auto overscroll-y-contain lg:snap-none lg:overscroll-y-auto"
         style={{
           transform: pullDistance || refreshing ? `translateY(${refreshing ? PULL_THRESHOLD : pullDistance}px)` : undefined,
           transition: isDragging ? undefined : "transform 0.25s ease",
