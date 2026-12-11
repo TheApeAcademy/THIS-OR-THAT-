@@ -72,14 +72,14 @@ export function GroupWall({
   return (
     <div className="space-y-4">
       {canPost && (
-        <div className="space-y-2 rounded-xl border border-border bg-surface-raised p-3">
+        <div className="space-y-2 rounded-[16px] bg-surface p-3">
           <textarea
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder="Say something to the group…"
             maxLength={500}
             rows={2}
-            className="w-full resize-none rounded-md border border-border bg-surface px-3 py-2 text-sm text-text-primary outline-none focus:border-accent"
+            className="w-full resize-none rounded-[12px] border border-border bg-background px-3 py-2 text-sm text-text-primary outline-none focus:border-accent"
           />
           <div className="flex justify-end">
             <Button size="sm" onClick={post} disabled={!draft.trim() || isPending}>
@@ -93,7 +93,7 @@ export function GroupWall({
       {posts.length === 0 ? (
         <p className="py-8 text-center text-sm text-text-secondary">No posts yet - be the first to banter.</p>
       ) : (
-        <div className="space-y-3">
+        <div>
           {posts.map((p) => (
             <GroupWallPostCard key={p.id} post={p} />
           ))}
@@ -140,16 +140,17 @@ function GroupWallPostCard({ post }: { post: GroupWallPost }) {
   };
 
   return (
-    <div className="space-y-2 rounded-xl border border-border bg-surface-raised p-3">
+    <div className="space-y-1.5 border-b border-border py-3.5">
       <div className="flex items-center gap-2.5">
         <Avatar name={post.author.username} src={post.author.avatarUrl} size={30} />
         <div>
-          <p className="text-sm font-semibold text-text-primary">@{post.author.username}</p>
-          <p className="text-xs text-text-secondary">{formatRelativeTime(post.createdAt)}</p>
+          <p className="text-[14px] font-semibold text-text-primary">
+            {post.author.username} <span className="ml-1 font-mono text-[10px] font-normal text-text-muted">{formatRelativeTime(post.createdAt)}</span>
+          </p>
         </div>
       </div>
-      <p className="text-sm text-text-primary">{post.body}</p>
-      <div className="flex items-center gap-4 pt-1 text-xs font-semibold text-text-secondary">
+      <p className="pl-[42px] text-[14px] leading-relaxed text-text-primary">{post.body}</p>
+      <div className="flex items-center gap-4 pl-[42px] pt-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-text-muted">
         <button type="button" onClick={toggleLike} className={liked ? "text-accent" : ""}>
           ❤️ {likeCount > 0 ? likeCount : "Like"}
         </button>
@@ -176,7 +177,7 @@ function GroupWallPostCard({ post }: { post: GroupWallPost }) {
             onChange={(e) => setCommentDraft(e.target.value)}
             placeholder="Reply…"
             maxLength={500}
-            className="flex-1 rounded-md border border-border bg-surface px-3 py-2 text-sm text-text-primary outline-none focus:border-accent"
+            className="flex-1 rounded-[12px] border border-border bg-background px-3 py-2 text-sm text-text-primary outline-none focus:border-accent"
           />
           <Button size="sm" onClick={submitComment} disabled={!commentDraft.trim() || isPending}>
             Send

@@ -29,9 +29,16 @@ export function CreateGroupDebateForm({ groupId, categories }: { groupId: string
 
   if (!open) {
     return (
-      <Button variant="secondary" className="w-full" onClick={() => setOpen(true)}>
-        ⚔️ Start a group debate
-      </Button>
+      <button
+        onClick={() => setOpen(true)}
+        className="tap-scale flex w-full items-center justify-between rounded-[16px] bg-surface px-4 py-3 text-left"
+      >
+        <span>
+          <span className="block font-mono text-[9px] uppercase tracking-[0.12em] text-accent">Group debate</span>
+          <span className="block text-[14px] font-semibold text-text-primary">Challenge another group</span>
+        </span>
+        <span className="rounded-full bg-accent px-3.5 py-1.5 text-[12px] font-semibold text-white">Start</span>
+      </button>
     );
   }
 
@@ -55,26 +62,26 @@ export function CreateGroupDebateForm({ groupId, categories }: { groupId: string
   };
 
   return (
-    <div className="space-y-2 rounded-xl border border-border bg-surface-raised p-4">
+    <div className="space-y-2 rounded-[18px] bg-surface p-4">
       <input
         value={prompt}
         onChange={(e) => setPrompt(e.target.value)}
         placeholder="What's the debate? (optional)"
         maxLength={200}
-        className="w-full rounded-md border border-border bg-surface px-3 py-2.5 text-text-primary outline-none focus:border-accent"
+        className="h-11 w-full rounded-[12px] border border-border bg-background px-3.5 text-[14px] text-text-primary outline-none placeholder:text-text-muted focus:border-accent"
       />
       <input
         value={opponentLabel}
         onChange={(e) => setOpponentLabel(e.target.value)}
         placeholder="Who's the other side? e.g. 'Drake fans'"
         maxLength={60}
-        className="w-full rounded-md border border-border bg-surface px-3 py-2.5 text-text-primary outline-none focus:border-accent"
+        className="h-11 w-full rounded-[12px] border border-border bg-background px-3.5 text-[14px] text-text-primary outline-none placeholder:text-text-muted focus:border-accent"
       />
       {categories.length > 0 && (
         <select
           value={categoryId}
           onChange={(e) => setCategoryId(e.target.value)}
-          className="w-full rounded-md border border-border bg-surface px-3 py-2.5 text-text-primary outline-none focus:border-accent"
+          className="h-11 w-full rounded-[12px] border border-border bg-background px-3.5 text-[14px] text-text-primary outline-none placeholder:text-text-muted focus:border-accent"
         >
           {categories.map((c) => (
             <option key={c.id} value={c.id}>

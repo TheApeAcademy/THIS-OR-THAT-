@@ -30,21 +30,27 @@ export function ConnectionRow({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="tap-scale flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-surface-raised"
+        className="tap-scale flex w-full items-center gap-3 border-b border-border py-3 text-left"
       >
-        <Avatar name={username} src={avatarUrl} size={40} />
+        <Avatar name={username} src={avatarUrl} size={32} />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-text-primary">@{username}</p>
-          <p className="text-xs text-text-secondary">
+          <p className="truncate text-[14px] font-semibold text-text-primary">
+            {username}
+            {followsYou && <span className="ml-1.5 text-[11px] font-normal text-accent">follows you</span>}
+          </p>
+          <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-text-muted">
             {viewCount > 0
-              ? `Viewed ${viewCount} time${viewCount === 1 ? "" : "s"}${lastViewedAt ? ` · last ${formatRelativeTime(lastViewedAt)}` : ""}`
-              : "Hasn't viewed your card"}
-            {followsYou ? " · Follows you" : ""}
+              ? `Viewed ${viewCount}×${lastViewedAt ? ` · ${formatRelativeTime(lastViewedAt)}` : ""}`
+              : "Not viewed yet"}
           </p>
         </div>
-        {effective.blocked && (
-          <span className="rounded-full bg-danger/10 px-2 py-0.5 text-[11px] font-semibold text-danger">Blocked</span>
-        )}
+        <span
+          className={`shrink-0 rounded-full border px-2.5 py-1 text-[11px] ${
+            effective.blocked ? "border-danger/30 text-danger" : "border-border text-text-secondary"
+          }`}
+        >
+          {accessLabel(effective)}
+        </span>
       </button>
 
       <CardAccessEditor
@@ -58,4 +64,13 @@ export function ConnectionRow({
       />
     </>
   );
+}
+
+function accessLabel(v: CardVisibility) {
+  if (v.blocked) return "Blocked";
+  const parts = [v.showDna, v.showPlayScore, v.showStreak, v.showAvatar3d, v.showZodiac, v.showBio];
+  if (parts.every(Boolean)) return "Everything";
+  if (v.showDna && parts.filter(Boolean).length === 1) return "DNA only";
+  if (!parts.some(Boolean)) return "Basics only";
+  return "Custom";
 }

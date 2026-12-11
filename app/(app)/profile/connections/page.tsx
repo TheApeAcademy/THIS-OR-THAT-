@@ -110,8 +110,8 @@ export default async function ConnectionsPage() {
   return (
     <div className="mx-auto max-w-md space-y-4 px-4 py-4">
       <div>
-        <p className="text-lg font-semibold text-text-primary">Connections</p>
-        <p className="text-sm text-text-secondary">
+        <h1 className="page-title">Connections</h1>
+        <p className="mt-1.5 text-[14px] text-text-secondary">
           Everyone who has viewed or follows your card, and what they can see.
           {anonymousViews > 0 ? ` Plus ${anonymousViews} anonymous view${anonymousViews === 1 ? "" : "s"}.` : ""}
         </p>
@@ -120,7 +120,7 @@ export default async function ConnectionsPage() {
       {list.length === 0 ? (
         <p className="py-8 text-center text-sm text-text-secondary">No one has viewed or followed your card yet.</p>
       ) : (
-        <div className="space-y-1">
+        <div>
           {list.map((entry) => (
             <ConnectionRow
               key={entry.viewerId}

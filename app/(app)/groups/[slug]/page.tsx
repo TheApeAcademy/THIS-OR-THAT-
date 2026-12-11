@@ -102,12 +102,15 @@ export default async function GroupDetailPage({ params }: { params: Promise<{ sl
   const isMember = !!membership;
 
   return (
-    <div className="mx-auto max-w-md space-y-6 px-4 py-4">
-      <div className="flex items-center gap-3">
-        <Avatar name={group.name} src={group.avatar_url} size={56} />
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate text-xl font-semibold text-text-primary">{group.name}</h1>
-          <p className="text-xs text-text-secondary">
+    <div className="mx-auto max-w-md space-y-5 px-4 pb-6 pt-2">
+      <div className="-mx-4 h-28 bg-gradient-to-b from-surface-2 to-transparent" aria-hidden />
+      <div className="-mt-16 flex items-end gap-3">
+        <span className="rounded-[18px] ring-4 ring-background">
+          <Avatar name={group.name} src={group.avatar_url} size={56} />
+        </span>
+        <div className="min-w-0 flex-1 pb-1">
+          <h1 className="truncate text-[22px] font-semibold tracking-[-0.03em] text-text-primary">{group.name}</h1>
+          <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-text-muted">
             {group.member_count} member{group.member_count === 1 ? "" : "s"}
             {group.debate_wins + group.debate_losses > 0 ? ` · ${group.debate_wins}-${group.debate_losses} in debates` : ""}
           </p>
@@ -115,12 +118,12 @@ export default async function GroupDetailPage({ params }: { params: Promise<{ sl
         <JoinGroupButton groupId={group.id} initialIsMember={isMember} viewerId={user?.id ?? null} />
       </div>
 
-      {group.description && <p className="text-sm text-text-secondary">{group.description}</p>}
+      {group.description && <p className="text-[14px] leading-relaxed text-text-secondary">{group.description}</p>}
 
       <CreateGroupDebateForm groupId={group.id} categories={categories ?? []} />
 
       <div>
-        <p className="mb-3 text-lg font-semibold text-text-primary">Wall</p>
+        <p className="section-label mb-1">Wall</p>
         <GroupWall groupId={group.id} initialPosts={posts} canPost={isMember} />
       </div>
     </div>
