@@ -3,6 +3,8 @@ import { toPlayCardData, PLAY_SUBJECTS, type RawPlayComparison } from "@/lib/pla
 import { shuffle } from "@/lib/shuffle";
 import { PlayFeed } from "@/components/PlayFeed";
 import { LeaderboardPanel } from "@/components/LeaderboardPanel";
+import { DesktopColumns } from "@/components/desktop/DesktopColumns";
+import { PlayRail, type PlayRailProps } from "@/components/play/PlayRail";
 
 export const dynamic = "force-dynamic";
 
@@ -31,19 +33,37 @@ export default async function PlayPage({
     (s) => s.count > 0
   );
 
+  // Desktop rail: your game, top players, subjects.
+  const [{ data: allStats }, { data: leaderRows }, { data: rankRows }, { data: me }] = await Promise.all([
+    user ? supabase.from("play_stats").select("subject, correct, total").eq("user_id", user.id) : Promise.resolve({ data: [] as { subject: string; correct: number; total: number }[] }),
+    supabase.rpc("get_leaderboard", { p_limit: 5 }),
+    user ? supabase.rpc("get_user_rank", { p_user_id: user.id }) : Promise.resolve({ data: null }),
+    user ? supabase.from("profiles").select("username, current_streak").eq("id", user.id).single() : Promise.resolve({ data: null }),
+  ]);
+  const myStats = allStats ?? [];
+  const overallCorrect = myStats.reduce((sum, s) => sum + s.correct, 0);
+  const overallTotal = myStats.reduce((sum, s) => sum + s.total, 0);
+  const railProps: PlayRailProps = {
+    viewerId: user?.id ?? null,
+    score: { correct: overallCorrect, total: overallTotal },
+    dayStreak: me?.current_streak ?? 0,
+    rank: rankRows?.[0]?.rank_position ? Number(rankRows[0].rank_position) : null,
+    leaders: (leaderRows ?? []).map((r) => ({ userId: r.user_id, username: r.username, avatarUrl: r.profile_photo_url ?? r.avatar_url, correct: r.correct, total: r.total })),
+    subjects: subjects.map((s) => ({ slug: s.slug, label: s.label, count: s.count })),
+  };
+
   if (mode === "leaderboard") {
-    const [{ data: rows }, { data: viewerProfile }] = await Promise.all([
-      supabase.rpc("get_leaderboard", { p_subject: subject ?? undefined, p_limit: 20 }),
-      user ? supabase.from("profiles").select("username").eq("id", user.id).single() : Promise.resolve({ data: null }),
-    ]);
+    const { data: rows } = await supabase.rpc("get_leaderboard", { p_subject: subject ?? undefined, p_limit: 50 });
     return (
-      <LeaderboardPanel
-        subject={subject}
-        subjects={subjects}
-        rows={rows ?? []}
-        viewerId={user?.id ?? null}
-        viewerUsername={viewerProfile?.username ?? null}
-      />
+      <DesktopColumns fill="mobile" rail={<PlayRail {...railProps} variant="ranks" />}>
+        <LeaderboardPanel
+          subject={subject}
+          subjects={subjects}
+          rows={rows ?? []}
+          viewerId={user?.id ?? null}
+          viewerUsername={me?.username ?? null}
+        />
+      </DesktopColumns>
     );
   }
 
@@ -66,16 +86,10 @@ export default async function PlayPage({
 
   const queue = shuffle((comparisons ?? []).map(toPlayCardData).filter((c) => c !== null));
 
-  let myStats: { subject: string; correct: number; total: number }[] = [];
-  if (user) {
-    const { data } = await supabase.from("play_stats").select("subject, correct, total").eq("user_id", user.id);
-    myStats = data ?? [];
-  }
-  const overallCorrect = myStats.reduce((sum, s) => sum + s.correct, 0);
-  const overallTotal = myStats.reduce((sum, s) => sum + s.total, 0);
   const subjectStat = subject ? myStats.find((s) => s.subject === subject) : null;
 
   return (
+    <DesktopColumns fill="mobile" rail={<PlayRail {...railProps} />}>
     <PlayFeed
       key={`${mode}-${subject ?? "all"}`}
       queue={queue}
@@ -88,5 +102,6 @@ export default async function PlayPage({
       }}
       isAuthed={!!user}
     />
+    </DesktopColumns>
   );
 }

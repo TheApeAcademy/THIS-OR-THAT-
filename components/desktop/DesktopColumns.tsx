@@ -6,10 +6,14 @@ import { FixedRail } from "@/components/desktop/FixedRail";
 // room. Below 1024px this is a plain pass-through.
 export const DESK_FRAME = "lg:mx-auto lg:w-[640px] desk:w-[1008px] xl:w-[1080px]";
 
-export function DesktopColumns({ children, rail, fill = false }: { children: ReactNode; rail?: ReactNode; fill?: boolean }) {
+// fill: true = full height everywhere (Home's snap feed); "mobile" = full
+// height on phones only, so a desktop column can grow and scroll (Play).
+export function DesktopColumns({ children, rail, fill = false }: { children: ReactNode; rail?: ReactNode; fill?: boolean | "mobile" }) {
+  // min-height = the scroll area under the 56px header, above its 92px bottom pad.
+  const h = fill === "mobile" ? "h-full lg:h-auto lg:min-h-[calc(100dvh-148px)]" : fill ? "h-full" : "";
   return (
-    <div className={`${DESK_FRAME} lg:flex lg:gap-7 xl:gap-10 ${fill ? "h-full" : ""}`}>
-      <div className={`min-w-0 lg:w-[640px] lg:shrink-0 lg:border-x lg:border-border desk:w-[680px] xl:w-[720px] ${fill ? "h-full" : ""}`}>
+    <div className={`${DESK_FRAME} lg:flex lg:gap-7 xl:gap-10 ${h}`}>
+      <div className={`min-w-0 lg:w-[640px] lg:shrink-0 lg:border-x lg:border-border desk:w-[680px] xl:w-[720px] ${h}`}>
         {children}
       </div>
       {rail && (

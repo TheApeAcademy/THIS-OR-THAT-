@@ -39,6 +39,7 @@ export async function proxy(request: NextRequest) {
   const isPublicRoute =
     pathname === "/" ||
     pathname.startsWith("/card/") ||
+    pathname.startsWith("/u/") ||
     pathname.startsWith("/compare/") ||
     pathname.startsWith("/topic/") ||
     pathname.startsWith("/hashtag/") ||

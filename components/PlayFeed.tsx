@@ -13,6 +13,8 @@ import { buzz } from "@/lib/haptics";
 import { castVote } from "@/lib/castVote";
 import { recordPlayAnswerAction } from "@/lib/actions/playAnswer";
 import type { PlayCardData } from "@/lib/playFeed";
+import { useIsDesktop } from "@/lib/useIsDesktop";
+import { PlayDeskFeed } from "@/components/play/PlayDeskFeed";
 
 const VOTE_DISTANCE_THRESHOLD = 110;
 const VOTE_VELOCITY_THRESHOLD = 450;
@@ -62,13 +64,14 @@ export function PlayFeed({
   const card = queue[index];
   const done = index >= queue.length;
 
-  const handleAnswer = (
-    comparisonId: string,
-    optionId: string,
-    correct: boolean | null,
-    cardSubject: string | null,
-    hasFact: boolean
-  ) => {
+  const isDesktop = useIsDesktop();
+
+  // The rail's "Your game" box listens for this so it stays live.
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("play:score", { detail: { ...scoreState, streak } }));
+  }, [scoreState, streak]);
+
+  const record = (comparisonId: string, optionId: string, correct: boolean | null, cardSubject: string | null) => {
     if (correct === true) {
       setScoreState((s) => ({ correct: s.correct + 1, total: s.total + 1 }));
       setStreak((s) => {
@@ -103,7 +106,16 @@ export function PlayFeed({
         }
       });
     }
+  };
 
+  const handleAnswer = (
+    comparisonId: string,
+    optionId: string,
+    correct: boolean | null,
+    cardSubject: string | null,
+    hasFact: boolean
+  ) => {
+    record(comparisonId, optionId, correct, cardSubject);
     // With a fact to read, wait for "Next"; otherwise move on by itself.
     if (advanceTimeoutRef.current) clearTimeout(advanceTimeoutRef.current);
     if (!hasFact) advanceTimeoutRef.current = setTimeout(() => setIndex((i) => i + 1), ADVANCE_DELAY_MS);
@@ -114,6 +126,25 @@ export function PlayFeed({
   };
 
   const subjectLabel = subject ? subjects.find((x) => x.slug === subject)?.label ?? subject : null;
+
+  if (isDesktop) {
+    return (
+      <PlayDeskFeed
+        queue={queue}
+        mode={mode}
+        subject={subject}
+        subjects={subjects}
+        score={scoreState}
+        streak={streak}
+        onAnswer={(c, optionId, correct) => record(c.id, optionId, correct, c.subject)}
+        onReset={() => {
+          setStreak(0);
+          setBestStreak(0);
+          router.refresh();
+        }}
+      />
+    );
+  }
 
   return (
     <div className="mx-auto flex h-full max-w-md flex-col gap-4 px-4" style={{ paddingTop: "calc(var(--safe-top) + 12px)" }}>
