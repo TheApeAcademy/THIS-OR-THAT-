@@ -23,7 +23,7 @@ export function BottomTabBar({ unreadCount = 0 }: { unreadCount?: number }) {
 
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 z-30 flex items-center justify-center gap-2.5"
+      className="pointer-events-none fixed inset-x-0 z-30 flex lg:hidden items-center justify-center gap-2.5"
       style={{ bottom: "calc(var(--safe-bottom) + 16px)" }}
     >
       <nav className="island pointer-events-auto flex items-center gap-0.5 rounded-full p-1.5" aria-label="Main">

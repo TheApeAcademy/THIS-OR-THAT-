@@ -39,7 +39,11 @@ export function AppTour({ onComplete }: { onComplete: () => void }) {
   useEffect(() => {
     if (!mounted) return;
     const raf = requestAnimationFrame(() => {
-      const el = document.querySelector(STEPS[stepIndex].selector);
+      // Mobile island nav and desktop sidebar both carry the same data-tour
+      // hooks; spotlight whichever one is actually on screen.
+      const el = [...document.querySelectorAll(STEPS[stepIndex].selector)].find(
+        (n) => n.getBoundingClientRect().width > 0
+      );
       setRect(el?.getBoundingClientRect() ?? null);
     });
     return () => cancelAnimationFrame(raf);
