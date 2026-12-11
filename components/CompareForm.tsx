@@ -52,7 +52,7 @@ export function CompareForm({
           value={myUsername}
           onChange={(e) => setMyUsername(e.target.value)}
           placeholder="Your username"
-          className="flex-1 rounded-md border border-border bg-surface px-3 py-2 text-sm text-text-primary outline-none focus:border-accent"
+          className="min-w-0 flex-1 rounded-md border border-border bg-surface px-3 py-2 text-sm text-text-primary outline-none focus:border-accent"
         />
         <Button size="sm" onClick={go} disabled={!myUsername.trim()}>
           Compare

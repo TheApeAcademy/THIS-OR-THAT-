@@ -474,6 +474,8 @@ export type Database = {
           share_slug: string
           snapshot: Json | null
           theme: string
+          share_dna: boolean
+          style: string
           user_id: string
         }
         ComputedFields: never
@@ -487,6 +489,8 @@ export type Database = {
           share_slug?: string
           snapshot?: Json | null
           theme?: string
+          share_dna?: boolean
+          style?: string
           user_id: string
         }
         Update: {
@@ -499,6 +503,8 @@ export type Database = {
           share_slug?: string
           snapshot?: Json | null
           theme?: string
+          share_dna?: boolean
+          style?: string
           user_id?: string
         }
         Relationships: [

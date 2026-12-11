@@ -55,7 +55,7 @@ export default async function SettingsPage() {
       )
       .eq("id", user.id)
       .single(),
-    supabase.from("cards").select("theme").eq("user_id", user.id).maybeSingle(),
+    supabase.from("cards").select("theme, style").eq("user_id", user.id).maybeSingle(),
     supabase.from("profile_answers").select("question_key, answer").eq("user_id", user.id),
     supabase
       .from("notifications")
@@ -98,6 +98,7 @@ export default async function SettingsPage() {
               initialSocialLinks={(profile?.social_links as SocialLinks) ?? {}}
               initialBirthdate={profile?.birthdate ?? ""}
               initialTheme={card?.theme ?? "blue"}
+              initialStyle={card?.style ?? "trading"}
               versions={cardVersions}
               isPro={isProActive(profile)}
               userId={user.id}

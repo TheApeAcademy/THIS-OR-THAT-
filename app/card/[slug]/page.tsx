@@ -3,7 +3,9 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
-import { ShareCard } from "@/components/ShareCard";
+import { CardPage } from "@/components/card/CardPage";
+import { cardSerial, cardStyleOf, type CardFaceData } from "@/lib/cardStyles";
+import { getZodiacSign } from "@/lib/zodiac";
 import type { CardCommentNode, FlatCardComment } from "@/lib/commentTree";
 import { buildCardCommentTree } from "@/lib/commentTree";
 import type { DnaRow } from "@/components/DnaBreakdown";
@@ -33,6 +35,8 @@ interface CardRow {
   like_count: number;
   comment_count: number;
   theme: string | null;
+  style: string | null;
+  share_dna: boolean | null;
   profiles: {
     username: string;
     display_name: string | null;
@@ -62,7 +66,7 @@ const getCard = cache(async (slug: string) => {
   const { data: card } = await supabase
     .from("cards")
     .select(
-      "id, user_id, ai_summary, snapshot, like_count, comment_count, theme, profiles!cards_user_id_fkey(username, display_name, avatar_url, avatar_model_url, avatar_fullbody_url, profile_photo_url, bio, ai_bio, social_links, current_streak, birthdate, show_play_score, show_streak, show_dna, show_avatar_3d, show_zodiac, show_bio, card_requires_follow, is_pro, pro_expires_at)"
+      "id, user_id, ai_summary, snapshot, like_count, comment_count, theme, style, share_dna, profiles!cards_user_id_fkey(username, display_name, avatar_url, avatar_model_url, avatar_fullbody_url, profile_photo_url, bio, ai_bio, social_links, current_streak, birthdate, show_play_score, show_streak, show_dna, show_avatar_3d, show_zodiac, show_bio, card_requires_follow, is_pro, pro_expires_at)"
     )
     .eq("share_slug", slug)
     .single<CardRow>();
@@ -150,6 +154,7 @@ export default async function PublicCardPage({ params }: { params: Promise<{ slu
     { data: historyRow },
     { data: rankRows },
     { data: accessRule },
+    { count: followerCount },
   ] = await Promise.all([
     supabase.from("categories").select("slug, label, emoji"),
     user
@@ -195,6 +200,7 @@ export default async function PublicCardPage({ params }: { params: Promise<{ slu
           .eq("viewer_id", user.id)
           .maybeSingle<CardAccessRule>()
       : Promise.resolve({ data: null }),
+    supabase.from("follows").select("follower_id", { count: "exact", head: true }).eq("followee_id", card.user_id),
   ]);
   const playScore = (playStats ?? []).reduce(
     (acc, s) => ({ correct: acc.correct + s.correct, total: acc.total + s.total }),
@@ -249,48 +255,58 @@ export default async function PublicCardPage({ params }: { params: Promise<{ slu
     return <CardBlocked username={username} reason="followers-only" />;
   }
 
+  const name = card.profiles?.display_name || username;
+  const sign = visibility.showZodiac ? getZodiacSign(card.profiles?.birthdate ?? null) : null;
+  const bio = visibility.showBio ? card.profiles?.ai_bio || card.profiles?.bio || null : null;
+  const face: CardFaceData = {
+    name,
+    username,
+    photo: card.profiles?.profile_photo_url ?? card.profiles?.avatar_url ?? card.profiles?.avatar_fullbody_url ?? null,
+    archetype: visibility.showDna ? getArchetype(rows[0]?.slug ?? null, username) : null,
+    zodiac: sign?.name ?? null,
+    summary: visibility.showDna ? card.ai_summary : null,
+    bio,
+    rows: visibility.showDna ? rows : [],
+    showDna: visibility.showDna,
+    streak: visibility.showStreak ? card.profiles?.current_streak ?? 0 : 0,
+    trivia: visibility.showPlayScore && playScore.total > 0 ? playScore : null,
+    rank: visibility.showPlayScore ? triviaRank : null,
+    votes: totalVotes,
+    qr: qrDataUrl,
+    serial: cardSerial(slug),
+  };
+
   return (
     <>
       {!user && (
-        <div className="mx-auto max-w-md px-4">
+        <div className="mx-auto max-w-md px-4 lg:max-w-[1180px] lg:px-10">
           <PublicTopBar next={`/card/${slug}`} />
         </div>
       )}
-      <ShareCard
-        username={username}
-        displayName={card.profiles?.display_name ?? null}
-        avatarUrl={card.profiles?.avatar_url ?? null}
-        avatarFullbodyUrl={card.profiles?.avatar_fullbody_url ?? null}
-        avatarModelUrl={card.profiles?.avatar_model_url ?? null}
-        profilePhotoUrl={card.profiles?.profile_photo_url ?? null}
-        bio={visibility.showBio ? card.profiles?.bio ?? null : null}
-        aiBio={visibility.showBio ? card.profiles?.ai_bio ?? null : null}
-        birthdate={card.profiles?.birthdate ?? null}
-        showZodiac={visibility.showZodiac}
-        showAvatar3d={visibility.showAvatar3d && isProActive(card.profiles)}
-        aiSummary={card.ai_summary}
-        rows={rows}
-        totalVotes={totalVotes}
-        socialLinks={card.profiles?.social_links ?? {}}
-        shareSlug={slug}
+      <CardPage
+        face={face}
+        rows={visibility.showDna ? rows : []}
+        style={cardStyleOf(card.style)}
+        theme={card.theme ?? "blue"}
+        shareDna={card.share_dna !== false}
+        slug={slug}
         cardId={card.id}
+        bio={visibility.showBio ? card.profiles?.bio ?? null : null}
+        followers={followerCount ?? 0}
+        socialLinks={card.profiles?.social_links ?? {}}
+        avatarModelUrl={visibility.showAvatar3d && isProActive(card.profiles) ? card.profiles?.avatar_model_url ?? null : null}
+        isOwner={isOwner}
+        isPro={isProActive(card.profiles)}
+        isAuthed={!!user}
+        viewerId={user?.id ?? null}
+        viewerUsername={viewer?.username && viewer.username !== username ? viewer.username : null}
+        viewerAvatarUrl={viewer?.profile_photo_url ?? viewer?.avatar_url ?? null}
+        profileUserId={card.user_id}
+        followedByMe={!!followRow}
         likeCount={card.like_count}
         likedByMe={!!likedRow}
         commentCount={card.comment_count}
         comments={comments}
-        isAuthed={!!user}
-        viewerAvatarUrl={viewer?.profile_photo_url ?? viewer?.avatar_url ?? null}
-        viewerUsername={viewer?.username && viewer.username !== username ? viewer.username : null}
-        streak={visibility.showStreak ? card.profiles?.current_streak ?? 0 : 0}
-        showPlayScore={visibility.showPlayScore}
-        showDna={visibility.showDna}
-        playScore={playScore}
-        triviaRank={triviaRank}
-        qrDataUrl={qrDataUrl}
-        viewerId={user?.id ?? null}
-        profileUserId={card.user_id}
-        followedByMe={!!followRow}
-        theme={card.theme}
       />
       {!user && <InstallPrompt bottomOffset={16} />}
     </>

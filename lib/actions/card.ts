@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { CARD_THEMES, type CardTheme } from "@/lib/cardThemes";
 import { canUse } from "@/lib/entitlements";
+import { CARD_STYLES, type CardStyle } from "@/lib/cardStyles";
 
 async function snapshotCardVersion(supabase: Awaited<ReturnType<typeof createClient>>, userId: string) {
   const { data: card } = await supabase
@@ -81,4 +82,29 @@ export async function getCardVersionsAction(): Promise<CardVersionRow[]> {
     .limit(20);
 
   return (data ?? []).map((v) => ({ id: v.id, theme: v.theme, createdAt: v.created_at }));
+}
+
+// Card v2: which of the three looks the card uses (lib/cardStyles.ts).
+export async function updateCardStyleAction(style: CardStyle) {
+  if (!CARD_STYLES.some((s) => s.key === style)) throw new Error("Unknown card style.");
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error("Not authenticated");
+  const { error } = await supabase.from("cards").update({ style }).eq("user_id", user.id);
+  if (error) throw error;
+  revalidatePath("/profile");
+  revalidatePath("/card");
+}
+
+// Card v2 · Sharing: show or hide DNA percentages on the card's shared images.
+export async function updateCardShareDnaAction(shareDna: boolean) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error("Not authenticated");
+  const { error } = await supabase.from("cards").update({ share_dna: !!shareDna }).eq("user_id", user.id);
+  if (error) throw error;
 }

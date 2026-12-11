@@ -7,7 +7,8 @@ import { LockIcon } from "@/components/ui/icons";
 import { BirthdateField } from "@/components/BirthdateField";
 import { UpgradeProButton } from "@/components/UpgradeProButton";
 import { updateProfileCardAction, updateBirthdateAction, type SocialLinks } from "@/lib/actions/profile";
-import { updateCardThemeAction, type CardVersionRow } from "@/lib/actions/card";
+import { updateCardThemeAction, updateCardStyleAction, type CardVersionRow } from "@/lib/actions/card";
+import { CARD_STYLES, cardStyleOf, type CardStyle } from "@/lib/cardStyles";
 import { CARD_THEMES, type CardTheme } from "@/lib/cardThemes";
 import { SOCIAL_PLATFORMS } from "@/components/ui/SocialIcons";
 import { SPRING_BOUNCY, SPRING_SMOOTH } from "@/lib/motion";
@@ -20,6 +21,7 @@ export function EditCardForm({
   initialSocialLinks,
   initialBirthdate,
   initialTheme = "blue",
+  initialStyle = "trading",
   versions = [],
   isPro = false,
   userId,
@@ -30,6 +32,7 @@ export function EditCardForm({
   initialSocialLinks: SocialLinks;
   initialBirthdate?: string;
   initialTheme?: string;
+  initialStyle?: string;
   versions?: CardVersionRow[];
   isPro?: boolean;
   userId: string;
@@ -40,6 +43,7 @@ export function EditCardForm({
   const [links, setLinks] = useState<SocialLinks>(initialSocialLinks);
   const [birthdate, setBirthdate] = useState(initialBirthdate ?? "");
   const [theme, setTheme] = useState<CardTheme>((initialTheme as CardTheme) ?? "blue");
+  const [look, setLook] = useState<CardStyle>(cardStyleOf(initialStyle));
   const [editing, setEditing] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -52,6 +56,12 @@ export function EditCardForm({
     if (CARD_THEMES[next].pro && !isPro) return;
     setTheme(next);
     updateCardThemeAction(next).catch(() => setTheme((initialTheme as CardTheme) ?? "blue"));
+  };
+
+  const selectLook = (next: CardStyle) => {
+    const prev = look;
+    setLook(next);
+    updateCardStyleAction(next).catch(() => setLook(prev));
   };
 
   const save = () => {
@@ -108,7 +118,26 @@ export function EditCardForm({
         </div>
       </div>
 
-      <p className={label}>Theme</p>
+      <p className={label}>Look</p>
+      <div className="mt-2 grid grid-cols-3 gap-1 rounded-full bg-surface-2 p-1">
+        {CARD_STYLES.map((st) => (
+          <button
+            key={st.key}
+            type="button"
+            onClick={() => selectLook(st.key)}
+            aria-pressed={look === st.key}
+            title={st.hint}
+            className={clsx(
+              "h-9 rounded-full text-[13px] font-semibold transition-colors",
+              look === st.key ? "bg-surface-raised text-text-primary shadow-sm" : "text-text-secondary"
+            )}
+          >
+            {st.short}
+          </button>
+        ))}
+      </div>
+
+      <p className={clsx(label, "mt-5")}>Theme</p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         {THEME_KEYS.map((key) => {
           const locked = CARD_THEMES[key].pro && !isPro;
