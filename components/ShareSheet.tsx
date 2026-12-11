@@ -3,8 +3,8 @@
 import { track } from "@/lib/analytics";
 
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
 import { Sheet } from "@/components/ui/Sheet";
+import { Toggle } from "@/components/ui/Toggle";
 import { toggleRepostAction } from "@/lib/actions/reposts";
 import { buzz, HAPTIC } from "@/lib/haptics";
 
@@ -219,126 +219,86 @@ export function ShareSheet({
 
   return (
     <Sheet open={open} onClose={onClose}>
-      <div className="space-y-1 pb-2">
+      <p className="text-[22px] font-semibold tracking-[-0.03em] text-text-primary">Share this poll</p>
+
+      <div className="mt-4 flex items-center gap-3 rounded-[16px] bg-background p-3">
+        <span className="relative flex h-14 w-10 shrink-0 overflow-hidden rounded-[8px] bg-surface-2">
+          {card ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={card.preview} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <span className="flex h-full w-full gap-0.5 p-1" aria-hidden>
+              <span className="flex-1 rounded-l-[5px] rounded-r-[2px] bg-this" />
+              <span className="flex-1 rounded-l-[2px] rounded-r-[5px] bg-accent" />
+            </span>
+          )}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[14px] font-semibold text-text-primary">{cardLabel ?? heading}</p>
+          <p className="truncate text-[12px] text-text-secondary">
+            {cardError
+              ? "Couldn't make the story card"
+              : pickOptionId
+                ? showPick
+                  ? "Including my pick"
+                  : "Include my pick"
+                : card && card.key === cardKey
+                  ? "Story card ready"
+                  : "Making your story card…"}
+          </p>
+        </div>
+        {pickOptionId && <Toggle checked={showPick} onChange={setShowPick} label="Include my pick" />}
+      </div>
+
+      <div className="mt-4 grid grid-cols-4 gap-y-4">
+        <ShareTarget code="IG" label="Story" onClick={shareCard} disabled={!card || card.key !== cardKey} />
+        <ShareTarget code="WA" label="WhatsApp" onClick={shareToWhatsapp} />
+        <ShareTarget code="X" label="Post" onClick={shareToX} />
+        <ShareTarget code="TG" label="Telegram" onClick={shareToTelegram} />
+        <ShareTarget code="IG" label={igLabel === "Instagram" ? "Instagram" : "Copied"} onClick={shareToInstagram} />
+        {canShare && <ShareTarget code="•••" label="More" onClick={nativeShare} />}
+      </div>
+
+      <div className="mt-5 flex gap-2">
         <button
           type="button"
           onClick={toggleRepost}
-          className="tap-scale flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left"
-          style={reposted ? { backgroundColor: "var(--accent-soft)" } : undefined}
+          className={`tap-scale h-12 flex-1 rounded-full border text-[14px] font-semibold ${
+            reposted ? "border-accent text-accent" : "border-border text-text-primary"
+          }`}
         >
-          <motion.span
-            key={reposted ? "on" : "off"}
-            initial={{ scale: 0.6, rotate: reposted ? -20 : 0 }}
-            animate={{ scale: 1, rotate: 0 }}
-            transition={{ type: "spring", stiffness: 500, damping: 20 }}
-            className="text-2xl"
-          >
-            🔁
-          </motion.span>
-          <div className="min-w-0 flex-1">
-            <p className={reposted ? "font-semibold text-accent" : "font-semibold text-text-primary"}>
-              {reposted ? "Reposted" : "Repost"}
-            </p>
-            <p className="text-xs text-text-secondary">Share this to your followers&apos; feed</p>
-          </div>
-          {repostCount > 0 && <span className="text-sm font-semibold text-text-secondary">{repostCount}</span>}
+          ↻ {reposted ? "Reposted" : "Repost"}
+          {repostCount > 0 ? ` · ${repostCount}` : ""}
         </button>
-
-        <div className="flex items-center gap-3 rounded-xl px-3 py-3">
-          <button
-            type="button"
-            onClick={shareCard}
-            disabled={!card || card.key !== cardKey}
-            className="tap-scale flex min-w-0 flex-1 items-center gap-3 text-left disabled:opacity-60"
-          >
-            <span className="relative flex h-16 w-9 shrink-0 items-center justify-center overflow-hidden rounded-md bg-surface-raised">
-              {card ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={card.preview} alt="" className="h-full w-full object-cover" />
-              ) : (
-                <span className="text-lg">{cardError ? "⚠️" : "🖼️"}</span>
-              )}
-            </span>
-            <span className="min-w-0">
-              <span className="block font-semibold text-text-primary">{cardLabel ?? "Post as story card"}</span>
-              <span className="block text-xs text-text-secondary">
-                {cardError
-                  ? "Couldn't make the card - try again"
-                  : card && card.key === cardKey
-                    ? "WhatsApp Status, Snapchat, IG Stories"
-                    : "Making your card…"}
-              </span>
-            </span>
-          </button>
-          {pickOptionId && (
-            <button
-              type="button"
-              onClick={() => setShowPick((v) => !v)}
-              aria-pressed={showPick}
-              className="tap-scale shrink-0 rounded-full border border-border px-2.5 py-1 text-[11px] font-semibold"
-              style={showPick ? { backgroundColor: "var(--accent-soft)", color: "var(--accent)" } : undefined}
-            >
-              {showPick ? "✓ My pick" : "My pick"}
-            </button>
-          )}
-        </div>
-
-        {canShare && (
-          <button
-            type="button"
-            onClick={nativeShare}
-            className="tap-scale flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left"
-          >
-            <span className="text-2xl">📤</span>
-            <p className="font-semibold text-text-primary">Share via…</p>
-          </button>
-        )}
-
-        <button
-          type="button"
-          onClick={shareToWhatsapp}
-          className="tap-scale flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left"
-        >
-          <span className="text-2xl">💬</span>
-          <p className="font-semibold text-text-primary">WhatsApp</p>
-        </button>
-
-        <button
-          type="button"
-          onClick={shareToTelegram}
-          className="tap-scale flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left"
-        >
-          <span className="text-2xl">✈️</span>
-          <p className="font-semibold text-text-primary">Telegram</p>
-        </button>
-
-        <button
-          type="button"
-          onClick={shareToX}
-          className="tap-scale flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left"
-        >
-          <span className="text-2xl">𝕏</span>
-          <p className="font-semibold text-text-primary">X</p>
-        </button>
-
-        <button
-          type="button"
-          onClick={shareToInstagram}
-          className="tap-scale flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left"
-        >
-          <span className="text-2xl">📸</span>
-          <p className="font-semibold text-text-primary">{igLabel}</p>
-        </button>
-
         <button
           type="button"
           onClick={copyLink}
-          className="tap-scale flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left"
+          className="tap-scale h-12 flex-1 rounded-full bg-this text-[14px] font-semibold text-this-contrast"
         >
-          <span className="text-2xl">🔗</span>
-          <p className="font-semibold text-text-primary">{copyLabel}</p>
+          {copyLabel}
         </button>
       </div>
     </Sheet>
+  );
+}
+
+function ShareTarget({
+  code,
+  label,
+  onClick,
+  disabled,
+}: {
+  code: string;
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <button type="button" onClick={onClick} disabled={disabled} className="tap-scale flex flex-col items-center gap-1.5 disabled:opacity-40">
+      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-surface-2 font-mono text-[12px] font-medium text-text-primary">
+        {code}
+      </span>
+      <span className="text-[11px] text-text-secondary">{label}</span>
+    </button>
   );
 }

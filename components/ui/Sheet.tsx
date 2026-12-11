@@ -2,7 +2,6 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, type ReactNode } from "react";
-import { SPRING_SMOOTH } from "@/lib/motion";
 import { buzz, HAPTIC } from "@/lib/haptics";
 
 interface SheetProps {
@@ -23,22 +22,22 @@ export function Sheet({ open, onClose, children }: SheetProps) {
       {open && (
         <>
           <motion.div
-            className="fixed inset-0 z-40 bg-black/40"
+            className="fixed inset-0 z-40 bg-black/55"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
           />
           <motion.div
-            className="glass fixed inset-x-0 bottom-0 z-50 rounded-t-xl border-x-0 border-b-0"
+            className="fixed inset-x-0 bottom-0 z-50 mx-auto max-h-[88dvh] max-w-md overflow-y-auto rounded-t-[28px] border border-b-0 border-border bg-surface"
             style={{ paddingBottom: "var(--safe-bottom)" }}
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
-            transition={SPRING_SMOOTH}
+            transition={{ type: "spring", stiffness: 300, damping: 32, mass: 0.9 }}
           >
-            <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-border" />
-            <div className="p-4">{children}</div>
+            <div className="mx-auto mt-2.5 h-1 w-9 rounded-full bg-border-strong" />
+            <div className="px-5 pb-5 pt-4">{children}</div>
           </motion.div>
         </>
       )}

@@ -72,42 +72,40 @@ export function PostOptionsMenu({
   return (
     <>
       <Sheet open={open} onClose={onClose}>
-        <div className="space-y-1 py-1">
-          <button
-            onClick={togglePin}
-            className="tap-scale flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-medium text-text-primary"
-          >
-            {pinned ? "Unpin from profile" : "Pin to profile"}
-          </button>
-          <button
-            onClick={toggleLock}
-            className="tap-scale flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-medium text-text-primary"
-          >
-            {locked ? "Unlock comments" : "Lock comments"}
-          </button>
-          <button
-            onClick={openVoters}
-            className="tap-scale flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm font-medium text-text-primary"
-          >
-            View voters
-          </button>
+        <p className="pb-2 text-[15px] font-semibold text-text-primary">Your poll</p>
+        <div className="divide-y divide-border">
+          <MenuRow glyph="↥" label={pinned ? "Unpin from profile" : "Pin to profile"} onClick={togglePin} />
+          <MenuRow glyph="⊘" label="Lock comments" value={locked ? "On" : "Off"} onClick={toggleLock} />
+          <MenuRow glyph="◎" label="See who voted" onClick={openVoters} />
         </div>
       </Sheet>
 
       <Sheet open={votersOpen} onClose={() => setVotersOpen(false)}>
         <div className="max-h-[60vh] space-y-1 overflow-y-auto py-1">
-          <p className="px-3 pb-2 text-sm font-semibold text-text-primary">Voters</p>
+          <p className="pb-2 text-[22px] font-semibold tracking-[-0.03em] text-text-primary">Who voted</p>
           {voters === null && <p className="px-3 py-4 text-sm text-text-secondary">Loading…</p>}
           {voters?.length === 0 && <p className="px-3 py-4 text-sm text-text-secondary">No votes yet.</p>}
           {voters?.map((v) => (
-            <div key={v.userId} className="flex items-center gap-3 px-3 py-2">
+            <div key={v.userId} className="flex items-center gap-3 border-b border-border py-2.5">
               <Avatar name={v.username} src={v.avatarUrl} size={30} />
-              <span className="min-w-0 flex-1 truncate text-sm font-medium text-text-primary">@{v.username}</span>
-              <span className="shrink-0 text-xs font-semibold text-text-secondary">{v.optionLabel}</span>
+              <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-text-primary">{v.username}</span>
+              <span className="shrink-0 font-mono text-[11px] text-text-secondary">{v.optionLabel}</span>
             </div>
           ))}
         </div>
       </Sheet>
     </>
+  );
+}
+
+function MenuRow({ glyph, label, value, onClick }: { glyph: string; label: string; value?: string; onClick: () => void }) {
+  return (
+    <button onClick={onClick} className="tap-scale flex w-full items-center gap-3.5 py-3.5 text-left">
+      <span className="w-5 text-center text-[15px] text-text-secondary" aria-hidden>
+        {glyph}
+      </span>
+      <span className="flex-1 text-[15px] text-text-primary">{label}</span>
+      {value && <span className="text-[13px] text-text-muted">{value}</span>}
+    </button>
   );
 }
