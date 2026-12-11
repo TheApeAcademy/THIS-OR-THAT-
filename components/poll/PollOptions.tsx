@@ -16,7 +16,10 @@ export type ResolvedLayout = "split" | "grid" | "mosaic" | "carousel" | "bars";
 // 6, mosaic 3-6 and only when every option has a photo, carousel from 3.
 export function resolveLayout(layout: PollLayout, options: { imageUrl: string | null; mediaType?: string | null }[]): ResolvedLayout {
   const n = options.length;
-  const auto: ResolvedLayout = n === 2 ? "split" : n <= 4 ? "grid" : "carousel";
+  // Text-only polls (no photo, video or sound on any side) read best as
+  // bars - big empty tiles with a word in the corner waste the screen.
+  const textOnly = options.every((o) => !o.imageUrl && !o.mediaType);
+  const auto: ResolvedLayout = textOnly ? "bars" : n === 2 ? "split" : n <= 4 ? "grid" : "carousel";
   switch (layout) {
     case "bars":
       return "bars";
@@ -81,10 +84,20 @@ function SplitPoll(p: Props) {
   const pa = p.pctFor(a);
   const pb = p.pctFor(b);
   const grow = (pct: number) => (p.hasVoted ? Math.max(0.42, pct / 50) : 1);
+  // Two photos side by side on a phone are tall slivers that crop most of
+  // each picture; stack them (each half is then roughly landscape) and go
+  // back to side by side from md up. Radii follow via CSS variables.
+  const stacked = !!(a.imageUrl && b.imageUrl);
   return (
     <motion.div
       style={p.swipe ? { x: p.swipe.x, rotate: p.swipe.rotate, height: p.height ?? POLL_HEIGHT } : { height: p.height ?? POLL_HEIGHT }}
-      className={clsx("relative flex shrink-0 gap-1", p.className)}
+      className={clsx(
+        "relative flex shrink-0 gap-1",
+        stacked
+          ? "flex-col [--ra:28px_28px_8px_8px] [--rb:8px_8px_28px_28px] md:flex-row md:[--ra:28px_8px_8px_28px] md:[--rb:8px_28px_28px_8px]"
+          : "[--ra:28px_8px_8px_28px] [--rb:8px_28px_28px_8px]",
+        p.className
+      )}
     >
       <div className="relative min-w-0" style={{ flex: grow(pa), transition: "flex .6s cubic-bezier(.2,.8,.2,1)" }}>
         <SquircleTile
@@ -92,7 +105,7 @@ function SplitPoll(p: Props) {
           glow={p.swipe?.leftGlow}
           fill
           size="lg"
-          radius="28px 8px 8px 28px"
+          radius="var(--ra)"
           kicker="THIS"
           tone={0}
         />
@@ -103,7 +116,7 @@ function SplitPoll(p: Props) {
           glow={p.swipe?.rightGlow}
           fill
           size="lg"
-          radius="8px 28px 28px 8px"
+          radius="var(--rb)"
           kicker="THAT"
           align="right"
           tone={1}
@@ -248,7 +261,7 @@ function BarsPoll(p: Props) {
             whileTap={p.locked ? undefined : { scale: 0.98 }}
             onClick={() => p.onVote(o.id)}
             aria-pressed={chosen}
-            className="relative flex min-h-[52px] flex-1 items-center gap-3 overflow-hidden rounded-2xl bg-surface-raised px-4 text-left"
+            className="relative flex min-h-[60px] flex-1 items-center gap-3 overflow-hidden rounded-2xl border border-border bg-surface-raised px-4 text-left"
             style={chosen ? { boxShadow: `inset 0 0 0 2px ${tint ?? "var(--accent)"}` } : undefined}
           >
             <motion.div
@@ -266,7 +279,7 @@ function BarsPoll(p: Props) {
             )}
             <span
               className={clsx(
-                "relative min-w-0 flex-1 truncate text-base font-semibold",
+                "relative min-w-0 flex-1 truncate text-[17px] font-semibold",
                 (leading || chosen) && pct > 55 ? "text-white" : "text-text-primary"
               )}
             >

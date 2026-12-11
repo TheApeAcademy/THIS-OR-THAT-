@@ -16,7 +16,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { AngleChip, TrendingBadge, VerifiedDebateBadge } from "@/components/VerifiedDebateBadge";
 import { LightbulbIcon, SparkleIcon, MoreIcon, SendIcon } from "@/components/ui/icons";
 import { OptionZoom } from "@/components/poll/OptionZoom";
-import { PollOptions } from "@/components/poll/PollOptions";
+import { PollOptions, resolveLayout } from "@/components/poll/PollOptions";
 import { PollTitle, pollTitleSize } from "@/components/poll/PollTitle";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { VerdictBanner } from "@/components/VerdictBanner";
@@ -46,7 +46,8 @@ export function FeedSlide({
   const router = useRouter();
   const { options, votedOptionId } = comparison;
   const hasVoted = !!votedOptionId;
-  const isBinary = options.length === 2;
+  // Swipe-to-vote only where the poll actually renders as the split.
+  const isBinary = options.length === 2 && resolveLayout(comparison.pollLayout, options) === "split";
   const total = options.reduce((sum, o) => sum + o.voteCount, 0);
   const pctFor = (o: FeedOptionData) => (total > 0 ? Math.round((o.voteCount / total) * 100) : 0);
   const verdict = computeVerdict(options);
