@@ -1,5 +1,3 @@
-import { ProgressBar } from "@/components/ui/ProgressBar";
-
 export interface DnaCompareRow {
   slug: string;
   label: string;
@@ -21,28 +19,22 @@ export function DnaCompareRows({
     return <p className="text-sm text-text-secondary">No shared interests yet.</p>;
   }
   return (
-    <div className="space-y-4">
+    <div className="space-y-2.5">
+      <div className="flex justify-end gap-3 font-mono text-[9px] uppercase tracking-[0.1em] text-text-muted">
+        <span className="flex items-center gap-1"><span className="h-1.5 w-3 rounded-full bg-this" />@{labelA}</span>
+        <span className="flex items-center gap-1"><span className="h-1.5 w-3 rounded-full bg-accent" />@{labelB}</span>
+      </div>
       {rows.map((row) => (
-        <div key={row.slug}>
-          <p className="mb-1 text-sm font-medium text-text-primary">
-            {row.emoji} {row.label}
-          </p>
-          <div className="space-y-1">
-            <Row label={`@${labelA}`} pct={row.pct_a} color="var(--accent)" />
-            <Row label={`@${labelB}`} pct={row.pct_b} color="var(--accent-2)" />
-          </div>
+        <div key={row.slug} className="grid grid-cols-[84px_1fr_1fr] items-center gap-2">
+          <span className="truncate text-[13px] text-text-primary">{row.label}</span>
+          <span className="h-1 overflow-hidden rounded-full bg-surface-2">
+            <span className="ml-auto block h-full rounded-full bg-this" style={{ width: `${row.pct_a}%` }} />
+          </span>
+          <span className="h-1 overflow-hidden rounded-full bg-surface-2">
+            <span className="block h-full rounded-full bg-accent" style={{ width: `${row.pct_b}%` }} />
+          </span>
         </div>
       ))}
-    </div>
-  );
-}
-
-function Row({ label, pct, color }: { label: string; pct: number; color: string }) {
-  return (
-    <div className="flex items-center gap-2 text-xs text-text-secondary">
-      <span className="w-20 shrink-0 truncate">{label}</span>
-      <ProgressBar percentage={pct} color={color} />
-      <span className="w-10 shrink-0 text-right">{pct}%</span>
     </div>
   );
 }

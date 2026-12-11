@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import { LogoMark, Wordmark } from "@/components/brand/Logo";
 
 /**
  * Persistent header for every unauthenticated/public route (/d/[id], /card/
@@ -15,14 +15,14 @@ export function PublicTopBar({ next }: { next?: string }) {
   return (
     <div className="sticky top-0 z-20 -mx-4 mb-1 flex items-center justify-between bg-background/80 px-4 py-3 backdrop-blur-xl">
       <Link href="/explore" className="flex items-center gap-1.5">
-        <Image src="/icons/icon-512.png" alt="" width={22} height={22} className="overflow-hidden rounded-[26%]" />
-        <span className="text-sm font-semibold tracking-tight text-text-primary">This or That</span>
+        <LogoMark size={22} />
+        <Wordmark size={15} />
       </Link>
       <div className="flex items-center gap-2">
-        <Link href={`/login${suffix}`} className="tap-scale px-2 py-1.5 text-xs font-semibold text-text-secondary">
-          Log in
+        <Link href={`/login${suffix}`} className="tap-scale px-2 py-1.5 text-[13px] text-text-secondary">
+          Sign in
         </Link>
-        <Link href={`/signup${suffix}`} className="tap-scale glass rounded-full px-3.5 py-1.5 text-xs font-semibold text-accent">
+        <Link href={`/signup${suffix}`} className="tap-scale rounded-full bg-this px-3.5 py-1.5 text-[13px] font-semibold text-this-contrast">
           Sign up
         </Link>
       </div>
