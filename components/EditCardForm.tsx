@@ -98,11 +98,11 @@ export function EditCardForm({
 
       {/* Live preview: the card in its theme with the bio as you type it. */}
       <div className="mx-auto mb-5 w-[188px]" style={{ filter: `drop-shadow(5px 6px 0 ${swatch})` }}>
-        <div className="flex aspect-[3/4] flex-col justify-end rounded-[20px] bg-[#f4f4f6] p-4 text-[#0b0b0f]">
+        <div className="flex aspect-[3/4] flex-col justify-end rounded-[20px] bg-this p-4 text-this-contrast">
           <span className="mb-auto h-9 w-9 rounded-full" style={{ background: swatch }} />
           <p className="font-display-tight text-[22px] font-semibold leading-none">Your</p>
           <p className="font-serif text-[22px] italic leading-tight">card</p>
-          <p className="mt-1.5 line-clamp-2 text-[10px] leading-snug text-[#55555c]">
+          <p className="mt-1.5 line-clamp-2 text-[10px] leading-snug opacity-60">
             {bio || "Your bio shows here."}
           </p>
         </div>

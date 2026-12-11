@@ -23,7 +23,7 @@ export function FeaturedTile({ c }: { c: ComparisonCardData }) {
   return (
     <Link
       href={`/comparison/${c.id}`}
-      className="tap-scale relative flex h-[230px] flex-col justify-end overflow-hidden rounded-[24px] border border-border bg-surface p-4"
+      className="tap-scale relative flex h-[230px] flex-col justify-end overflow-hidden rounded-[24px] border border-border bg-[#141416] p-4"
     >
       {pics.length > 0 && (
         <div className="absolute inset-0 flex">
@@ -39,7 +39,7 @@ export function FeaturedTile({ c }: { c: ComparisonCardData }) {
         Today&apos;s featured
       </span>
       <div className="relative">
-        <PollTitle text={title} size={pollTitleSize(title, 26)} className="!text-white" />
+        <PollTitle text={title} size={pollTitleSize(title, 26)} className="!text-white [&_.serif-or]:!text-white/60" />
         <p className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-white/70">
           {total.toLocaleString()} votes · Tap to vote
         </p>
