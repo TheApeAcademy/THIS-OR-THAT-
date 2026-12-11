@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { getMutedWords } from "@/lib/mutedWords";
 import { buildFeedCards } from "@/lib/homeFeedBuilder";
+import { getFeedOrderIds } from "@/lib/feedOrder";
 import type { FeedComparisonData } from "@/lib/feedComparisons";
 
 const FEED_SIZE = 30;
@@ -17,8 +18,8 @@ export async function getForYouFeedAction(seen: string[] = []): Promise<FeedComp
   const { supabase, user, hideSensitive, mutedWords } = await feedContext();
   const exclude = clean(seen);
 
-  const [{ data: orderRows }, { data: repostRows }] = await Promise.all([
-    supabase.rpc("get_feed_order", { p_user_id: user?.id ?? undefined, p_limit: FEED_SIZE, p_exclude: exclude }),
+  const [orderIds, { data: repostRows }] = await Promise.all([
+    getFeedOrderIds(supabase, user?.id ?? null, FEED_SIZE, exclude),
     user && exclude.length === 0
       ? supabase.rpc("get_recent_reposts_from_followed", { p_user_id: user.id, p_limit: 5 })
       : Promise.resolve({ data: [] }),
@@ -26,7 +27,7 @@ export async function getForYouFeedAction(seen: string[] = []): Promise<FeedComp
 
   const repostedByMap = new Map((repostRows ?? []).map((r) => [r.comparison_id, r.reposter_username]));
   const repostIds = (repostRows ?? []).map((r) => r.comparison_id);
-  const rankedIds = (orderRows ?? []).map((r) => r.comparison_id).filter((id) => !repostedByMap.has(id));
+  const rankedIds = orderIds.filter((id) => !repostedByMap.has(id));
   const orderedIds = [...repostIds, ...rankedIds];
 
   return buildFeedCards(supabase, user?.id ?? null, orderedIds, mutedWords, hideSensitive, repostedByMap);

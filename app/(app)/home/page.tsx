@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { getFeedOrderIds } from "@/lib/feedOrder";
 import { getMutedWords } from "@/lib/mutedWords";
 import { buildFeedCards } from "@/lib/homeFeedBuilder";
 import { HomeFeedTabs } from "@/components/HomeFeedTabs";
@@ -26,9 +27,9 @@ export default async function HomePage() {
     () => {}
   );
 
-  const [{ data: orderRows }, { data: profile }, { data: storyRows }, { data: repostRows }, mutedWords] =
+  const [orderIds, { data: profile }, { data: storyRows }, { data: repostRows }, mutedWords] =
     await Promise.all([
-      supabase.rpc("get_feed_order", { p_user_id: user?.id ?? undefined, p_limit: FEED_SIZE }),
+      getFeedOrderIds(supabase, user?.id ?? null, FEED_SIZE),
       user
         ? supabase
             .from("profiles")
@@ -83,7 +84,7 @@ export default async function HomePage() {
   // rather than touching get_feed_order()'s core ranking SQL.
   const repostedByMap = new Map((repostRows ?? []).map((r) => [r.comparison_id, r.reposter_username]));
   const repostIds = (repostRows ?? []).map((r) => r.comparison_id);
-  const rankedIds = (orderRows ?? []).map((r) => r.comparison_id).filter((id) => !repostedByMap.has(id));
+  const rankedIds = orderIds.filter((id) => !repostedByMap.has(id));
   const orderedIds = [...repostIds, ...rankedIds];
 
   const cards = await buildFeedCards(supabase, user?.id ?? null, orderedIds, mutedWords, hideSensitive, repostedByMap);
