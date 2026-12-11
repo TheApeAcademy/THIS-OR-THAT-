@@ -214,13 +214,18 @@ button {
 }
 
 /* Legal pages (/terms, /privacy, /guidelines) */
-.legal h1 { font-size: 1.875rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.5rem; }
-.legal h2 { font-size: 1.125rem; font-weight: 700; margin-top: 1.75rem; margin-bottom: 0.5rem; }
-.legal p { margin-top: 0.6rem; color: var(--text-secondary); }
-.legal ul { margin-top: 0.5rem; padding-left: 1.25rem; list-style: disc; color: var(--text-secondary); }
-.legal li { margin-top: 0.3rem; }
-.legal strong { color: var(--text-primary); }
-.legal a { color: var(--accent); font-weight: 600; }
+.legal { counter-reset: legal-h2; font-size: 15px; line-height: 1.75; color: var(--text-primary); }
+.legal h1 { font-size: clamp(40px, 7vw, 64px); font-weight: 600; letter-spacing: -0.045em; line-height: 1; margin-bottom: 1.25rem; }
+.legal h1 em { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--text-secondary); letter-spacing: -0.02em; }
+.legal > p:first-of-type { font-size: 17px; color: var(--text-primary); }
+.legal h2 { counter-increment: legal-h2; font-size: 24px; font-weight: 600; letter-spacing: -0.025em; margin-top: 2.75rem; margin-bottom: 0.75rem; scroll-margin-top: 90px; }
+.legal h2::before { content: counter(legal-h2, decimal-leading-zero); font-family: var(--font-mono); font-size: 11px; font-weight: 500; color: var(--accent); margin-right: 0.6rem; vertical-align: 0.2em; }
+.legal h3 { font-size: 17px; font-weight: 600; margin-top: 1.5rem; }
+.legal p { margin-top: 0.75rem; color: var(--text-secondary); }
+.legal ul { margin-top: 0.5rem; list-style: none; padding: 0; color: var(--text-secondary); }
+.legal li { margin-top: 0.75rem; padding-left: 1rem; border-left: 1px solid var(--border-strong); }
+.legal strong { color: var(--text-primary); font-weight: 600; }
+.legal a { color: var(--accent); }
 
 /* ---- Redesign primitives (Claude Design: Split + island nav) ---- */
 

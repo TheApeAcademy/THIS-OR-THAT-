@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Privacy Policy · This or That" };
 export default function PrivacyPage() {
   return (
     <>
-      <h1>Privacy Policy</h1>
+      <h1>Privacy <em>Policy</em></h1>
       <p>
         This or That is built around one idea: you should be able to say what you really think. That only works if
         you can trust what happens to your data, so here it is in plain words.

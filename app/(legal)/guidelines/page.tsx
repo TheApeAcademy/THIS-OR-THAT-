@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "Community Guidelines · This or That
 export default function GuidelinesPage() {
   return (
     <>
-      <h1>Community Guidelines</h1>
+      <h1>Community <em>Guidelines</em></h1>
       <p>
         This or That is where people say what they actually think. Disagreeing is the point. Being cruel isn&apos;t.
         These rules apply everywhere: debates, comments, cards, groups and profiles. They apply just the same when
