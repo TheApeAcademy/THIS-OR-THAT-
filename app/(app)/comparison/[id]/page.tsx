@@ -1,3 +1,5 @@
+import { DesktopColumns } from "@/components/desktop/DesktopColumns";
+import { RightRail } from "@/components/desktop/RightRail";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { toComparisonCardData, type RawComparisonWithOptions } from "@/lib/comparisons";
@@ -168,39 +170,41 @@ export default async function ComparisonPage({ params }: { params: Promise<{ id:
   }
 
   return (
-    <ComparisonDetail
-      comparisonId={id}
-      cardData={cardData}
-      sides={sides}
-      viewerId={user.id}
-      anonymousMode={anonymousMode}
-      votePrivate={myVote?.is_private ?? false}
-      commentCount={comparison.comment_count ?? 0}
-      repostCount={comparison.repost_count ?? 0}
-      repostedByMe={!!myRepost}
-      rivalry={rivalry}
-      isAdmin={isAdmin}
-      verified={!!comparison.verified_at}
-      verifiedSince={comparison.verified_at}
-      trending={!!comparison.trending_since}
-      angle={comparison.angle}
-      parentTopic={comparison.parent}
-      angles={(angleRows ?? []).map((a) => ({ id: a.id, angle: a.angle ?? "", votes: a.vote_count }))}
-      funFact={comparison.fun_fact}
-      isSponsored={comparison.is_sponsored ?? false}
-      sponsorLabel={comparison.sponsor_label ?? null}
-      initialAiOpinion={comparison.ai_opinion}
-      globalPulse={(pulseRows ?? []) as GlobalPulseRow[]}
-      insights={insights}
-      postType={comparison.post_type}
-      hasRanked={hasRanked}
-      rankedResults={rankedResults}
-      editDeadline={canEdit ? editDeadline : null}
-      isOwner={isOwner}
-      photoCredits={[...comparison.comparison_options]
-        .sort((a, b) => a.side.localeCompare(b.side))
-        .filter((o) => o.image_credit && o.image_url)
-        .map((o) => `${o.label}: ${o.image_credit}`)}
-    />
+    <DesktopColumns rail={<RightRail />}>
+      <ComparisonDetail
+        comparisonId={id}
+        cardData={cardData}
+        sides={sides}
+        viewerId={user.id}
+        anonymousMode={anonymousMode}
+        votePrivate={myVote?.is_private ?? false}
+        commentCount={comparison.comment_count ?? 0}
+        repostCount={comparison.repost_count ?? 0}
+        repostedByMe={!!myRepost}
+        rivalry={rivalry}
+        isAdmin={isAdmin}
+        verified={!!comparison.verified_at}
+        verifiedSince={comparison.verified_at}
+        trending={!!comparison.trending_since}
+        angle={comparison.angle}
+        parentTopic={comparison.parent}
+        angles={(angleRows ?? []).map((a) => ({ id: a.id, angle: a.angle ?? "", votes: a.vote_count }))}
+        funFact={comparison.fun_fact}
+        isSponsored={comparison.is_sponsored ?? false}
+        sponsorLabel={comparison.sponsor_label ?? null}
+        initialAiOpinion={comparison.ai_opinion}
+        globalPulse={(pulseRows ?? []) as GlobalPulseRow[]}
+        insights={insights}
+        postType={comparison.post_type}
+        hasRanked={hasRanked}
+        rankedResults={rankedResults}
+        editDeadline={canEdit ? editDeadline : null}
+        isOwner={isOwner}
+        photoCredits={[...comparison.comparison_options]
+          .sort((a, b) => a.side.localeCompare(b.side))
+          .filter((o) => o.image_credit && o.image_url)
+          .map((o) => `${o.label}: ${o.image_credit}`)}
+      />
+    </DesktopColumns>
   );
 }

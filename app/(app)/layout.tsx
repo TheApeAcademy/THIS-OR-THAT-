@@ -1,7 +1,7 @@
 import { BottomTabBar } from "@/components/BottomTabBar";
 import { PushSync } from "@/components/PushSync";
 import { AppHeader } from "@/components/AppHeader";
-import { DesktopSidebar } from "@/components/DesktopSidebar";
+import { DesktopRail } from "@/components/DesktopRail";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { CardViewListener } from "@/components/CardViewListener";
 import { ScrollRestoration } from "@/components/ScrollRestoration";
@@ -41,8 +41,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <div className="flex h-[100dvh] flex-col bg-background lg:pl-[248px]">
-      {user && <DesktopSidebar unreadCount={unreadCount} avatarUrl={avatarUrl} username={username} />}
+    <div className="flex h-[100dvh] flex-col bg-background lg:pl-[72px]">
+      {user && <DesktopRail unreadCount={unreadCount} avatarUrl={avatarUrl} username={username} />}
       {user && <AppHeader avatarUrl={avatarUrl} username={username} />}
       <SwipeBackGate>
         <ScrollRestoration

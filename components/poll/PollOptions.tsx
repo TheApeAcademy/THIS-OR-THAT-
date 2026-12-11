@@ -1,5 +1,6 @@
 "use client";
 
+import { shapeOf, useImageRatios, useIsDesktop } from "@/lib/imageRatio";
 import { useRef, useState } from "react";
 import Image from "next/image";
 import { clsx } from "clsx";
@@ -102,18 +103,40 @@ function tileProps(p: Props, o: FeedOptionData) {
 // Feed 2a: two equal halves with tipped corners.
 function SplitPoll(p: Props) {
   const [a, b] = p.options;
-  // Two photos side by side on a phone are tall slivers that crop most of
-  // each picture; stack them (each half is then roughly landscape) and go
-  // back to side by side from md up. Radii follow via CSS variables.
-  const stacked = !!(a.imageUrl && b.imageUrl);
+  const desktop = useIsDesktop();
+  const [ra, rb] = useImageRatios([a.imageUrl, b.imageUrl]);
+  const both = !!(a.imageUrl && b.imageUrl);
+  // Phone: two photos side by side are tall slivers, so stack them (each half
+  // is then roughly landscape); side by side again from md up.
+  // Desktop v2: the pair's shapes pick the layout. Two landscapes stack at
+  // their own ratio; two portraits sit side by side at 4:5; one of each gets
+  // equal frames. FitImage shows any photo whole when a frame doesn't suit it.
+  let stacked = both;
+  let box: { height?: string | number; aspectRatio?: string } = { height: p.height ?? POLL_HEIGHT };
+  if (desktop && both && !p.height) {
+    const sa = shapeOf(ra);
+    const sb = shapeOf(rb);
+    if (sa === "landscape" && sb === "landscape" && ra && rb) {
+      // Stacked, full column width, each at the pair's ratio (4:3 to 16:9).
+      const r = Math.min(Math.max((ra + rb) / 2, 4 / 3), 16 / 9);
+      box = { aspectRatio: `${r.toFixed(3)} / 2` };
+    } else {
+      stacked = false;
+      // Two portraits: 4:5 halves. Otherwise equal frames a little taller than square.
+      box = { aspectRatio: sa === "portrait" && sb === "portrait" ? "8 / 5" : "12 / 7" };
+    }
+  }
+  const deskStack = desktop && stacked;
   return (
     <motion.div
-      style={p.swipe ? { x: p.swipe.x, rotate: p.swipe.rotate, height: p.height ?? POLL_HEIGHT } : { height: p.height ?? POLL_HEIGHT }}
+      style={p.swipe ? { x: p.swipe.x, rotate: p.swipe.rotate, ...box } : box}
       className={clsx(
         "relative flex shrink-0 gap-1",
-        stacked
-          ? "flex-col [--ra:28px_28px_8px_8px] [--rb:8px_8px_28px_28px] md:flex-row md:[--ra:28px_8px_8px_28px] md:[--rb:8px_28px_28px_8px]"
-          : "[--ra:28px_8px_8px_28px] [--rb:8px_28px_28px_8px]",
+        deskStack
+          ? "flex-col [--ra:28px_28px_8px_8px] [--rb:8px_8px_28px_28px]"
+          : stacked
+            ? "flex-col [--ra:28px_28px_8px_8px] [--rb:8px_8px_28px_28px] md:flex-row md:[--ra:28px_8px_8px_28px] md:[--rb:8px_28px_28px_8px]"
+            : "[--ra:28px_8px_8px_28px] [--rb:8px_28px_28px_8px]",
         p.className
       )}
     >
@@ -165,10 +188,27 @@ function gridSpan(n: number, i: number, mosaic: boolean): string | undefined {
 
 function GridPoll(p: Props & { mosaic: boolean }) {
   const n = p.options.length;
+  const desktop = useIsDesktop();
+  const ratios = useImageRatios(p.options.map((o) => o.imageUrl));
+  // Desktop v2: every tile one frame; rows sized for the set's most common
+  // shape, so a set of portraits isn't squashed into landscape slots.
+  let height: string | number = p.height ?? POLL_HEIGHT;
+  if (desktop && !p.height) {
+    let cells = n;
+    p.options.forEach((_, i) => {
+      const span = gridSpan(n, i, p.mosaic);
+      if (span) cells += 1;
+    });
+    const rows = Math.ceil(cells / 2);
+    const known = ratios.filter((r): r is number => r !== undefined);
+    const portraits = known.filter((r) => shapeOf(r) === "portrait").length;
+    const rowH = known.length && portraits > known.length / 2 ? 380 : 240;
+    height = Math.min(rows * rowH + (rows - 1) * 4, 820);
+  }
   return (
     <div
       className={clsx("grid shrink-0 grid-cols-2 gap-1 overflow-hidden rounded-[28px]", p.className)}
-      style={{ height: p.height ?? POLL_HEIGHT, gridAutoRows: "minmax(0, 1fr)" }}
+      style={{ height, gridAutoRows: "minmax(0, 1fr)" }}
     >
       {p.options.map((o, i) => (
         <SquircleTile

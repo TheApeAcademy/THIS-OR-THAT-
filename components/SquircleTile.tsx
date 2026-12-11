@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Image from "next/image";
+import { FitImage } from "@/components/poll/FitImage";
 import { clsx } from "clsx";
 import { AnimatePresence, motion, useTransform } from "framer-motion";
 import { VerdictBadge, type VerdictState } from "@/components/VerdictBadge";
@@ -170,7 +170,7 @@ export function SquircleTile({
       {option.mediaUrl && option.mediaType === "video" ? (
         <OptionMedia url={option.mediaUrl} type="video" poster={option.imageUrl} />
       ) : option.imageUrl ? (
-        <Image src={option.imageUrl} alt={option.label} fill sizes="(max-width: 640px) 60vw, 400px" className="object-cover" draggable={false} />
+        <FitImage src={option.imageUrl} alt={option.label} sizes="(max-width: 640px) 60vw, 400px" />
       ) : null}
       {hasVisual && (
         <div

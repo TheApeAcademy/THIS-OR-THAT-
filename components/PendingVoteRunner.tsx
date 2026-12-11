@@ -25,7 +25,7 @@ export function PendingVoteRunner() {
   if (!counted) return null;
   return (
     <div
-      className="fixed inset-x-3 z-50 mx-auto flex max-w-md items-center gap-2.5 rounded-full bg-accent px-4 py-2.5 text-white shadow-lg lg:left-[248px]"
+      className="fixed inset-x-3 z-50 mx-auto flex max-w-md items-center gap-2.5 rounded-full bg-accent px-4 py-2.5 text-white shadow-lg lg:left-[72px]"
       style={{ top: "calc(var(--safe-top) + 8px)" }}
       role="status"
     >

@@ -130,7 +130,7 @@ export function ComparisonDetail({
     .join(" · ");
 
   return (
-    <div className="mx-auto max-w-md space-y-4 px-4 pb-6">
+    <div className="mx-auto max-w-md space-y-4 px-4 pb-6 lg:max-w-none lg:px-5">
       <div className="sticky top-0 z-10 -mx-4 flex items-center justify-between bg-background/90 px-4 py-2.5 backdrop-blur-xl">
         <button
           type="button"

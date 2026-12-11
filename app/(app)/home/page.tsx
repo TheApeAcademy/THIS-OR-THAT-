@@ -3,6 +3,8 @@ import { getMutedWords } from "@/lib/mutedWords";
 import { buildFeedCards } from "@/lib/homeFeedBuilder";
 import { HomeFeedTabs } from "@/components/HomeFeedTabs";
 import { HomeTourGate } from "@/components/HomeTourGate";
+import { DesktopColumns } from "@/components/desktop/DesktopColumns";
+import { RightRail } from "@/components/desktop/RightRail";
 import { StoriesRail, type StoryItem } from "@/components/StoriesRail";
 
 export const dynamic = "force-dynamic";
@@ -87,10 +89,12 @@ export default async function HomePage() {
   const cards = await buildFeedCards(supabase, user?.id ?? null, orderedIds, mutedWords, hideSensitive, repostedByMap);
 
   return (
-    <div className="flex h-full flex-col" data-tour="home-feed">
-      {stories.length > 0 && <StoriesRail stories={stories} />}
-      <HomeFeedTabs forYouCards={cards} viewerId={user?.id ?? null} />
-      {user && <HomeTourGate show={!profile?.tour_completed_at} />}
-    </div>
+    <DesktopColumns fill rail={<RightRail />}>
+      <div className="flex h-full flex-col" data-tour="home-feed">
+        {stories.length > 0 && <StoriesRail stories={stories} />}
+        <HomeFeedTabs forYouCards={cards} viewerId={user?.id ?? null} />
+        {user && <HomeTourGate show={!profile?.tour_completed_at} />}
+      </div>
+    </DesktopColumns>
   );
 }

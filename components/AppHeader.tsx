@@ -41,7 +41,7 @@ export function BackBar() {
   const router = useRouter();
   return (
     <header
-      className="fixed inset-x-0 top-0 z-30 lg:left-[248px] bg-background/90 backdrop-blur-xl"
+      className="fixed inset-x-0 top-0 z-30 lg:left-[72px] bg-background/90 backdrop-blur-xl"
       style={{ paddingTop: "var(--safe-top)" }}
     >
       <div className="flex items-center px-3" style={{ height: BACK_BAR_HEIGHT }}>
@@ -97,12 +97,12 @@ export function AppHeader({ avatarUrl, username }: { avatarUrl: string | null; u
   return (
     <header
       className={clsx(
-        "fixed inset-x-0 top-0 z-30 lg:left-[248px] bg-background/90 backdrop-blur-xl transition-transform duration-300",
+        "fixed inset-x-0 top-0 z-30 lg:left-[72px] bg-background/90 backdrop-blur-xl transition-transform duration-300",
         hidden && "-translate-y-full"
       )}
       style={{ paddingTop: "var(--safe-top)" }}
     >
-      <div className="mx-auto flex items-center justify-between px-5" style={{ height: APP_HEADER_HEIGHT }}>
+      <div className="mx-auto flex items-center justify-between px-5 lg:w-[640px] xl:w-[1028px] 2xl:w-[1048px]" style={{ height: APP_HEADER_HEIGHT }}>
         <div className="flex min-w-0 items-center gap-[18px]">
           <Link href="/home" aria-label="This or That home" className="tap-scale shrink-0 lg:hidden">
             <LogoMark size={26} />
