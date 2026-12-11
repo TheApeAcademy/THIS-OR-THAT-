@@ -283,10 +283,10 @@ function Composer({
           placeholder={
             isMasked
               ? parentCommentId
-                ? "Reply masked…"
+                ? `Reply to @${label} masked…`
                 : `Defend “${label}” (masked)…`
               : parentCommentId
-                ? "Reply…"
+                ? `Reply to @${label}…`
                 : `Defend “${label}”…`
           }
           className="h-11 min-w-0 flex-1 rounded-full bg-surface-raised px-4 text-sm text-text-primary outline-none placeholder:text-text-muted focus:ring-2 focus:ring-accent/50"
@@ -321,7 +321,9 @@ function CommentItem({
   labelByOption,
   anonymousMode,
   onOwnPost,
+  isReply = false,
 }: {
+  isReply?: boolean;
   comment: CommentNode;
   comparisonId: string;
   optionId: string;
@@ -451,45 +453,47 @@ function CommentItem({
   const votedLabel = labelByOption.get(comment.optionId);
 
   return (
-    <div className="flex gap-3 border-b border-border/70 pb-4 last:border-0">
-      <Avatar name={displayName} src={author?.avatarUrl} masked={!author} size={28} />
-      <div className="flex-1">
-        <p className="text-sm">
-          <span className="font-semibold text-text-primary">{displayName}</span>{" "}
-          {isMine && !author && <span className="text-xs font-medium text-text-secondary">(you, masked)</span>}{" "}
+    <div className={clsx("flex gap-3 border-b border-border/70 last:border-0", isReply ? "py-3" : "pb-4")}>
+      <Avatar name={displayName} src={author?.avatarUrl} masked={!author} size={isReply ? 24 : 30} />
+      <div className="min-w-0 flex-1">
+        <p className="flex flex-wrap items-center gap-x-1.5 text-[13px] leading-5">
+          <span className="font-semibold text-text-primary">{displayName}</span>
+          {isMine && !author && <span className="text-xs text-text-muted">(you, masked)</span>}
           {votedLabel && (
-            <span className="text-xs font-medium text-text-secondary">· Voted {votedLabel}</span>
-          )}{" "}
-          {editing ? (
-            <span className="mt-1 flex items-center gap-2">
-              <input
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                className="flex-1 rounded-md border border-border bg-surface px-2 py-1 text-sm text-text-primary outline-none focus:border-accent"
-                autoFocus
-              />
-              <button onClick={saveEdit} className="tap-scale text-xs font-semibold text-accent">
-                Save
-              </button>
-              <button
-                onClick={() => {
-                  setEditing(false);
-                  setDraft(body);
-                }}
-                className="tap-scale text-xs text-text-secondary"
-              >
-                Cancel
-              </button>
-            </span>
-          ) : (
-            <span className="text-text-primary">
-              <MentionText text={body} />
+            <span className="max-w-[140px] truncate rounded-full bg-accent px-1.5 font-mono text-[9px] font-semibold uppercase leading-4 tracking-[0.08em] text-white">
+              {votedLabel}
             </span>
           )}
+          <span className="text-text-muted">· {formatRelativeTime(comment.createdAt)}</span>
         </p>
+        {editing ? (
+          <span className="mt-1 flex items-center gap-2">
+            <input
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              className="flex-1 rounded-md border border-border bg-surface px-2 py-1 text-sm text-text-primary outline-none focus:border-accent"
+              autoFocus
+            />
+            <button onClick={saveEdit} className="tap-scale text-xs font-semibold text-accent">
+              Save
+            </button>
+            <button
+              onClick={() => {
+                setEditing(false);
+                setDraft(body);
+              }}
+              className="tap-scale text-xs text-text-secondary"
+            >
+              Cancel
+            </button>
+          </span>
+        ) : (
+          <p className={clsx("mt-0.5 text-text-primary", isReply ? "text-[14px] leading-snug" : "text-[16px] leading-snug")}>
+            <MentionText text={body} />
+          </p>
+        )}
         <div className="mt-1.5 flex flex-wrap items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-text-muted">
-          <span>{formatRelativeTime(comment.createdAt)}</span>
-          {editedAt && <span>· Edited</span>}
+          {editedAt && <span>Edited</span>}
           <button onClick={toggleLike} className="tap-scale flex items-center gap-1">
             <HeartIcon size={14} filled={liked} /> {count}
           </button>
@@ -550,7 +554,7 @@ function CommentItem({
             <Composer
               comparisonId={comparisonId}
               optionId={optionId}
-              label=""
+              label={displayName}
               parentCommentId={comment.id}
               anonymousMode={anonymousMode}
               onPosted={() => {
@@ -561,10 +565,11 @@ function CommentItem({
           </div>
         )}
         {comment.replies.length > 0 && (
-          <div className="mt-3 space-y-3 border-l border-border pl-3">
+          <div className="mt-2">
             {comment.replies.map((reply) => (
               <CommentItem
                 key={reply.id}
+                isReply
                 comment={reply}
                 comparisonId={comparisonId}
                 optionId={optionId}

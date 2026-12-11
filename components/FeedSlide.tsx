@@ -2,10 +2,9 @@
 
 import { track } from "@/lib/analytics";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
 import { clsx } from "clsx";
 import { AnimatePresence, motion, useMotionValue, useTransform, animate, type PanInfo } from "framer-motion";
 import { toggleComparisonLikeAction } from "@/lib/actions/likes";
@@ -16,6 +15,7 @@ import { incrementComparisonViewAction } from "@/lib/actions/viewComparison";
 import { Avatar } from "@/components/ui/Avatar";
 import { AngleChip, TrendingBadge, VerifiedDebateBadge } from "@/components/VerifiedDebateBadge";
 import { LightbulbIcon, SparkleIcon, MoreIcon, SendIcon } from "@/components/ui/icons";
+import { OptionZoom } from "@/components/poll/OptionZoom";
 import { PollOptions } from "@/components/poll/PollOptions";
 import { PollTitle, pollTitleSize } from "@/components/poll/PollTitle";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
@@ -64,6 +64,8 @@ export function FeedSlide({
   const [shareOpen, setShareOpen] = useState(false);
   const [optionsMenuOpen, setOptionsMenuOpen] = useState(false);
   const [zoomedImage, setZoomedImage] = useState<string | null>(null);
+  const closeZoom = useCallback(() => setZoomedImage(null), []);
+  const zoomIndex = zoomedImage ? options.findIndex((o) => o.imageUrl === zoomedImage) : -1;
   const isOwnPost = !!viewerId && (comparison.isMine || comparison.creator?.id === viewerId);
 
   // Opens the owner menu (Pin/Lock/View voters) on your own posts, or the
@@ -405,26 +407,13 @@ export function FeedSlide({
           initialLocked={comparison.commentsLocked}
         />
       )}
-      <AnimatePresence>
-        {zoomedImage && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90"
-            onClick={() => setZoomedImage(null)}
-          >
-            <motion.div
-              initial={{ scale: 0.9 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0.9 }}
-              className="relative h-[70vh] w-[92vw]"
-            >
-              <Image src={zoomedImage} alt="" fill className="object-contain" />
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <OptionZoom
+        option={zoomIndex >= 0 ? options[zoomIndex] : null}
+        index={zoomIndex}
+        canVote={!hasVoted}
+        onVote={vote}
+        onClose={closeZoom}
+      />
     </motion.div>
   );
 }
