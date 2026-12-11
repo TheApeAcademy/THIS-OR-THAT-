@@ -37,6 +37,7 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith("/forgot-password");
   const isOnboardingRoute = pathname.startsWith("/onboarding");
   const isPublicRoute =
+    pathname === "/" ||
     pathname.startsWith("/card/") ||
     pathname.startsWith("/compare/") ||
     pathname.startsWith("/topic/") ||

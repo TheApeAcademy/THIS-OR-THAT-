@@ -55,11 +55,19 @@ function splitOf(c: ComparisonCardData) {
   return { pa, pb: 100 - pa };
 }
 
-export function DivisiveCard({ c, wide = false }: { c: ComparisonCardData; wide?: boolean }) {
+export function DivisiveCard({
+  c,
+  wide = false,
+  hrefBase = "/comparison",
+}: {
+  c: ComparisonCardData;
+  wide?: boolean;
+  hrefBase?: string;
+}) {
   const { pa, pb } = splitOf(c);
   return (
     <Link
-      href={`/comparison/${c.id}`}
+      href={`${hrefBase}/${c.id}`}
       className={`tap-scale block shrink-0 rounded-[18px] border border-border bg-surface p-4 ${wide ? "w-full" : "w-[232px]"}`}
     >
       <p className="line-clamp-2 min-h-[40px] text-[15px] font-medium leading-snug text-text-primary">{titleOf(c)}</p>
@@ -74,11 +82,11 @@ export function DivisiveCard({ c, wide = false }: { c: ComparisonCardData; wide?
   );
 }
 
-export function TrendTile({ c }: { c: ComparisonCardData }) {
+export function TrendTile({ c, hrefBase = "/comparison" }: { c: ComparisonCardData; hrefBase?: string }) {
   const total = totalOf(c);
   const opts = c.options.slice(0, 2);
   return (
-    <Link href={`/comparison/${c.id}`} className="tap-scale block rounded-[20px] border border-border bg-surface p-3">
+    <Link href={`${hrefBase}/${c.id}`} className="tap-scale block rounded-[20px] border border-border bg-surface p-3">
       <div className="flex justify-between font-mono text-[10px] uppercase tracking-[0.1em] text-text-muted">
         <span>{compact(total)} votes</span>
         {c.options.length > 2 && <span>{c.options.length} options</span>}

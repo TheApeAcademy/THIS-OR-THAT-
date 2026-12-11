@@ -4,10 +4,9 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { toComparisonCardData, type RawComparisonWithOptions } from "@/lib/comparisons";
-import { Feed } from "@/components/Feed";
+import { TrendTile, DivisiveCard } from "@/components/discover/DiscoverTiles";
 import { PublicTopBar } from "@/components/PublicTopBar";
 import { InstallPrompt } from "@/components/InstallPrompt";
-import { FlameIcon, ScaleIcon } from "@/components/ui/icons";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 const CARD_FIELDS =
-  "id, prompt, view_count, expires_at, is_sponsored, sponsor_label, comparison_hashtags(hashtags(tag)), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, vote_count, statement, claimant:profiles!comparison_options_claimed_by_fkey(username, avatar_url, profile_photo_url))";
+  "id, prompt, view_count, expires_at, is_sponsored, sponsor_label, comparison_hashtags(hashtags(tag)), category:categories(label), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, vote_count, statement, claimant:profiles!comparison_options_claimed_by_fkey(username, avatar_url, profile_photo_url))";
 
 export default async function ExplorePage({
   searchParams,
@@ -63,70 +62,71 @@ export default async function ExplorePage({
     .map((c) => toComparisonCardData(c, null))
     .filter((c) => c !== null);
 
+  const chip = (active: boolean) =>
+    clsx(
+      "tap-scale shrink-0 rounded-full border px-3.5 py-1.5 text-[13px] font-medium",
+      active ? "border-this bg-this text-this-contrast" : "border-border text-text-secondary"
+    );
+
   return (
-    <div className="mx-auto max-w-md space-y-6 px-4 pb-16" style={{ paddingTop: "var(--safe-top)" }}>
+    <div className="mx-auto max-w-md space-y-6 px-4 pb-16 md:max-w-3xl" style={{ paddingTop: "var(--safe-top)" }}>
       <PublicTopBar next="/explore" />
 
       <div>
-        <h1 className="page-title">What are people debating?</h1>
-        <p className="mt-1 text-sm text-text-secondary">
-          Vote, see live results, and join in - create a free account any time.
-        </p>
+        <h1 className="page-title">
+          What are people <span className="font-serif font-normal italic text-text-secondary">debating?</span>
+        </h1>
+        <p className="mt-1.5 text-[14px] text-text-secondary">See the live split on anything. Sign up to vote.</p>
       </div>
 
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
-        <Link
-          href="/explore"
-          className={clsx(
-            "tap-scale shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium",
-            !activeCategory ? "border-accent bg-accent text-accent-contrast" : "border-border text-text-secondary"
-          )}
-        >
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 [scrollbar-width:none]">
+        <Link href="/explore" className={chip(!activeCategory)}>
           All
         </Link>
         {(categories ?? []).map((c) => (
-          <Link
-            key={c.id}
-            href={`/explore?category=${c.slug}`}
-            className={clsx(
-              "tap-scale shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium",
-              activeCategory?.id === c.id
-                ? "border-accent bg-accent text-accent-contrast"
-                : "border-border text-text-secondary"
-            )}
-          >
-            {c.emoji} {c.label}
+          <Link key={c.id} href={`/explore?category=${c.slug}`} className={chip(activeCategory?.id === c.id)}>
+            {c.label}
           </Link>
         ))}
       </div>
 
-      <div>
-        <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-text-secondary">
-          <FlameIcon size={14} className="text-accent" /> Trending{activeCategory ? ` in ${activeCategory.label}` : ""}
-        </p>
+      {divisiveCards.length > 0 && !activeCategory && (
+        <section>
+          <div className="mb-3 flex items-baseline justify-between">
+            <h2 className="text-[18px] font-semibold tracking-[-0.02em] text-text-primary">Most divisive</h2>
+            <span className="label-mono">Closest splits</span>
+          </div>
+          <div className="-mx-4 flex gap-2.5 overflow-x-auto px-4 [scrollbar-width:none]">
+            {divisiveCards.map((c) => (
+              <DivisiveCard key={c.id} c={c} hrefBase="/d" />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section>
+        <h2 className="mb-3 text-[18px] font-semibold tracking-[-0.02em] text-text-primary">
+          Trending{activeCategory ? ` in ${activeCategory.label}` : ""}
+        </h2>
         {cards.length === 0 ? (
           <p className="py-8 text-center text-sm text-text-secondary">Nothing trending here yet.</p>
         ) : (
-          <div className="-mx-4">
-            <Feed initialComparisons={cards} loggedIn={false} />
+          <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3">
+            {cards.map((c) => (
+              <TrendTile key={c.id} c={c} hrefBase="/d" />
+            ))}
           </div>
         )}
-      </div>
+      </section>
 
-      {divisiveCards.length > 0 && (
-        <div>
-          <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-text-secondary">
-            <ScaleIcon size={14} className="text-accent" /> Most divisive
-          </p>
-          <div className="-mx-4">
-            <Feed initialComparisons={divisiveCards} loggedIn={false} />
-          </div>
-        </div>
-      )}
-
-      <div className="glass flex flex-col items-center gap-2 rounded-xl px-6 py-6 text-center">
-        <p className="text-sm font-semibold text-text-primary">Ready to vote and see where you stand?</p>
-        <Link href="/signup?next=%2Fexplore" className="tap-scale accent-gradient rounded-full px-5 py-2.5 text-sm font-semibold text-accent-contrast">
+      <div className="flex flex-col items-center gap-3 rounded-[24px] border border-border bg-surface px-6 py-8 text-center">
+        <p className="text-[24px] font-semibold tracking-[-0.03em] text-text-primary">
+          Ready to <span className="font-serif font-normal italic text-text-secondary">pick a side?</span>
+        </p>
+        <Link
+          href="/signup?next=%2Fexplore"
+          className="tap-scale rounded-full bg-accent px-6 py-3 text-[14px] font-semibold text-white"
+        >
           Create your free account
         </Link>
       </div>
