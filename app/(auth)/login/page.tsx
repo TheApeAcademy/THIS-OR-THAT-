@@ -57,7 +57,7 @@ function LoginForm() {
       <Link href="/forgot-password" className="-mt-1 text-right text-sm text-text-secondary">
         Forgot password?
       </Link>
-      <Button type="submit" disabled={isPending} className="!bg-this !text-this-contrast">
+      <Button type="submit" disabled={isPending}>
         {isPending ? "Signing in…" : "Sign in"}
       </Button>
       <p className="mt-auto pt-10 text-center text-sm text-text-secondary">

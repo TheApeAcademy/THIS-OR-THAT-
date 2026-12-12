@@ -45,9 +45,9 @@ function SignupForm() {
     <form action={formAction} className="flex flex-1 flex-col gap-2.5">
       <div className="mb-3">
         <h1 className="page-title !text-[40px]">
-          Let&rsquo;s figure <span className="serif-or">you out.</span>
+          Make your <span className="serif-or">card.</span>
         </h1>
-        <p className="mt-2 text-[15px] text-text-secondary">Make an account to keep your votes and start your Preference DNA.</p>
+        <p className="mt-2 text-[15px] text-text-secondary">Takes 30 seconds. Your first vote builds it.</p>
       </div>
       {next && <input type="hidden" name="next" value={next} />}
       <UsernameField />
