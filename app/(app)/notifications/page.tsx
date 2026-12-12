@@ -229,7 +229,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
         )}
         <div className="min-w-0 flex-1">
           <p className="text-[14px] leading-snug text-text-primary">{textFor(n)}</p>
-          <p className="mt-0.5 font-mono text-[10px] text-text-muted">{formatRelativeTime(n.created_at)}</p>
+          <p className="mt-0.5 font-mono text-[11px] text-text-muted">{formatRelativeTime(n.created_at)}</p>
         </div>
         {!n.read_at && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-accent" aria-label="Unread" />}
       </div>

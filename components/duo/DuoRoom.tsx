@@ -127,7 +127,7 @@ export function DuoRoom({ initial, items, siteUrl }: { initial: DuoState; items:
           <div className="h-1.5 rounded-full transition-[width]" style={{ width: `${answered * 10}%`, background: "linear-gradient(90deg,#ff5c8a,var(--accent))" }} />
         </div>
       </div>
-      <p className="mt-2 font-mono text-[10.5px] uppercase tracking-[0.1em] text-text-muted">
+      <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.1em] text-text-muted">
         {state.pack_name} · {index + 1} of 10
       </p>
       <p className="text-[28px] font-semibold leading-[1.1] tracking-[-0.03em] text-text-primary">{next!.prompt}</p>
@@ -180,7 +180,7 @@ function DuoInvite({ state, link, answered, onStart }: { state: DuoState; link: 
   return (
     <div className={shell}>
       <div className="rounded-[24px] p-[18px] text-white" style={{ background: PACK_STYLE[state.pack] ?? PACK_STYLE.random }}>
-        <p className="font-mono text-[10.5px] tracking-[0.12em] opacity-85">{state.pack_name.toUpperCase()} PACK · 10 DEBATES</p>
+        <p className="font-mono text-[11px] tracking-[0.12em] opacity-85">{state.pack_name.toUpperCase()} PACK · 10 DEBATES</p>
         <p className="mt-2 text-[24px] font-bold leading-[1.1] tracking-[-0.03em]">
           {answered ? "You’re done. Now send it to your person." : "Send it to your person. Find out who’s actually right."}
         </p>
@@ -264,7 +264,7 @@ function DuoResult({ state, items, siteUrl }: { state: DuoState; items: DuoItem[
         <div className="flex justify-center">
           <Pair a={state.me} b={partner} size={56} />
         </div>
-        <p className="mt-3 font-mono text-[10.5px] uppercase tracking-[0.12em] text-text-secondary">
+        <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.12em] text-text-secondary">
           @{state.me.username} × @{partner.username} · {state.pack_name}
         </p>
         <p className="mt-1 text-[72px] font-bold leading-none tracking-[-0.05em] text-text-primary">{pct}%</p>

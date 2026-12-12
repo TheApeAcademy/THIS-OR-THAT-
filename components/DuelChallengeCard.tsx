@@ -160,7 +160,7 @@ export function DuelChallengeCard({
       )}
       <div className="mt-3 flex min-h-[124px] gap-1.5">
         <div className="flex min-w-0 flex-1 flex-col justify-end rounded-[18px_6px_6px_18px] bg-this p-3 text-this-contrast">
-          <span className="font-mono text-[9px] uppercase tracking-[0.1em] opacity-50">{challenge.challenger.username}</span>
+          <span className="font-mono text-[11px] uppercase tracking-[0.1em] opacity-50">{challenge.challenger.username}</span>
           <span className="mt-auto pt-6 text-[16px] font-semibold leading-tight">{challenge.challengerLabel}</span>
           {challenge.challengerStatement && (
             <span className="mt-0.5 line-clamp-2 text-[11px] opacity-60">&ldquo;{challenge.challengerStatement}&rdquo;</span>

@@ -51,7 +51,7 @@ export function ScoreRing({ pct, label, size = 96 }: { pct: number; label: strin
     >
       <div className="absolute inset-[9px] flex flex-col items-center justify-center rounded-full bg-surface">
         <b className="text-[22px] font-semibold leading-none tracking-[-0.03em] text-text-primary">{pct}%</b>
-        <span className="mt-1 font-mono text-[9px] tracking-[0.1em] text-text-muted">{label}</span>
+        <span className="mt-1 font-mono text-[11px] tracking-[0.1em] text-text-muted">{label}</span>
       </div>
     </div>
   );

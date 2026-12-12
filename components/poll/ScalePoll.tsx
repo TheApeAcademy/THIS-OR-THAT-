@@ -78,7 +78,7 @@ export function ScalePoll({
         <>
           {verdict && (
             <div className="mb-4 flex items-baseline gap-2.5">
-              <span className="rounded-full bg-text-primary px-2.5 py-1 font-mono text-[10.5px] font-medium tracking-[0.12em] text-background">
+              <span className="rounded-full bg-text-primary px-2.5 py-1 font-mono text-[11px] font-medium tracking-[0.12em] text-background">
                 {verdict.label}
               </span>
               <span className="text-[13px] text-text-secondary">{verdict.line}</span>

@@ -145,12 +145,12 @@ function GroupWallPostCard({ post }: { post: GroupWallPost }) {
         <Avatar name={post.author.username} src={post.author.avatarUrl} size={30} />
         <div>
           <p className="text-[14px] font-semibold text-text-primary">
-            {post.author.username} <span className="ml-1 font-mono text-[10px] font-normal text-text-muted">{formatRelativeTime(post.createdAt)}</span>
+            {post.author.username} <span className="ml-1 font-mono text-[11px] font-normal text-text-muted">{formatRelativeTime(post.createdAt)}</span>
           </p>
         </div>
       </div>
       <p className="pl-[42px] text-[14px] leading-relaxed text-text-primary">{post.body}</p>
-      <div className="flex items-center gap-4 pl-[42px] pt-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-text-muted">
+      <div className="flex items-center gap-4 pl-[42px] pt-0.5 font-mono text-[11px] uppercase tracking-[0.08em] text-text-muted">
         <button type="button" onClick={toggleLike} className={liked ? "text-accent" : ""}>
           ❤️ {likeCount > 0 ? likeCount : "Like"}
         </button>

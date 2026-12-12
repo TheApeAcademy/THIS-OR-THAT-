@@ -55,7 +55,7 @@ export function OptionZoom({
                 <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
               </svg>
             </button>
-            <p className="max-w-[60%] truncate font-mono text-[10px] uppercase tracking-[0.14em] text-white/60">
+            <p className="max-w-[60%] truncate font-mono text-[11px] uppercase tracking-[0.14em] text-white/60">
               {side} · {option.label}
             </p>
           </div>

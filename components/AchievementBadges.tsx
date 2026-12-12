@@ -37,7 +37,7 @@ export function AchievementBadges({ earned, reputation }: { earned: string[]; re
                 {b.emoji}
               </span>
               <span className="text-[11px] font-semibold leading-tight text-text-primary">{b.label}</span>
-              {!got && <span className="text-[9px] leading-tight text-text-secondary">{b.how}</span>}
+              {!got && <span className="text-[11px] leading-tight text-text-secondary">{b.how}</span>}
             </li>
           );
         })}

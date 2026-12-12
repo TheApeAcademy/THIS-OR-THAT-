@@ -38,7 +38,7 @@ export function ConnectionRow({
             {username}
             {followsYou && <span className="ml-1.5 text-[11px] font-normal text-accent">follows you</span>}
           </p>
-          <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-text-muted">
+          <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-text-muted">
             {viewCount > 0
               ? `Viewed ${viewCount}×${lastViewedAt ? ` · ${formatRelativeTime(lastViewedAt)}` : ""}`
               : "Not viewed yet"}

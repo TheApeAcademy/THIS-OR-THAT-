@@ -39,7 +39,7 @@ export function PredictionStatus({
     const o = options.find((x) => x.id === id);
     return o && total ? Math.round((o.voteCount / total) * 100) : 0;
   };
-  const kicker = "font-mono text-[10.5px] font-medium uppercase tracking-[0.12em]";
+  const kicker = "font-mono text-[11px] font-medium uppercase tracking-[0.12em]";
   const match = prediction.match;
   const score = match && match.homeScore !== null && match.awayScore !== null ? `${match.homeScore} - ${match.awayScore}` : null;
 

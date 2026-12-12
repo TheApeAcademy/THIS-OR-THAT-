@@ -161,7 +161,7 @@ function PartPanel({
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={thumbs[i]} alt="" className="h-full w-full object-cover" />
-          <span className="absolute bottom-1 left-1.5 font-mono text-[9px] text-text-muted">
+          <span className="absolute bottom-1 left-1.5 font-mono text-[11px] text-text-muted">
             {String(i + 1).padStart(2, "0")}
           </span>
         </button>
@@ -246,7 +246,7 @@ export function DicebearAvatarBuilder({
                 className="h-44 w-44 rounded-full bg-surface lg:h-72 lg:w-72"
               />
             </div>
-            <span className="absolute bottom-3 right-0 rounded-full bg-white px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-black">
+            <span className="absolute bottom-3 right-0 rounded-full bg-white px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-black">
               {part.label} {partIndex + 1}
             </span>
           </div>
@@ -296,7 +296,7 @@ export function DicebearAvatarBuilder({
           className="min-h-0 flex-1 overflow-y-auto rounded-t-[24px] bg-surface px-4 pt-4 lg:rounded-none lg:bg-transparent lg:px-6"
           style={{ paddingBottom: "calc(var(--safe-bottom) + 20px)" }}
         >
-          <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.12em] text-text-muted">{part.label}</p>
+          <p className="mb-3 font-mono text-[11px] uppercase tracking-[0.12em] text-text-muted">{part.label}</p>
           <PartPanel part={part} choice={choice} onPick={(v) => update({ ...choice, [part.key]: v })} />
           {error && <p className="mt-3 text-sm text-danger">{error}</p>}
         </div>

@@ -72,7 +72,7 @@ export function DuoThread({
             className="rounded-[16px] border border-border bg-surface px-3.5 py-3 text-left"
             aria-label={clashes.length > 1 ? "Next clash" : undefined}
           >
-            <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-danger">
+            <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-danger">
               Clash {clash + 1} of {clashes.length}
               {clashes.length > 1 ? " · tap for next" : ""}
             </p>

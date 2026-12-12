@@ -393,7 +393,7 @@ function PlayCard({
               <div className="min-w-0 flex-1">
                 <p
                   className={clsx(
-                    "font-mono text-[10px] uppercase tracking-[0.12em]",
+                    "font-mono text-[11px] uppercase tracking-[0.12em]",
                     result === "correct" ? "text-success" : result === "incorrect" ? "text-danger" : "text-accent"
                   )}
                 >

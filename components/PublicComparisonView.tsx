@@ -298,7 +298,7 @@ function Take({ c, side }: { c: PublicComparisonComment; side: string | null }) 
         <p className="flex items-center gap-1.5 text-[13px]">
           <b className="font-semibold text-text-primary">{c.author.username}</b>
           {side && (
-            <span className="max-w-[40%] truncate rounded-full bg-accent-fill px-1.5 font-mono text-[9px] font-semibold uppercase leading-4 tracking-[0.08em] text-white">
+            <span className="max-w-[40%] truncate rounded-full bg-accent-fill px-1.5 font-mono text-[11px] font-semibold uppercase leading-4 tracking-[0.08em] text-white">
               {side}
             </span>
           )}

@@ -48,7 +48,7 @@ export function DuoInviteCard({
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-120px)] w-full max-w-[560px] flex-col gap-4 px-5 pb-[calc(var(--safe-bottom)+110px)] pt-6">
       <div className="rounded-[24px] p-[18px] text-white" style={{ background: PACK_STYLE[pack] ?? PACK_STYLE.random }}>
-        <p className="font-mono text-[10.5px] tracking-[0.12em] opacity-85">{packName.toUpperCase()} PACK · 10 DEBATES</p>
+        <p className="font-mono text-[11px] tracking-[0.12em] opacity-85">{packName.toUpperCase()} PACK · 10 DEBATES</p>
         <p className="mt-2 text-[24px] font-bold leading-[1.1] tracking-[-0.03em]">How in sync are you, really?</p>
       </div>
 

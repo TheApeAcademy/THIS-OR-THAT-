@@ -78,7 +78,7 @@ export function TierListPoll({
       .slice(0, 3);
     return (
       <div className="rounded-[28px] bg-surface-2 p-3">
-        <p className="mb-2 px-1 font-mono text-[10.5px] uppercase tracking-[0.12em] text-text-muted">
+        <p className="mb-2 px-1 font-mono text-[11px] uppercase tracking-[0.12em] text-text-muted">
           Crowd tier list · {lists.toLocaleString()} {lists === 1 ? "list" : "lists"} combined
         </p>
         <div className="space-y-1">
@@ -95,7 +95,7 @@ export function TierListPoll({
         </div>
         {diffs.length > 0 && (
           <div className="mt-3 rounded-[18px] bg-surface-raised px-3 py-2.5">
-            <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-text-muted">You vs the crowd</p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-text-muted">You vs the crowd</p>
             {diffs.map((r) => (
               <p key={r.optionId} className="mt-1 flex items-center justify-between gap-2 text-[13px]">
                 <span className="truncate font-semibold text-text-primary">{label(r.optionId)?.label}</span>
@@ -114,7 +114,7 @@ export function TierListPoll({
   return (
     <div className="rounded-[28px] bg-surface-2 p-3">
       <div className="flex items-center justify-between px-1">
-        <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-text-muted">Tier list · tap a tier</p>
+        <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-text-muted">Tier list · tap a tier</p>
         <p className="flex items-center gap-3 font-mono text-[11px] text-text-secondary">
           {Object.keys(placed).length > 0 && !submitting && (
             <button
@@ -158,7 +158,7 @@ export function TierListPoll({
               </span>
             )}
             <span className="min-w-0">
-              <span className="block font-mono text-[10px] uppercase tracking-[0.12em] text-text-muted">Next up</span>
+              <span className="block font-mono text-[11px] uppercase tracking-[0.12em] text-text-muted">Next up</span>
               <span className="block truncate text-[20px] font-semibold tracking-[-0.02em] text-text-primary">{next.label}</span>
             </span>
           </motion.div>

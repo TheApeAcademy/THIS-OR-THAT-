@@ -270,7 +270,7 @@ function StatTile({ value, label, icon }: { value: number; label: string; icon?:
         {formatCount(value)}
         {icon}
       </p>
-      <p className="label-mono mt-2 truncate text-[10px] text-text-muted">{label}</p>
+      <p className="label-mono mt-2 truncate text-[11px] text-text-muted">{label}</p>
     </div>
   );
 }

@@ -236,7 +236,7 @@ function DeskBoard({
         })}
       </div>
 
-      <div className="grid grid-cols-[48px_minmax(0,1fr)_110px_100px] border-t border-border px-5 py-2.5 font-mono text-[10.5px] tracking-[0.1em] text-text-muted">
+      <div className="grid grid-cols-[48px_minmax(0,1fr)_110px_100px] border-t border-border px-5 py-2.5 font-mono text-[11px] tracking-[0.1em] text-text-muted">
         <span>#</span>
         <span>PLAYER</span>
         <span>RIGHT</span>

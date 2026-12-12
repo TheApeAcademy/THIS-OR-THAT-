@@ -72,7 +72,7 @@ export default async function DuelsPage() {
 
       {forYou.length > 0 && (
         <section className="space-y-3">
-          <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-accent">
+          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent">
             Challenges for you · {forYou.length}
           </p>
           {forYou.map((c) => (

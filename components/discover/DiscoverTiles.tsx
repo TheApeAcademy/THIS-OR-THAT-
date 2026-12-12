@@ -36,12 +36,12 @@ export function FeaturedTile({ c }: { c: ComparisonCardData }) {
         </div>
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-      <span className="absolute left-4 top-4 rounded-full bg-accent-fill px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-white">
+      <span className="absolute left-4 top-4 rounded-full bg-accent-fill px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.1em] text-white">
         Today&apos;s featured
       </span>
       <div className="relative">
         <PollTitle text={title} size={pollTitleSize(title, 26)} className="!text-white [&_.serif-or]:!text-white/60" />
-        <p className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.1em] text-white/70">
+        <p className="mt-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-white/70">
           {total.toLocaleString()} {total === 1 ? "vote" : "votes"} · Tap to vote
         </p>
       </div>
@@ -81,14 +81,14 @@ export function DivisiveCard({
             <span className="h-1 rounded-full bg-this" style={{ width: `${pa}%` }} />
             <span className="h-1 rounded-full bg-accent" style={{ width: `${pb}%` }} />
           </div>
-          <p className="mt-2 font-mono text-[10px] tracking-[0.08em] text-text-muted">
+          <p className="mt-2 font-mono text-[11px] tracking-[0.08em] text-text-muted">
             {pa} / {pb}
           </p>
         </>
       ) : (
         <>
           <div className="mt-3 h-1 rounded-full bg-text-primary/10" />
-          <p className="mt-2 font-mono text-[10px] tracking-[0.08em] text-text-muted">Vote to see the split</p>
+          <p className="mt-2 font-mono text-[11px] tracking-[0.08em] text-text-muted">Vote to see the split</p>
         </>
       )}
     </Link>
@@ -100,7 +100,7 @@ export function TrendTile({ c, hrefBase = "/comparison" }: { c: ComparisonCardDa
   const opts = c.options.slice(0, 2);
   return (
     <Link href={`${hrefBase}/${c.id}`} className="tap-scale block rounded-[20px] border border-border bg-surface p-3">
-      <div className="flex justify-between font-mono text-[10px] uppercase tracking-[0.1em] text-text-muted">
+      <div className="flex justify-between font-mono text-[11px] uppercase tracking-[0.1em] text-text-muted">
         <span>{compact(total)} {total === 1 ? "vote" : "votes"}</span>
         {c.options.length > 2 && <span>{c.options.length} options</span>}
       </div>

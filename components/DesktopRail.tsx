@@ -114,7 +114,7 @@ export function DesktopRail({
                 </svg>
                 <span className={label}>{text}</span>
                 {href === "/notifications" && unreadCount > 0 && (
-                  <span className="absolute left-[30px] top-[7px] min-w-4 rounded-full bg-accent-fill px-1 text-center font-mono text-[10px] font-semibold leading-4 text-white group-hover:static group-hover:ml-auto group-hover:min-w-5 group-hover:leading-5 group-focus-within:static group-focus-within:ml-auto">
+                  <span className="absolute left-[30px] top-[7px] min-w-4 rounded-full bg-accent-fill px-1 text-center font-mono text-[11px] font-semibold leading-4 text-white group-hover:static group-hover:ml-auto group-hover:min-w-5 group-hover:leading-5 group-focus-within:static group-focus-within:ml-auto">
                     {unreadCount > 99 ? "99+" : unreadCount}
                   </span>
                 )}
@@ -148,7 +148,7 @@ export function DesktopRail({
             </span>
             <span className={clsx("min-w-0", label)}>
               <span className="block truncate text-[15px] font-semibold text-text-primary">@{username}</span>
-              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-text-muted">Your card</span>
+              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-text-muted">Your card</span>
             </span>
           </Link>
         )}

@@ -148,7 +148,7 @@ export function SavedBoard({
                     </span>
                     <span className="min-w-0">
                       <span className="block truncate text-[14px] font-semibold text-text-primary">{title}</span>
-                      <span className="block truncate font-mono text-[10px] uppercase tracking-[0.08em] text-text-muted">
+                      <span className="block truncate font-mono text-[11px] uppercase tracking-[0.08em] text-text-muted">
                         {picked ? `Voted · ${picked.label}` : "Not voted yet"} · {total.toLocaleString()} {total === 1 ? "vote" : "votes"}
                       </span>
                     </span>
@@ -166,7 +166,7 @@ export function SavedBoard({
                   <select
                     value={item.collectionId ?? ""}
                     onChange={(e) => handleMove(c.id, e.target.value || null)}
-                    className="mt-2 ml-14 bg-transparent font-mono text-[10px] uppercase tracking-[0.08em] text-text-muted outline-none"
+                    className="mt-2 ml-14 bg-transparent font-mono text-[11px] uppercase tracking-[0.08em] text-text-muted outline-none"
                   >
                     <option value="">No collection</option>
                     {collections.map((col) => (

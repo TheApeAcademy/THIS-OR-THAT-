@@ -78,7 +78,7 @@ export default async function GroupsPage() {
                     : "items-end rounded-[8px_24px_24px_8px] bg-accent-fill text-right text-white"
                 }`}
               >
-                <span className="font-mono text-[9px] uppercase tracking-[0.1em] opacity-60">
+                <span className="font-mono text-[11px] uppercase tracking-[0.1em] opacity-60">
                   {i === 0 ? `Live group debate${liveLeft ? ` · ${liveLeft}` : ""}` : isMine ? "Your group" : "Tap to vote"}
                 </span>
                 <span className="min-w-0">
@@ -102,7 +102,7 @@ export default async function GroupsPage() {
               <Avatar name={g.name} src={g.avatar_url} size={36} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[15px] font-semibold text-text-primary">{g.name}</p>
-                <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-text-muted">
+                <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-text-muted">
                   {g.member_count.toLocaleString()} member{g.member_count === 1 ? "" : "s"}
                   {g.debate_wins + g.debate_losses > 0 ? ` · ${g.debate_wins}-${g.debate_losses} in debates` : ""}
                 </p>

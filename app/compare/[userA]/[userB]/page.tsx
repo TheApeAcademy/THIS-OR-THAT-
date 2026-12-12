@@ -100,7 +100,7 @@ export default async function ComparePage({
 
   const { profileA, profileB, compare, dna } = data;
 
-  const label = "font-mono text-[10px] uppercase tracking-[0.12em] text-text-muted";
+  const label = "font-mono text-[11px] uppercase tracking-[0.12em] text-text-muted";
 
   return (
     <div

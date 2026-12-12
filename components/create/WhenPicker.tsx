@@ -86,7 +86,7 @@ export function DateTimeChooser({
               )}
             >
               <span className="text-[13px] font-semibold">{name}</span>
-              <span className="font-mono text-[10px] uppercase tracking-[0.08em] opacity-70">
+              <span className="font-mono text-[11px] uppercase tracking-[0.08em] opacity-70">
                 {d.toLocaleDateString(undefined, { day: "numeric", month: "short" })}
               </span>
             </button>

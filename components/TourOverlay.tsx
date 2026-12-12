@@ -63,7 +63,7 @@ export function TourOverlay({
             : { top: "calc(var(--safe-top) + 28px)" }
         }
       >
-        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-accent">
+        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent">
           Tip {stepIndex + 1} of {totalSteps}
         </p>
         <p className="mt-2 text-[26px] font-semibold leading-[1.08] tracking-[-0.03em] text-white">{step.title}</p>

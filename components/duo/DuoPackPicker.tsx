@@ -75,7 +75,7 @@ export function DuoPackPicker({ popular }: { popular: { id: string; prompt: stri
             style={{ background: PACK_STYLE[p.slug] }}
           >
             {p.hot && (
-              <span className="absolute right-2.5 top-2.5 rounded-full bg-black/45 px-2 py-0.5 font-mono text-[9.5px] tracking-[0.1em]">
+              <span className="absolute right-2.5 top-2.5 rounded-full bg-black/45 px-2 py-0.5 font-mono text-[11px] tracking-[0.1em]">
                 HOT
               </span>
             )}

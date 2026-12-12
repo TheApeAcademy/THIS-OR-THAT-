@@ -21,7 +21,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
           <LegalToc />
         </aside>
         <div className="max-w-2xl">
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-text-muted">Last updated · {LEGAL_UPDATED}</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-text-muted">Last updated · {LEGAL_UPDATED}</p>
           <article className="legal mt-3">{children}</article>
           <footer className="mt-12 border-t border-border pt-5 text-[13px] text-text-secondary">
             {CONTACT_EMAIL ? (

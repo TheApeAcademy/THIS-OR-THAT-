@@ -460,7 +460,7 @@ function CommentItem({
           <span className="font-semibold text-text-primary">{displayName}</span>
           {isMine && !author && <span className="text-xs text-text-muted">(you, masked)</span>}
           {votedLabel && (
-            <span className="max-w-[140px] truncate rounded-full bg-accent-fill px-1.5 font-mono text-[9px] font-semibold uppercase leading-4 tracking-[0.08em] text-white">
+            <span className="max-w-[140px] truncate rounded-full bg-accent-fill px-1.5 font-mono text-[11px] font-semibold uppercase leading-4 tracking-[0.08em] text-white">
               {votedLabel}
             </span>
           )}

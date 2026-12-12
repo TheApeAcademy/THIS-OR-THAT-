@@ -110,7 +110,7 @@ export default async function GroupDetailPage({ params }: { params: Promise<{ sl
         </span>
         <div className="min-w-0 flex-1 pb-1">
           <h1 className="truncate text-[22px] font-semibold tracking-[-0.03em] text-text-primary">{group.name}</h1>
-          <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-text-muted">
+          <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-text-muted">
             {group.member_count} member{group.member_count === 1 ? "" : "s"}
             {group.debate_wins + group.debate_losses > 0 ? ` · ${group.debate_wins}-${group.debate_losses} in debates` : ""}
           </p>

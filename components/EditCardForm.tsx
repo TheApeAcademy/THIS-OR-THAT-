@@ -76,7 +76,7 @@ export function EditCardForm({
   };
 
   const swatch = CARD_THEMES[theme]?.swatch ?? "#0066ff";
-  const label = "font-mono text-[10px] uppercase tracking-[0.12em] text-text-muted";
+  const label = "font-mono text-[11px] uppercase tracking-[0.12em] text-text-muted";
 
   return (
     <div>
@@ -112,7 +112,7 @@ export function EditCardForm({
           <span className="mb-auto h-9 w-9 rounded-full" style={{ background: swatch }} />
           <p className="font-display-tight text-[22px] font-semibold leading-none">Your</p>
           <p className="font-serif text-[22px] italic leading-tight">card</p>
-          <p className="mt-1.5 line-clamp-2 text-[10px] leading-snug opacity-60">
+          <p className="mt-1.5 line-clamp-2 text-[11px] leading-snug opacity-60">
             {bio || "Your bio shows here."}
           </p>
         </div>
@@ -163,7 +163,7 @@ export function EditCardForm({
       </div>
       {!isPro && (
         <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-surface-2 px-4 py-2.5">
-          <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-text-secondary">More themes with Pro</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-text-secondary">More themes with Pro</p>
           <UpgradeProButton userId={userId} userEmail={userEmail} label="Go Pro" />
         </div>
       )}
@@ -180,7 +180,7 @@ export function EditCardForm({
           placeholder="A short line about you"
           className="w-full resize-none bg-transparent text-[15px] text-text-primary outline-none placeholder:text-text-muted"
         />
-        <p className="text-right font-mono text-[10px] text-text-muted">{bio.length}/160</p>
+        <p className="text-right font-mono text-[11px] text-text-muted">{bio.length}/160</p>
       </div>
 
       <div className="mt-5">

@@ -72,7 +72,7 @@ export default async function RootPage() {
     "tap-scale inline-flex h-12 items-center justify-center rounded-full bg-accent-fill px-6 text-[15px] font-semibold text-white";
   const secondary =
     "tap-scale inline-flex h-12 items-center justify-center rounded-full border border-border-strong px-6 text-[15px] font-medium text-text-primary";
-  const kicker = "font-mono text-[10px] uppercase tracking-[0.14em]";
+  const kicker = "font-mono text-[11px] uppercase tracking-[0.14em]";
 
   return (
     <div className="min-h-[100dvh] bg-background" style={{ paddingTop: "var(--safe-top)" }}>
@@ -162,7 +162,7 @@ export default async function RootPage() {
         <section className="grid items-center gap-10 py-14 md:grid-cols-2 md:py-20">
           <div className="mx-auto w-full max-w-[340px] rounded-[24px] bg-[#f4f4f6] p-6 text-[#0b0b0d] shadow-[0_30px_80px_-20px_rgba(47,123,255,0.45)]">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#8a8a94]">Preference DNA · Sample</span>
+              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#8a8a94]">Preference DNA · Sample</span>
               <span className="flex" aria-hidden>
                 <span className="h-4 w-2 rounded-l-full bg-[#0b0b0d]" />
                 <span className="ml-0.5 h-4 w-2 rounded-r-full bg-[#2f7bff]" />
@@ -182,7 +182,7 @@ export default async function RootPage() {
               <span className="h-1 flex-[21] rounded-full bg-[#8a8a94]" />
               <span className="h-1 flex-[18] rounded-full bg-[#d6d6dc]" />
             </div>
-            <div className="mt-2 flex justify-between font-mono text-[9px] uppercase tracking-[0.08em] text-[#8a8a94]">
+            <div className="mt-2 flex justify-between font-mono text-[11px] uppercase tracking-[0.08em] text-[#8a8a94]">
               <span>Food</span>
               <span>Lifestyle</span>
               <span>Tech</span>

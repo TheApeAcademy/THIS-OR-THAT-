@@ -65,7 +65,7 @@ export function LegalToc() {
   if (items.length === 0) return null;
   return (
     <nav className="sticky top-24 hidden lg:block">
-      <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-text-muted">On this page</p>
+      <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-text-muted">On this page</p>
       <ol className="mt-4 border-l border-border">
         {items.map((it, i) => (
           <li key={it.id}>

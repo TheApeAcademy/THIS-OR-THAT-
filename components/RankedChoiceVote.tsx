@@ -53,7 +53,7 @@ export function RankedChoiceVote({
 
   return (
     <div className="space-y-3">
-      <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-accent">Ranked choice · drag to order</p>
+      <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent">Ranked choice · drag to order</p>
       <Reorder.Group axis="y" values={order} onReorder={setOrder} className="space-y-2">
         {order.map((o, i) => (
           <RankRow key={o.id} option={o} index={i} onMove={move} />

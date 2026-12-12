@@ -83,7 +83,7 @@ export default async function SettingsPage() {
           <p className="truncate text-[12px] text-text-secondary">{user.email}</p>
         </div>
         {!isProActive(profile) && (
-          <span className="rounded-full bg-accent-fill px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-white">Go Pro</span>
+          <span className="rounded-full bg-accent-fill px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.1em] text-white">Go Pro</span>
         )}
       </div>
       <div>

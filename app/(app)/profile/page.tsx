@@ -259,7 +259,7 @@ export default async function ProfilePage() {
                     )}
                   </span>
                 </span>
-                <span className="shrink-0 rounded-full bg-accent/15 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-accent">Scheduled</span>
+                <span className="shrink-0 rounded-full bg-accent/15 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-accent">Scheduled</span>
               </Link>
             ))}
           </div>

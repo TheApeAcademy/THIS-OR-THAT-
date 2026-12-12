@@ -108,7 +108,7 @@ export default async function RankPage({
       <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
         <Avatar name={data.profile.username} src={data.profile.profile_photo_url ?? data.profile.avatar_url} size={56} />
         <p className="mt-1 text-[16px] font-semibold text-text-primary">@{data.profile.username}</p>
-        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-text-muted">
+        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-text-muted">
           {subjectMeta ? subjectMeta.label : "Overall"} trivia
         </p>
 

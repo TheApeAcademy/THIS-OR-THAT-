@@ -20,7 +20,7 @@ export function DnaCompareRows({
   }
   return (
     <div className="space-y-2.5">
-      <div className="flex justify-end gap-3 font-mono text-[9px] uppercase tracking-[0.1em] text-text-muted">
+      <div className="flex justify-end gap-3 font-mono text-[11px] uppercase tracking-[0.1em] text-text-muted">
         <span className="flex items-center gap-1"><span className="h-1.5 w-3 rounded-full bg-this" />@{labelA}</span>
         <span className="flex items-center gap-1"><span className="h-1.5 w-3 rounded-full bg-accent" />@{labelB}</span>
       </div>

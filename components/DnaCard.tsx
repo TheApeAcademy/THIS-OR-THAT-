@@ -71,7 +71,7 @@ export function DnaCard({
           </div>
           <div className="mt-2.5 flex justify-between gap-2">
             {top.map((r) => (
-              <span key={r.slug} className="label-mono truncate text-[10px] opacity-60">
+              <span key={r.slug} className="label-mono truncate text-[11px] opacity-60">
                 {r.label} {Math.round(r.pct)}
               </span>
             ))}

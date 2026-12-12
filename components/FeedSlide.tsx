@@ -624,7 +624,7 @@ function CommentsPreview({
         className="tap-scale flex h-11 w-full shrink-0 flex-col items-center justify-center gap-0.5 rounded-2xl bg-surface-raised px-3 py-1.5 text-center"
       >
         <p className="text-[11px] font-semibold text-text-secondary">Comments are locked</p>
-        <p className="text-[10px] text-text-secondary/70">The creator turned off comments</p>
+        <p className="text-[11px] text-text-secondary/70">The creator turned off comments</p>
       </button>
     );
   }
@@ -640,7 +640,7 @@ function CommentsPreview({
             <span className="font-semibold">{topComment.author.username}</span>{" "}
             <span className="text-text-secondary">{topComment.body}</span>
           </p>
-          {localCount > 1 && <span className="shrink-0 text-[10px] font-semibold text-accent">See all {localCount}</span>}
+          {localCount > 1 && <span className="shrink-0 text-[11px] font-semibold text-accent">See all {localCount}</span>}
         </button>
       ) : (
         <p className="text-xs text-text-secondary">
@@ -684,7 +684,7 @@ function CommentsPreview({
           <SendIcon size={14} />
         </button>
       </div>
-      {error && <p role="alert" className="mt-1 text-[10px] text-red-300">{error}</p>}
+      {error && <p role="alert" className="mt-1 text-[11px] text-red-300">{error}</p>}
     </div>
   );
 }

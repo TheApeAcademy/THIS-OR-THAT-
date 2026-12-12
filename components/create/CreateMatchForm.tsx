@@ -13,7 +13,7 @@ import { track } from "@/lib/analytics";
 // Upcoming game -> a prediction that locks at kickoff and settles itself.
 // Finished game -> Goal of the match, a face-off of goal clips.
 
-const kicker = "font-mono text-[10.5px] font-medium uppercase tracking-[0.12em]";
+const kicker = "font-mono text-[11px] font-medium uppercase tracking-[0.12em]";
 
 function when(iso: string) {
   return new Date(iso).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });

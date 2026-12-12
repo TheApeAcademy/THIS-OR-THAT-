@@ -44,7 +44,7 @@ export function CallCard({
         aria-label="Make your call"
         className="w-full rounded-[22px] border border-border bg-surface/95 p-4 shadow-2xl backdrop-blur-xl"
       >
-        <p className="font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] text-accent">
+        <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-accent">
           Your call · optional
         </p>
         <h3 className="mt-1.5 text-[19px] font-semibold leading-tight text-text-primary">

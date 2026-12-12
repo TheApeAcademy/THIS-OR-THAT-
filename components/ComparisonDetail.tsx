@@ -187,7 +187,7 @@ export function ComparisonDetail({
       )}
 
       {photoCredits.length > 0 && (
-        <p className="font-mono text-[10px] leading-snug text-text-muted">Photos · {photoCredits.join(" · ")}</p>
+        <p className="font-mono text-[11px] leading-snug text-text-muted">Photos · {photoCredits.join(" · ")}</p>
       )}
 
       {angles.length > 0 && (

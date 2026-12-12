@@ -203,7 +203,7 @@ function RevealBody({ r, onShare, onClose, more }: { r: RevealData; onShare: () 
               <div className="relative flex h-full items-center justify-between px-4">
                 <span className="flex min-w-0 items-center gap-2 truncate text-[15px] font-semibold">
                   {o.label}
-                  {mine && <span className="rounded-full bg-white/15 px-2 py-0.5 font-mono text-[10px] tracking-[0.1em]">YOUR PICK</span>}
+                  {mine && <span className="rounded-full bg-white/15 px-2 py-0.5 font-mono text-[11px] tracking-[0.1em]">YOUR PICK</span>}
                 </span>
                 <span className="font-mono text-[15px] font-medium">{o.pct}%</span>
               </div>
@@ -248,7 +248,7 @@ function Stats({ r, winnerPct }: { r: RevealData; winnerPct: number }) {
   } else if (r.kind === "minority" && r.underdogPct != null) {
     return (
       <div className="mt-5 rounded-[18px] border border-white/10 bg-[#141418] p-4">
-        <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#9a9aa6]">Contrarian</p>
+        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#9a9aa6]">Contrarian</p>
         <p className="mt-1.5 text-[15px] leading-snug">
           You go against the crowd on <b className="font-semibold">{r.underdogPct}%</b> of debates. Your taste is your own.
         </p>
@@ -267,7 +267,7 @@ function Stats({ r, winnerPct }: { r: RevealData; winnerPct: number }) {
     <div className="mt-5 grid gap-2" style={{ gridTemplateColumns: `repeat(${tiles.length}, minmax(0, 1fr))` }}>
       {tiles.map((t) => (
         <div key={t.k} className="rounded-[16px] border border-white/10 bg-[#141418] px-3 py-3">
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#9a9aa6]">{t.k}</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#9a9aa6]">{t.k}</p>
           <p className="mt-1 text-[22px] font-semibold">{t.v}</p>
         </div>
       ))}
