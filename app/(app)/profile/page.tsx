@@ -53,7 +53,7 @@ export default async function ProfilePage() {
       .order("created_at", { ascending: false })
       .limit(8)
       .returns<VoteWithComparison[]>(),
-    supabase.from("cards").select("ai_summary, theme").eq("user_id", user.id).maybeSingle(),
+    supabase.from("cards").select("ai_summary, theme, share_slug").eq("user_id", user.id).maybeSingle(),
     supabase.from("profile_answers").select("question_key, answer").eq("user_id", user.id),
     supabase
       .from("notifications")
@@ -174,8 +174,22 @@ export default async function ProfilePage() {
     .order("opens_at", { ascending: true })
     .limit(20);
 
+  const dnaCard = (
+    <DnaCard
+      username={profile?.username ?? "?"}
+      photoUrl={profile?.profile_photo_url ?? profile?.avatar_url ?? null}
+      totalVotes={totalVotes ?? 0}
+      archetype={archetype}
+      rows={rows}
+      minorityPct={minorityPct}
+    />
+  );
+
+  // S2-Profile (Claude Design): on desktop the profile is the main column and
+  // a sticky side panel holds the DNA and a live preview of your card.
   return (
-    <div className="mx-auto max-w-md space-y-5 px-4 pb-6">
+    <div className="mx-auto max-w-md px-4 pb-6 lg:grid lg:max-w-[1080px] lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8">
+    <div className="min-w-0 space-y-5">
       <div className="flex items-center justify-between pt-3">
         <p className="text-[17px] font-semibold text-text-primary">{profile?.username}</p>
         <div className="flex items-center gap-1">
@@ -194,14 +208,7 @@ export default async function ProfilePage() {
         </div>
       </div>
 
-      <DnaCard
-        username={profile?.username ?? "?"}
-        photoUrl={profile?.profile_photo_url ?? profile?.avatar_url ?? null}
-        totalVotes={totalVotes ?? 0}
-        archetype={archetype}
-        rows={rows}
-        minorityPct={minorityPct}
-      />
+      <div className="lg:hidden">{dnaCard}</div>
 
       <ProfileHero
         username={profile?.username ?? "?"}
@@ -282,11 +289,31 @@ export default async function ProfilePage() {
       />
 
       {rows.length > 0 && (
-        <div>
+        <div className="lg:hidden">
           <p className="section-label mb-3">Preference DNA</p>
           <DnaBreakdown rows={rows} />
         </div>
       )}
+    </div>
+    <aside className="hidden space-y-4 pt-3 lg:sticky lg:top-4 lg:block">
+      {dnaCard}
+      {rows.length > 0 && (
+        <div className="rounded-[20px] border border-border bg-surface p-4">
+          <p className="section-label mb-3">Preference DNA</p>
+          <DnaBreakdown rows={rows} />
+        </div>
+      )}
+      {card?.share_slug && (
+        <Link href="/card" className="block rounded-[20px] border border-border bg-surface p-4 transition-colors hover:border-border-strong">
+          <span className="mb-3 flex items-baseline justify-between">
+            <span className="text-[17px] font-semibold text-text-primary">Your card</span>
+            <span className="text-[13px] font-semibold text-accent">Share card</span>
+          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/card/${card.share_slug}/image/post`} alt="Your card" className="w-full rounded-[14px]" loading="lazy" />
+        </Link>
+      )}
+    </aside>
     </div>
   );
 }
