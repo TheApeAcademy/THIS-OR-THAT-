@@ -19,9 +19,9 @@ const CARD_FIELDS =
   "id, prompt, view_count, expires_at, is_sponsored, sponsor_label, category:categories(label), comparison_hashtags(hashtags(tag)), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, vote_count, statement)";
 
 const STEPS = [
-  { n: "01", kicker: "Vote", title: "Pick a side", body: "Two options, one tap. See the live split the moment you vote." },
-  { n: "02", kicker: "Learn", title: "Get your DNA", body: "Your votes add up to a profile of your real tastes, and an archetype that fits." },
-  { n: "03", kicker: "Compare", title: "Find your people", body: "Share your card or compare with a friend to see where you match." },
+  { n: "01", kicker: "Vote", title: "Pick a side", body: "Two options, one tap. No essays, no overthinking." },
+  { n: "02", kicker: "Learn", title: "See the split", body: "Results stay hidden until you vote, then the crowd shows up." },
+  { n: "03", kicker: "Compare", title: "Get your DNA", body: "Every vote shapes a card of what you actually choose." },
 ];
 
 // The signed-out front door. Signed-in visitors go straight to their feed.
@@ -122,15 +122,12 @@ export default async function RootPage() {
               <PollTitle text={heroView.title} size={20} />
               <span className={`${kicker} shrink-0 text-text-muted`}>{heroView.meta}</span>
             </div>
-            <div className="flex h-[300px] gap-1.5 md:h-[380px]">
+            <div className="relative grid h-[300px] grid-cols-2 overflow-hidden rounded-[24px] md:h-[380px]">
               {heroView.sides.map((o, i) => (
                 <div
                   key={o.id}
-                  style={{ flex: Math.max(0.42, o.pct / 50) }}
                   className={`relative flex min-w-0 flex-col justify-between overflow-hidden p-4 ${
-                    i === 0
-                      ? "rounded-[28px_8px_8px_28px] bg-this text-this-contrast"
-                      : "items-end rounded-[8px_28px_28px_8px] bg-accent-fill text-right text-white"
+                    i === 0 ? "bg-this text-this-contrast" : "items-end bg-accent-fill text-right text-white"
                   }`}
                 >
                   <span className={`${kicker} opacity-50`}>{i === 0 ? "This" : "That"}</span>
@@ -143,64 +140,11 @@ export default async function RootPage() {
                   </span>
                 </div>
               ))}
-            </div>
-          </Link>
-        </section>
-
-        <section className="grid gap-0 border-t border-border md:grid-cols-3 md:gap-8">
-          {STEPS.map((s) => (
-            <div key={s.n} className="border-b border-border py-6 md:border-b-0 md:py-10">
-              <p className={`${kicker} text-accent`}>
-                {s.n} · {s.kicker}
-              </p>
-              <p className="mt-2 text-[20px] font-semibold tracking-[-0.02em] text-text-primary">{s.title}</p>
-              <p className="mt-1.5 max-w-xs text-[14px] leading-relaxed text-text-secondary">{s.body}</p>
-            </div>
-          ))}
-        </section>
-
-        <section className="grid items-center gap-10 py-14 md:grid-cols-2 md:py-20">
-          <div className="mx-auto w-full max-w-[340px] rounded-[24px] bg-[#f4f4f6] p-6 text-[#0b0b0d] shadow-[0_30px_80px_-20px_rgba(47,123,255,0.45)]">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#8a8a94]">Preference DNA · Sample</span>
-              <span className="flex" aria-hidden>
-                <span className="h-4 w-2 rounded-l-full bg-[#0b0b0d]" />
-                <span className="ml-0.5 h-4 w-2 rounded-r-full bg-[#2f7bff]" />
+              <span className="absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-background font-serif text-[20px] italic text-text-primary">
+                or
               </span>
             </div>
-            <p className="mt-6 text-[32px] font-semibold leading-[0.95] tracking-[-0.035em]">
-              The Night
-              <br />
-              <span className="font-serif font-normal italic">Romantic</span>
-            </p>
-            <p className="mt-3 text-[12px] leading-relaxed text-[#5b5b66]">
-              Picks the late flight, the handwritten note, and the second dessert. Sides with the minority 41% of the time.
-            </p>
-            <div className="mt-5 flex gap-1">
-              <span className="h-1 flex-[34] rounded-full bg-[#0b0b0d]" />
-              <span className="h-1 flex-[27] rounded-full bg-[#2f7bff]" />
-              <span className="h-1 flex-[21] rounded-full bg-[#8a8a94]" />
-              <span className="h-1 flex-[18] rounded-full bg-[#d6d6dc]" />
-            </div>
-            <div className="mt-2 flex justify-between font-mono text-[11px] uppercase tracking-[0.08em] text-[#8a8a94]">
-              <span>Food</span>
-              <span>Lifestyle</span>
-              <span>Tech</span>
-              <span>Travel</span>
-            </div>
-          </div>
-          <div>
-            <p className={`${kicker} text-text-muted`}>Your card</p>
-            <h2 className="mt-3 text-[36px] font-semibold leading-[1] tracking-[-0.04em] text-text-primary md:text-[48px]">
-              Share who you are,
-              <br />
-              <span className="font-serif font-normal italic text-accent">without saying a word.</span>
-            </h2>
-            <p className="mt-4 max-w-md text-[15px] leading-relaxed text-text-secondary">
-              Your card updates as you vote. Post it, or send a friend a compare link to see where you agree and where you never
-              will.
-            </p>
-          </div>
+          </Link>
         </section>
 
         {live.length > 0 && (
@@ -218,6 +162,68 @@ export default async function RootPage() {
             </div>
           </section>
         )}
+
+        <section className="mb-14 grid items-center gap-10 rounded-[28px] border border-border bg-surface px-6 py-10 md:grid-cols-2 md:px-14 md:py-14">
+          <div>
+            <p className={`${kicker} text-accent`}>Your card</p>
+            <h2 className="mt-3 text-[34px] font-semibold leading-[1] tracking-[-0.04em] text-text-primary md:text-[44px]">
+              Share who you are,
+              <br />
+              <span className="font-serif font-normal italic text-accent">without saying a word.</span>
+            </h2>
+            <p className="mt-4 max-w-md text-[15px] leading-relaxed text-text-secondary">
+              Your card updates as you vote. Post it to your story, or send a compare link to see where you and a friend clash.
+            </p>
+            <Link href="/signup" className={`${primary} mt-6`}>
+              Make my card
+            </Link>
+          </div>
+          <div className="mx-auto w-full max-w-[320px] rounded-[22px] border border-border-strong bg-background p-4 shadow-[0_40px_90px_-30px_color-mix(in_oklab,var(--accent)_60%,transparent)]">
+            <div className="flex items-center justify-between">
+              <span className="text-[13px] font-semibold text-text-primary">
+                this <span className="font-serif font-normal italic text-accent">or</span> that
+              </span>
+              <span className={`${kicker} text-text-muted`}>Preference DNA · Sample</span>
+            </div>
+            <div className="relative mt-3 grid h-[190px] grid-cols-2 overflow-hidden rounded-[16px]">
+              <div className="bg-this p-3 text-this-contrast">
+                <span className={`${kicker} opacity-60`}>This</span>
+                <p className="mt-1 font-display text-[28px] font-extrabold leading-none tracking-[-0.04em]">
+                  23<span className="text-[14px]">%</span>
+                </p>
+                <p className="mt-1 text-[12px] font-semibold">Movies</p>
+              </div>
+              <div className="bg-accent-fill p-3 text-right text-white">
+                <span className={`${kicker} opacity-80`}>That</span>
+                <p className="mt-1 font-display text-[28px] font-extrabold leading-none tracking-[-0.04em]">
+                  14<span className="text-[14px]">%</span>
+                </p>
+                <p className="mt-1 text-[12px] font-semibold">Cars</p>
+              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/landing/sample-avatar.svg" alt="" className="absolute bottom-1 left-1/2 h-[178px] w-auto -translate-x-1/2" />
+            </div>
+            <p className="mt-4 font-display text-[30px] font-extrabold leading-none tracking-[-0.04em] text-text-primary">Bankz</p>
+            <p className="mt-1 font-serif text-[18px] italic text-accent">The Credits Watcher</p>
+            <div className="mt-3 flex gap-1">
+              <span className="h-1 flex-[23] rounded-full bg-accent" />
+              <span className="h-1 flex-[14] rounded-full bg-text-primary" />
+              <span className="h-1 flex-[12] rounded-full bg-chart-3" />
+              <span className="h-1 flex-[51] rounded-full bg-surface-2" />
+            </div>
+            <p className={`${kicker} mt-3 text-text-muted`}>75 votes · 18/24 trivia · 2-day streak</p>
+          </div>
+        </section>
+
+        <section className="grid gap-8 pb-6 md:grid-cols-3">
+          {STEPS.map((s) => (
+            <div key={s.n}>
+              <p className="font-display text-[40px] font-extrabold leading-none tracking-[-0.04em] text-accent">{s.n}</p>
+              <p className="mt-3 text-[20px] font-semibold tracking-[-0.02em] text-text-primary">{s.title}</p>
+              <p className="mt-1.5 max-w-xs text-[14px] leading-relaxed text-text-secondary">{s.body}</p>
+            </div>
+          ))}
+        </section>
 
         <section className="border-t border-border py-16 text-center md:py-24">
           <p className="text-[48px] font-semibold leading-none tracking-[-0.045em] text-text-primary md:text-[72px]">
