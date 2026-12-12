@@ -1,6 +1,4 @@
 import { ScheduledBanner } from "@/components/ScheduledBanner";
-import { DesktopColumns } from "@/components/desktop/DesktopColumns";
-import { RightRail } from "@/components/desktop/RightRail";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { toComparisonCardData, type RawComparisonWithOptions } from "@/lib/comparisons";
@@ -174,7 +172,7 @@ export default async function ComparisonPage({ params }: { params: Promise<{ id:
   }
 
   return (
-    <DesktopColumns rail={<RightRail />}>
+    <div className="lg:mx-auto lg:w-full lg:max-w-[1160px] lg:px-4">
       {comparison.status === "scheduled" && comparison.opens_at && comparison.creator_id === user.id && (
         <ScheduledBanner
           comparisonId={id}
@@ -219,6 +217,6 @@ export default async function ComparisonPage({ params }: { params: Promise<{ id:
           .filter((o) => o.image_credit && o.image_url)
           .map((o) => `${o.label}: ${o.image_credit}`)}
       />
-    </DesktopColumns>
+    </div>
   );
 }

@@ -157,6 +157,9 @@ export function ComparisonDetail({
           </svg>
         </button>
       </div>
+      {/* S1-Poll (Claude Design): on desktop the poll sits left and the takes right. */}
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-8">
+      <div className="min-w-0 space-y-4">
       {(verified || trending || angle) && (
         <div className="flex flex-wrap gap-1.5">
           {verified && <VerifiedDebateBadge since={verifiedSince} />}
@@ -270,6 +273,14 @@ export function ComparisonDetail({
       {cardData.votedOptionId && globalPulse.length > 0 && (
         <GlobalPulse rows={globalPulse} options={cardData.options.map((o) => ({ id: o.id, label: o.label }))} />
       )}
+      </div>
+      <div className="mt-4 min-w-0 space-y-4 lg:sticky lg:top-16 lg:mt-0">
+      {!cardData.votedOptionId && !isRankedChoice && (
+        <div className="hidden rounded-[20px] border border-dashed border-border-strong p-8 text-center lg:block">
+          <p className="text-[17px] font-semibold text-text-primary">Takes unlock when you vote</p>
+          <p className="mt-1.5 text-[14px] text-text-secondary">Pick a side to read what both camps are saying.</p>
+        </div>
+      )}
       {cardData.votedOptionId && sides && (
         <SideSplitComments
           comparisonId={comparisonId}
@@ -282,6 +293,8 @@ export function ComparisonDetail({
       )}
       <div className="flex items-center justify-center gap-6 pt-2">
         <ReportButton targetType="comparison" targetId={comparisonId} />
+      </div>
+      </div>
       </div>
       <ShareSheet
         open={shareOpen}
