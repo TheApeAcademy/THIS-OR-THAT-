@@ -98,7 +98,7 @@ export default async function SettingsPage() {
               initialSocialLinks={(profile?.social_links as SocialLinks) ?? {}}
               initialBirthdate={profile?.birthdate ?? ""}
               initialTheme={card?.theme ?? "blue"}
-              initialStyle={card?.style ?? "trading"}
+              initialStyle={card?.style ?? "split"}
               versions={cardVersions}
               isPro={isProActive(profile)}
               userId={user.id}

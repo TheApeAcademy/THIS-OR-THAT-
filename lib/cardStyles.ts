@@ -1,9 +1,10 @@
 // Card v2: the three looks a user can pick for their card, plus the helpers
 // the shared CardFace needs (color mixing, name sizing, the passport line).
 
-export type CardStyle = "trading" | "passport" | "poster";
+export type CardStyle = "split" | "trading" | "passport" | "poster";
 
 export const CARD_STYLES: { key: CardStyle; label: string; short: string; hint: string }[] = [
+  { key: "split", label: "This or That", short: "Split", hint: "Your top two tastes, side by side" },
   { key: "trading", label: "Trading card", short: "Trading", hint: "Big photo, flips to your full DNA" },
   { key: "passport", label: "Taste passport", short: "Passport", hint: "Landscape ID with your stats" },
   { key: "poster", label: "Wrapped poster", short: "Poster", hint: "Your top taste, huge" },
@@ -11,13 +12,14 @@ export const CARD_STYLES: { key: CardStyle; label: string; short: string; hint: 
 
 /** Design size of each look, in px. Everything inside scales from these. */
 export const CARD_BASE: Record<CardStyle, { w: number; h: number }> = {
+  split: { w: 360, h: 540 },
   trading: { w: 360, h: 540 },
   passport: { w: 520, h: 329 },
   poster: { w: 360, h: 540 },
 };
 
 export function cardStyleOf(v: string | null | undefined): CardStyle {
-  return v === "passport" || v === "poster" ? v : "trading";
+  return v === "passport" || v === "poster" || v === "trading" ? v : "split";
 }
 
 export interface CardFaceRow {

@@ -169,7 +169,7 @@ export function CardPage(p: CardPageProps) {
           {p.isOwner && (
             <div className="mx-auto mt-5 max-w-[360px] rounded-[20px] border border-border bg-surface p-4">
               <p className="label-mono text-text-muted">Look</p>
-              <div className="mt-2 grid grid-cols-3 gap-1 rounded-full bg-surface-2 p-1">
+              <div className="mt-2 grid grid-cols-4 gap-1 rounded-full bg-surface-2 p-1">
                 {CARD_STYLES.map((s) => (
                   <button
                     key={s.key}

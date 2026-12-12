@@ -29,6 +29,7 @@ const INK = "#0b0b0d";
 export function CardFace(props: CardFaceProps) {
   if (props.style === "passport") return <Passport {...props} />;
   if (props.style === "poster") return <Poster {...props} />;
+  if (props.style === "split") return <Split {...props} />;
   return props.back ? <TradingBack {...props} /> : <TradingFront {...props} />;
 }
 
@@ -331,6 +332,95 @@ function Poster({ data, palette, u, fonts }: CardFaceProps) {
             <span style={{ fontFamily: fonts.mono, fontSize: u(9.5), letterSpacing: u(1), opacity: 0.75 }}>{b}</span>
           </div>
         ))}
+      </div>
+    </div>
+  );
+}
+
+// "This or That" split card from the redesign: the two strongest tastes face
+// off either side of you, then name, archetype and a stacked DNA bar.
+function Split({ data, palette, u, fonts }: CardFaceProps) {
+  const W = CARD_BASE.split.w;
+  const H = CARD_BASE.split.h;
+  const rows = data.showDna ? data.rows : [];
+  const a = rows[0];
+  const b = rows[1];
+  const colors = [palette.swatch, "#ffffff", mix(palette.swatch, "#ffffff", 0.45), "#8e8e98"];
+  const legend = rows.slice(0, 4);
+  const total = Math.max(100, legend.reduce((n, r) => n + r.pct, 0));
+  const stats: [string, string][] = [[String(data.votes), data.votes === 1 ? "VOTE" : "VOTES"]];
+  if (data.trivia && data.trivia.total > 0) stats.push([`${data.trivia.correct}/${data.trivia.total}`, "TRIVIA"]);
+  if (data.streak > 0) stats.push([String(data.streak), "-DAY STREAK"]);
+  const side = (r: typeof a, label: string, right: boolean) => (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: right ? "flex-end" : "flex-start", color: right ? "#fff" : INK }}>
+      <span style={{ fontFamily: fonts.mono, fontSize: u(10.5), letterSpacing: u(1.5), opacity: 0.7 }}>{label}</span>
+      {r ? (
+        <div style={{ display: "flex", alignItems: "baseline", marginTop: u(6) }}>
+          <span style={{ fontSize: u(34), fontWeight: 800, letterSpacing: u(-1.6), lineHeight: 1 }}>{Math.round(r.pct)}</span>
+          <span style={{ fontSize: u(17), fontWeight: 800 }}>%</span>
+        </div>
+      ) : (
+        <span style={{ fontSize: u(30), fontWeight: 800, marginTop: u(6), lineHeight: 1 }}>?</span>
+      )}
+      <span style={{ fontSize: u(13.5), fontWeight: 600, marginTop: u(4) }}>{r ? clip(r.label, 14) : "Vote more"}</span>
+    </div>
+  );
+  return (
+    <div
+      style={{
+        width: u(W), height: u(H), borderRadius: u(26), padding: px(u, 20), display: "flex", flexDirection: "column", color: "#fff",
+        backgroundColor: INK,
+        backgroundImage: `radial-gradient(circle at 50% 100%, ${rgba(palette.swatch, 0.28)}, ${rgba(palette.swatch, 0)} 60%)`,
+        boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.08)", fontFamily: fonts.sans, overflow: "hidden",
+      }}
+    >
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: u(4), fontSize: u(14), fontWeight: 700 }}>
+          <span>this</span>
+          <span style={{ fontFamily: fonts.serif, fontStyle: "italic", fontWeight: 400, color: palette.accent }}>or</span>
+          <span>that</span>
+        </div>
+        <span style={{ fontFamily: fonts.mono, fontSize: u(9.5), letterSpacing: u(1.2), opacity: 0.55 }}>{`PREFERENCE DNA · Nº ${data.serial}`}</span>
+      </div>
+      <div style={{ display: "flex", position: "relative", marginTop: u(14), height: u(262), borderRadius: u(18), overflow: "hidden" }}>
+        <div style={{ display: "flex", width: "50%", height: "100%", padding: px(u, 14), background: "#f4f4f5" }}>{side(a, "THIS", false)}</div>
+        <div style={{ display: "flex", width: "50%", height: "100%", padding: px(u, 14), justifyContent: "flex-end", background: palette.swatch }}>{side(b, "THAT", true)}</div>
+        <div style={{ position: "absolute", left: u(159), top: 0, width: u(2), height: u(262), background: INK, display: "flex" }} />
+        <div style={{ position: "absolute", left: u(104), bottom: u(14), display: "flex" }}>
+          <Photo src={data.photo} name={data.name} u={u} w={112} h={140} radius={56} fonts={fonts} bg={`linear-gradient(160deg, ${mix(palette.swatch, INK, 0.3)}, ${INK})`} />
+        </div>
+      </div>
+      <span style={{ marginTop: u(18), fontSize: u(nameSize(data.name, 40, 24, 9)), fontWeight: 800, letterSpacing: u(-1.4), lineHeight: 1.02, wordBreak: "break-word" }}>{data.name}</span>
+      {data.archetype && (
+        <span style={{ marginTop: u(4), fontFamily: fonts.serif, fontStyle: "italic", fontSize: u(21), color: mix(palette.swatch, "#ffffff", 0.35) }}>{data.archetype}</span>
+      )}
+      {legend.length > 0 && (
+        <div style={{ display: "flex", flexDirection: "column", marginTop: u(14) }}>
+          <div style={{ display: "flex", gap: u(3), height: u(6), borderRadius: u(3), background: "rgba(255,255,255,0.1)", overflow: "hidden" }}>
+            {legend.map((r, i) => (
+              <div key={r.slug} style={{ display: "flex", width: `${(r.pct / total) * 100}%`, height: u(6), borderRadius: u(3), background: colors[i] }} />
+            ))}
+          </div>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: u(10), marginTop: u(8), fontFamily: fonts.mono, fontSize: u(9.5), opacity: 0.75 }}>
+            {legend.map((r, i) => (
+              <div key={r.slug} style={{ display: "flex", alignItems: "center", gap: u(4) }}>
+                <div style={{ display: "flex", width: u(7), height: u(7), borderRadius: u(2), background: colors[i] }} />
+                <span>{`${clip(r.label, 10)} ${Math.round(r.pct)}%`}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      <div style={{ marginTop: "auto", paddingTop: u(12), borderTop: "1px solid rgba(255,255,255,0.1)", display: "flex", alignItems: "center", justifyContent: "space-between", fontFamily: fonts.mono, fontSize: u(9.5), letterSpacing: u(0.6) }}>
+        <div style={{ display: "flex", gap: u(8) }}>
+          {stats.map(([n, l]) => (
+            <div key={l} style={{ display: "flex" }}>
+              <span style={{ fontWeight: 700 }}>{n}</span>
+              <span style={{ opacity: 0.55, marginLeft: l.startsWith("-") ? 0 : u(4) }}>{l}</span>
+            </div>
+          ))}
+        </div>
+        <span style={{ color: mix(palette.swatch, "#ffffff", 0.3) }}>{`@${data.username.toUpperCase()}`}</span>
       </div>
     </div>
   );

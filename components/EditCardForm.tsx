@@ -21,7 +21,7 @@ export function EditCardForm({
   initialSocialLinks,
   initialBirthdate,
   initialTheme = "blue",
-  initialStyle = "trading",
+  initialStyle = "split",
   versions = [],
   isPro = false,
   userId,
