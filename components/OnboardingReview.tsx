@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { OnboardingRail, RailOffset } from "@/components/onboarding/OnboardingRail";
 import { createClient } from "@/lib/supabase/client";
 import { CardRevealCard } from "@/components/CardRevealCard";
 
@@ -80,12 +81,14 @@ export function OnboardingReview({
   };
 
   return (
+    <RailOffset>
+    <OnboardingRail step={step ?? 0} />
     <div
       className="mx-auto flex h-[100dvh] max-w-md flex-col items-center gap-6 px-6"
       style={{ paddingTop: "calc(var(--safe-top) + 20px)", paddingBottom: "calc(var(--safe-bottom) + 24px)" }}
     >
       {steps ? (
-        <div className="flex w-full gap-1.5">
+        <div className="flex w-full gap-1.5 lg:hidden">
           {Array.from({ length: steps }, (_, i) => (
             <span key={i} className={`h-[3px] flex-1 rounded-full ${i <= (step ?? 0) ? "bg-text-primary" : "bg-surface-2"}`} />
           ))}
@@ -125,5 +128,6 @@ export function OnboardingReview({
         </div>
       )}
     </div>
+    </RailOffset>
   );
 }

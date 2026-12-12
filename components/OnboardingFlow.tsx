@@ -16,6 +16,7 @@ import { OnboardingReview } from "@/components/OnboardingReview";
 import { AgeGate } from "@/components/AgeGate";
 import { NotifyStep } from "@/components/onboarding/NotifyStep";
 import { getPushState } from "@/lib/push";
+import { OnboardingRail, OnboardingStepsProvider, RailOffset } from "@/components/onboarding/OnboardingRail";
 
 // Age → interests → a short swipe deck → card reveal → feed. Bio, avatar and
 // the "about you" questions moved to the profile, so nobody waits at the door.
@@ -56,6 +57,10 @@ export function OnboardingFlow({
     "review",
   ];
   const stepOf = (p: Phase) => Math.max(0, order.indexOf(p));
+  const LABELS: Record<Phase, string> = { age: "Birthday", categories: "Your topics", voting: "Quick picks", notify: "Notifications", review: "Your card" };
+  return <OnboardingStepsProvider value={order.map((p) => LABELS[p])}>{renderPhase()}</OnboardingStepsProvider>;
+
+  function renderPhase() {
 
   const startDeck = (categoryIds: string[]) => {
     setDeckError(null);
@@ -165,11 +170,13 @@ export function OnboardingFlow({
   const currentOptionB = current.comparison_options.find((o) => o.side === "b");
 
   return (
+    <RailOffset>
+    <OnboardingRail step={stepOf("voting")} />
     <div
-      className="mx-auto flex h-[100dvh] max-w-md flex-col gap-5 px-6"
+      className="mx-auto flex h-[100dvh] max-w-md flex-col gap-5 px-6 lg:max-w-lg"
       style={{ paddingTop: "calc(var(--safe-top) + 20px)", paddingBottom: "calc(var(--safe-bottom) + 24px)" }}
     >
-      <div className="flex gap-1.5">
+      <div className="flex gap-1.5 lg:hidden">
         {order.map((p, i) => (
           <span
             key={p}
@@ -199,5 +206,7 @@ export function OnboardingFlow({
         </p>
       )}
     </div>
+    </RailOffset>
   );
+  }
 }
