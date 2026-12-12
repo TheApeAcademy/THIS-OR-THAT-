@@ -4,20 +4,48 @@ import { RightRailView, compact } from "@/components/desktop/RightRailView";
 
 // Desktop v2 (design, section 01): the right rail beside the feed from 1280px.
 // Search, your week, trending, a live bracket and people to follow.
+function isoDaysAgo(days: number) {
+  return new Date(Date.now() - days * 864e5).toISOString();
+}
+
 export async function RightRail() {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const [{ data: me }, { data: trendIds }, { data: bracket }, { data: following }] = await Promise.all([
+  const weekAgo = isoDaysAgo(7);
+  const [{ data: me }, { data: trendIds }, { data: bracket }, { data: following }, { data: dnaRow }, { data: cats }, { data: ending }, weekVotes, { data: rankRows }] = await Promise.all([
     user
       ? supabase.from("profiles").select("current_streak, predict_points").eq("id", user.id).maybeSingle()
       : Promise.resolve({ data: null }),
     supabase.rpc("get_trending_comparisons", { p_limit: 4 }),
     supabase.from("brackets").select("id, title, size").eq("status", "live").order("created_at", { ascending: false }).limit(1).maybeSingle(),
     user ? supabase.from("follows").select("followee_id").eq("follower_id", user.id).limit(500) : Promise.resolve({ data: [] }),
+    user ? supabase.from("preference_dna").select("breakdown").eq("user_id", user.id).maybeSingle() : Promise.resolve({ data: null }),
+    supabase.from("categories").select("slug, label"),
+    supabase
+      .from("comparisons")
+      .select("id, prompt, expires_at, comparison_options(image_url, side)")
+      .eq("status", "active")
+      .gt("expires_at", new Date().toISOString())
+      .order("expires_at", { ascending: true })
+      .limit(3),
+    user
+      ? supabase.from("votes").select("comparison_id", { count: "exact", head: true }).eq("user_id", user.id).gte("created_at", weekAgo).then((r) => r.count ?? 0)
+      : Promise.resolve(0),
+    user ? supabase.rpc("get_user_rank", { p_user_id: user.id }) : Promise.resolve({ data: null }),
   ]);
+
+  // S1-Feed rail (Claude Design): Your DNA, Ending soon, This week.
+  const catLabel = new Map((cats ?? []).map((c) => [c.slug, c.label]));
+  const breakdown = ((dnaRow?.breakdown ?? {}) as Record<string, { pct: number; votes: number }>);
+  const dna = Object.entries(breakdown)
+    .map(([slug, v]) => ({ label: catLabel.get(slug) ?? slug, pct: Math.round(v.pct) }))
+    .filter((r) => r.pct > 0)
+    .sort((a, b) => b.pct - a.pct)
+    .slice(0, 3);
+  const triviaRank = (rankRows as { rank_position: number }[] | null)?.[0]?.rank_position ?? null;
 
   const ids = (trendIds ?? []).map((r) => r.comparison_id);
   const followed = new Set((following ?? []).map((f) => f.followee_id));
@@ -88,6 +116,16 @@ export async function RightRail() {
             }
           : null
       }
+      dna={dna}
+      ending={(ending ?? [])
+        .filter((c) => c.prompt && c.expires_at)
+        .map((c) => ({
+          id: c.id,
+          prompt: c.prompt ?? "",
+          left: (formatTimeLeft(c.expires_at!) ?? "").replace(/ left$/, ""),
+          image: [...(c.comparison_options ?? [])].sort((a, b) => a.side.localeCompare(b.side)).find((o) => o.image_url)?.image_url ?? null,
+        }))}
+      week={user ? { votes: weekVotes, streak: me?.current_streak ?? 0, trivia: triviaRank ? Number(triviaRank) : null } : null}
       people={suggestions.map((p) => ({ id: p.id, username: p.username, avatarUrl: p.profile_photo_url ?? p.avatar_url, line: p.bio || `${compact(p.follower_count)} followers` }))}
     />
   );

@@ -27,9 +27,14 @@ export interface RightRailProps {
   trend: { id: string; prompt: string; heat: number; votes: number }[];
   bracket: { id: string; matchId: string; revealed: boolean; line: string; sides: { seed: number | null; label: string; votes: number }[] } | null;
   people: { id: string; username: string; avatarUrl: string | null; line: string }[];
+  dna: { label: string; pct: number }[];
+  ending: { id: string; prompt: string; left: string; image: string | null }[];
+  week: { votes: number; streak: number; trivia: number | null } | null;
 }
 
-export function RightRailView({ signedIn, viewerId, stats, trend, bracket, people }: RightRailProps) {
+const DNA_BAR = ["bg-accent", "bg-text-primary", "bg-chart-3"];
+
+export function RightRailView({ signedIn, viewerId, trend, bracket, people, dna, ending, week }: RightRailProps) {
   const total = bracket?.revealed ? bracket.sides.reduce((s, o) => s + o.votes, 0) : 0;
   return (
     <div className="flex flex-col gap-3 py-4">
@@ -44,25 +49,62 @@ export function RightRailView({ signedIn, viewerId, stats, trend, bracket, peopl
         Search debates, people, tags
       </Link>
 
-      {signedIn && stats && (
+      {signedIn && dna.length > 0 && (
         <section className={box}>
-          <Head title="Your week" href="/predictions" link="Predictions ›" />
+          <Head title="Your DNA" href="/profile" link="Full card" />
+          {dna.map((r, i) => (
+            <div key={r.label} className="py-1.5">
+              <div className="flex justify-between text-[14px] text-text-primary">
+                <span>{r.label}</span>
+                <span className="font-mono text-[13px] text-text-secondary">{r.pct}%</span>
+              </div>
+              <span className="mt-1.5 block h-1 rounded-full bg-surface-2">
+                <span className={`block h-1 rounded-full ${DNA_BAR[i]}`} style={{ width: `${Math.max(r.pct, 4)}%` }} />
+              </span>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {ending.length > 0 && (
+        <section className={box}>
+          <Head title="Ending soon" />
+          {ending.map((c) => (
+            <Link key={c.id} href={`/comparison/${c.id}`} className="group flex items-center gap-3 py-2">
+              {c.image ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={c.image} alt="" className="h-11 w-11 shrink-0 rounded-[10px] object-cover" />
+              ) : (
+                <span className="h-11 w-11 shrink-0 rounded-[10px] bg-accent-soft" />
+              )}
+              <span className="min-w-0">
+                <span className="block truncate text-[14px] font-semibold text-text-primary group-hover:underline">{c.prompt}</span>
+                <span className={`${kicker} block text-success-text`}>Ends in {c.left}</span>
+              </span>
+            </Link>
+          ))}
+        </section>
+      )}
+
+      {week && (
+        <section className={box}>
+          <Head title="This week" />
           <div className="flex gap-2">
             {[
-              { k: "Streak", v: String(stats.streak) },
-              { k: "Points", v: stats.points.toLocaleString() },
-              { k: "Rank", v: stats.rank ? `#${stats.rank.toLocaleString()}` : "–" },
+              { k: "Votes", v: week.votes.toLocaleString(), c: "text-text-primary" },
+              { k: "Streak", v: String(week.streak), c: "text-success-text" },
+              { k: "Trivia", v: week.trivia ? `#${week.trivia.toLocaleString()}` : "–", c: "text-accent" },
             ].map((t) => (
               <div key={t.k} className="flex-1 rounded-[14px] bg-surface-raised p-3">
-                <p className={`${kicker} text-[10px] text-text-muted`}>{t.k}</p>
-                <p className="mt-1 text-[22px] font-semibold tracking-[-0.02em] text-text-primary">{t.v}</p>
+                <p className={`text-[22px] font-semibold tracking-[-0.02em] ${t.c}`}>{t.v}</p>
+                <p className={`${kicker} mt-1 text-text-muted`}>{t.k}</p>
               </div>
             ))}
           </div>
         </section>
       )}
 
-      {trend.length > 0 && (
+      {ending.length === 0 && trend.length > 0 && (
         <section className={box}>
           <Head title="Trending now" href="/discover" link="See all" />
           {trend.map((t, i) => {
