@@ -114,7 +114,7 @@ export function DesktopRail({
                 </svg>
                 <span className={label}>{text}</span>
                 {href === "/notifications" && unreadCount > 0 && (
-                  <span className="absolute left-[30px] top-[7px] min-w-4 rounded-full bg-accent px-1 text-center font-mono text-[10px] font-semibold leading-4 text-white group-hover:static group-hover:ml-auto group-hover:min-w-5 group-hover:leading-5 group-focus-within:static group-focus-within:ml-auto">
+                  <span className="absolute left-[30px] top-[7px] min-w-4 rounded-full bg-accent-fill px-1 text-center font-mono text-[10px] font-semibold leading-4 text-white group-hover:static group-hover:ml-auto group-hover:min-w-5 group-hover:leading-5 group-focus-within:static group-focus-within:ml-auto">
                     {unreadCount > 99 ? "99+" : unreadCount}
                   </span>
                 )}
@@ -126,7 +126,7 @@ export function DesktopRail({
           href="/create"
           data-tour="tab-create"
           aria-label="New poll"
-          className="mt-4 flex h-12 shrink-0 items-center gap-2 overflow-hidden rounded-full bg-accent px-3 text-[16px] font-semibold text-white transition-opacity hover:opacity-90"
+          className="mt-4 flex h-12 shrink-0 items-center gap-2 overflow-hidden rounded-full bg-accent-fill px-3 text-[16px] font-semibold text-white transition-opacity hover:opacity-90"
         >
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden className="shrink-0">
             <path d="M12 5v14M5 12h14" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />

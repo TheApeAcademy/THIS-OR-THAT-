@@ -32,7 +32,7 @@ export default function NotFound() {
           </Link>
           <Link
             href="/explore"
-            className="tap-scale flex flex-1 flex-col items-end justify-between rounded-l-lg rounded-r-[28px] bg-accent p-5 text-right text-white"
+            className="tap-scale flex flex-1 flex-col items-end justify-between rounded-l-lg rounded-r-[28px] bg-accent-fill p-5 text-right text-white"
           >
             <span className="label-mono opacity-80">That</span>
             <span className="text-2xl font-semibold leading-tight tracking-tight">Explore trending</span>

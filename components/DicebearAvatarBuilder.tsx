@@ -269,7 +269,7 @@ export function DicebearAvatarBuilder({
             type="button"
             onClick={save}
             disabled={isPending}
-            className="h-10 rounded-full bg-accent px-5 text-[14px] font-semibold text-white disabled:opacity-60"
+            className="h-10 rounded-full bg-accent-fill px-5 text-[14px] font-semibold text-white disabled:opacity-60"
           >
             {isPending ? "Saving" : "Save"}
           </button>

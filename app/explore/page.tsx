@@ -125,7 +125,7 @@ export default async function ExplorePage({
         </p>
         <Link
           href="/signup?next=%2Fexplore"
-          className="tap-scale rounded-full bg-accent px-6 py-3 text-[14px] font-semibold text-white"
+          className="tap-scale rounded-full bg-accent-fill px-6 py-3 text-[14px] font-semibold text-white"
         >
           Create your free account
         </Link>

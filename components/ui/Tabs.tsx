@@ -25,7 +25,7 @@ export function Tabs({
           onClick={() => onChange(o.value)}
           className={clsx(
             "tap-scale flex-1 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors",
-            value === o.value ? "bg-accent text-accent-contrast" : "text-text-secondary"
+            value === o.value ? "bg-accent-fill text-accent-contrast" : "text-text-secondary"
           )}
         >
           {o.label}

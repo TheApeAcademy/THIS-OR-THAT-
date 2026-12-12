@@ -94,7 +94,7 @@ export function DuoThread({
               <span
                 className={clsx(
                   "max-w-[75%] whitespace-pre-wrap break-words rounded-[18px] px-3.5 py-2.5 text-[14px] leading-[1.4]",
-                  mine ? "bg-accent text-accent-contrast" : "bg-surface-raised text-text-primary"
+                  mine ? "bg-accent-fill text-accent-contrast" : "bg-surface-raised text-text-primary"
                 )}
               >
                 {m.body}
@@ -119,7 +119,7 @@ export function DuoThread({
             type="submit"
             aria-label="Send"
             disabled={busy || !draft.trim()}
-            className="tap-scale flex h-11 w-11 items-center justify-center rounded-full bg-accent text-accent-contrast disabled:opacity-40"
+            className="tap-scale flex h-11 w-11 items-center justify-center rounded-full bg-accent-fill text-accent-contrast disabled:opacity-40"
           >
             ↑
           </button>

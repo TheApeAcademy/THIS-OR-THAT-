@@ -118,7 +118,7 @@ export default async function ComparePage({
                 className={`flex min-w-0 flex-1 flex-col justify-between p-3.5 ${
                   i === 0
                     ? "rounded-[24px_8px_8px_24px] bg-this text-this-contrast"
-                    : "items-end rounded-[8px_24px_24px_8px] bg-accent text-right text-white"
+                    : "items-end rounded-[8px_24px_24px_8px] bg-accent-fill text-right text-white"
                 }`}
               >
                 <Avatar name={p.username} src={p.profile_photo_url ?? p.avatar_url} size={32} />
@@ -202,7 +202,7 @@ export default async function ComparePage({
           </p>
           <Link
             href="/signup?next=%2Fprofile%2Fconnections"
-            className="tap-scale shrink-0 rounded-full bg-accent px-4 py-2 text-[13px] font-semibold text-white"
+            className="tap-scale shrink-0 rounded-full bg-accent-fill px-4 py-2 text-[13px] font-semibold text-white"
           >
             Compare me
           </Link>

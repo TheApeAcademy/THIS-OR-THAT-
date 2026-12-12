@@ -140,7 +140,7 @@ export function SideSplitComments({
             onClick={() => setActiveIndex(i)}
             className={clsx(
               "tap-scale min-w-0 flex-1 truncate rounded-full px-3 py-2 text-sm font-medium transition-colors",
-              i === activeIndex ? "bg-accent text-white" : "text-text-secondary"
+              i === activeIndex ? "bg-accent-fill text-white" : "text-text-secondary"
             )}
           >
             {side.label} · {side.comments.length}
@@ -296,7 +296,7 @@ function Composer({
           onClick={submit}
           disabled={isPending || !draft.trim()}
           aria-label="Post"
-          className="tap-scale flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent text-white disabled:opacity-40"
+          className="tap-scale flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-fill text-white disabled:opacity-40"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
             <path d="M4 12 20 4l-6 16-2.5-7L4 12Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -460,7 +460,7 @@ function CommentItem({
           <span className="font-semibold text-text-primary">{displayName}</span>
           {isMine && !author && <span className="text-xs text-text-muted">(you, masked)</span>}
           {votedLabel && (
-            <span className="max-w-[140px] truncate rounded-full bg-accent px-1.5 font-mono text-[9px] font-semibold uppercase leading-4 tracking-[0.08em] text-white">
+            <span className="max-w-[140px] truncate rounded-full bg-accent-fill px-1.5 font-mono text-[9px] font-semibold uppercase leading-4 tracking-[0.08em] text-white">
               {votedLabel}
             </span>
           )}

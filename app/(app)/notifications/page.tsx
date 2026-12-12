@@ -214,7 +214,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
           <span
             className={clsx(
               "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[14px]",
-              n.type === "content_removed" ? "bg-danger/15 text-danger" : "bg-accent text-white"
+              n.type === "content_removed" ? "bg-danger/15 text-danger" : "bg-accent-fill text-white"
             )}
           >
             {n.type === "debate_verified" ? "★" : n.type === "content_removed" ? "!" : "✓"}

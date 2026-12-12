@@ -74,7 +74,7 @@ export function DuoInviteCard({
         {closed ? (
           <>
             <p className="text-center text-[14px] text-text-secondary">{closed}</p>
-            <Link href={signedIn ? "/duo" : `/signup?next=${encodeURIComponent("/duo")}`} className="tap-scale inline-flex h-12 w-full items-center justify-center rounded-full bg-accent text-[15px] font-semibold text-accent-contrast">
+            <Link href={signedIn ? "/duo" : `/signup?next=${encodeURIComponent("/duo")}`} className="tap-scale inline-flex h-12 w-full items-center justify-center rounded-full bg-accent-fill text-[15px] font-semibold text-accent-contrast">
               Start your own Duo test
             </Link>
           </>
@@ -84,7 +84,7 @@ export function DuoInviteCard({
           </Button>
         ) : (
           <>
-            <Link href={`/signup?next=${next}`} className="tap-scale inline-flex h-12 w-full items-center justify-center rounded-full bg-accent text-[15px] font-semibold text-accent-contrast">
+            <Link href={`/signup?next=${next}`} className="tap-scale inline-flex h-12 w-full items-center justify-center rounded-full bg-accent-fill text-[15px] font-semibold text-accent-contrast">
               Sign up to play
             </Link>
             <Link href={`/login?next=${next}`} className="text-center text-[14px] font-semibold text-text-secondary">

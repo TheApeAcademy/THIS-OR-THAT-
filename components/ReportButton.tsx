@@ -99,7 +99,7 @@ export function ReportButton({
             <button
               disabled={!reason || isPending}
               onClick={() => reason && submit(reason)}
-              className="tap-scale mt-4 h-12 w-full rounded-full bg-danger text-[15px] font-semibold text-white disabled:opacity-40"
+              className="tap-scale mt-4 h-12 w-full rounded-full bg-danger-fill text-[15px] font-semibold text-white disabled:opacity-40"
             >
               {isPending ? "Sending…" : "Send report"}
             </button>

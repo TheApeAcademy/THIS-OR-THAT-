@@ -304,7 +304,7 @@ function DuoResult({ state, items, siteUrl }: { state: DuoState; items: DuoItem[
       <div className="mt-auto flex gap-2">
         <Link
           href={`/duo/${state.code}/talk`}
-          className="tap-scale inline-flex h-12 flex-1 items-center justify-center rounded-full bg-accent text-[15px] font-semibold text-accent-contrast"
+          className="tap-scale inline-flex h-12 flex-1 items-center justify-center rounded-full bg-accent-fill text-[15px] font-semibold text-accent-contrast"
         >
           Fight about it
         </Link>

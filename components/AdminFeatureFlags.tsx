@@ -40,7 +40,7 @@ function StockPhotoBackfill() {
         type="button"
         onClick={run}
         disabled={running}
-        className="tap-scale rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-contrast disabled:opacity-50"
+        className="tap-scale rounded-full bg-accent-fill px-4 py-2 text-sm font-semibold text-accent-contrast disabled:opacity-50"
       >
         {running ? "Running…" : "Run stock-photo backfill"}
       </button>

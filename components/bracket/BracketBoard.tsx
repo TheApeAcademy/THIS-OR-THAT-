@@ -63,7 +63,7 @@ export function BracketBoard({ bracket }: { bracket: BracketView }) {
               {champion.seed > bracket.size / 2 ? " · a real underdog run" : ""}
             </p>
             {pickedChampion && (
-              <span className="mt-3 inline-flex rounded-full bg-accent px-3 py-1 text-[12px] font-semibold text-white">You picked the champion</span>
+              <span className="mt-3 inline-flex rounded-full bg-accent-fill px-3 py-1 text-[12px] font-semibold text-white">You picked the champion</span>
             )}
           </div>
         </div>
@@ -102,7 +102,7 @@ export function BracketBoard({ bracket }: { bracket: BracketView }) {
       <button
         type="button"
         onClick={share}
-        className="tap-scale mt-6 flex h-12 w-full items-center justify-center rounded-full bg-accent text-[15px] font-semibold text-white"
+        className="tap-scale mt-6 flex h-12 w-full items-center justify-center rounded-full bg-accent-fill text-[15px] font-semibold text-white"
       >
         {copied ? "Link copied" : "Share the bracket"}
       </button>

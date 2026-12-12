@@ -7,10 +7,10 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variantClasses = {
-  primary: "bg-accent text-accent-contrast",
+  primary: "bg-accent-fill text-accent-contrast",
   secondary: "border border-border-strong bg-transparent text-text-primary",
   ghost: "bg-transparent text-text-primary",
-  danger: "bg-danger text-white",
+  danger: "bg-danger-fill text-white",
 };
 
 const sizeClasses = {

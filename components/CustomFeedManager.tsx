@@ -113,7 +113,7 @@ export function CustomFeedManager({
           type="button"
           onClick={create}
           disabled={isPending || !name.trim() || selectedTopicIds.length === 0}
-          className="tap-scale h-11 w-full rounded-full bg-accent text-[14px] font-semibold text-white disabled:opacity-40"
+          className="tap-scale h-11 w-full rounded-full bg-accent-fill text-[14px] font-semibold text-white disabled:opacity-40"
         >
           Create feed
         </button>

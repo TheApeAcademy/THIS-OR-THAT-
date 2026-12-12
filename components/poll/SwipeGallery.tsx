@@ -136,7 +136,7 @@ export function SwipeGallery({
                       className="object-contain"
                     />
                     {pickedId === o.id && (
-                      <span className="absolute right-3 top-3 rounded-full bg-accent px-2.5 py-1 font-mono text-[11px] tracking-[0.08em] text-white">
+                      <span className="absolute right-3 top-3 rounded-full bg-accent-fill px-2.5 py-1 font-mono text-[11px] tracking-[0.08em] text-white">
                         YOUR PICK
                       </span>
                     )}
@@ -179,7 +179,7 @@ export function SwipeGallery({
               <button
                 type="button"
                 onClick={() => onPick(current.id)}
-                className="tap-scale h-12 w-full truncate rounded-full bg-accent px-5 text-[15px] font-semibold text-white"
+                className="tap-scale h-12 w-full truncate rounded-full bg-accent-fill px-5 text-[15px] font-semibold text-white"
               >
                 {ctaLabel(current)}
               </button>

@@ -77,7 +77,7 @@ export function OptionZoom({
                   onVote(option.id);
                   onClose();
                 }}
-                className="tap-scale h-12 w-full truncate rounded-full bg-accent px-5 text-[15px] font-semibold text-white"
+                className="tap-scale h-12 w-full truncate rounded-full bg-accent-fill px-5 text-[15px] font-semibold text-white"
               >
                 Vote {option.label}
               </button>

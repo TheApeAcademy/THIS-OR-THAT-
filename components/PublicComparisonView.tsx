@@ -102,7 +102,7 @@ export function PublicComparisonView({
         <div className="mt-3 rounded-[22px] border border-border bg-surface-2 p-4">
           <p className="text-[17px] font-semibold tracking-[-0.02em] text-text-primary">No takes yet</p>
           <p className="mt-1 text-[14px] text-text-secondary">Join and be the first to say why.</p>
-          <Link href={signupHref} className="tap-scale mt-3 flex h-11 items-center justify-center rounded-full bg-accent text-[15px] font-semibold text-white">
+          <Link href={signupHref} className="tap-scale mt-3 flex h-11 items-center justify-center rounded-full bg-accent-fill text-[15px] font-semibold text-white">
             Join the debate
           </Link>
         </div>
@@ -123,7 +123,7 @@ export function PublicComparisonView({
                   {formatCount(hiddenCount)} more {hiddenCount === 1 ? "take" : "takes"} in here
                 </p>
                 <p className="mb-3 mt-1 text-[14px] text-text-secondary">Join to read them all, reply and pick a side.</p>
-                <Link href={signupHref} className="tap-scale flex h-11 items-center justify-center rounded-full bg-accent text-[15px] font-semibold text-white">
+                <Link href={signupHref} className="tap-scale flex h-11 items-center justify-center rounded-full bg-accent-fill text-[15px] font-semibold text-white">
                   Join the debate
                 </Link>
               </div>
@@ -221,7 +221,7 @@ export function PublicComparisonView({
             <p className="mt-2.5 text-[14px] leading-snug opacity-70">
               Vote on the internet’s pettiest debates. Your picks build your Preference DNA.
             </p>
-            <Link href={signupHref} className="tap-scale mt-4 flex h-[46px] items-center justify-center rounded-full bg-accent text-[15px] font-semibold text-white">
+            <Link href={signupHref} className="tap-scale mt-4 flex h-[46px] items-center justify-center rounded-full bg-accent-fill text-[15px] font-semibold text-white">
               Join free
             </Link>
             <Link href={loginHref} className="mt-2.5 block text-center text-[13px] opacity-70">
@@ -249,7 +249,7 @@ export function PublicComparisonView({
       <Sheet open={!!picked} onClose={() => setPicked(null)}>
         {picked && (
           <div className="px-5 pb-[calc(var(--safe-bottom)+28px)] pt-2">
-            <span className={`${kicker} inline-flex rounded-full bg-accent px-2.5 py-1.5 font-semibold text-white`}>Your pick · {picked.label}</span>
+            <span className={`${kicker} inline-flex rounded-full bg-accent-fill px-2.5 py-1.5 font-semibold text-white`}>Your pick · {picked.label}</span>
             <p className="mt-3.5 text-[28px] font-semibold leading-[1.05] tracking-[-0.035em] text-text-primary">
               Lock it in and see <span className="serif-or">who’s</span> with you.
             </p>
@@ -298,7 +298,7 @@ function Take({ c, side }: { c: PublicComparisonComment; side: string | null }) 
         <p className="flex items-center gap-1.5 text-[13px]">
           <b className="font-semibold text-text-primary">{c.author.username}</b>
           {side && (
-            <span className="max-w-[40%] truncate rounded-full bg-accent px-1.5 font-mono text-[9px] font-semibold uppercase leading-4 tracking-[0.08em] text-white">
+            <span className="max-w-[40%] truncate rounded-full bg-accent-fill px-1.5 font-mono text-[9px] font-semibold uppercase leading-4 tracking-[0.08em] text-white">
               {side}
             </span>
           )}

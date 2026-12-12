@@ -86,7 +86,7 @@ export function EditDebateWindow({
         <button
           onClick={save}
           disabled={pending}
-          className="tap-scale flex-1 rounded-full bg-accent py-2 text-sm font-semibold text-white disabled:opacity-50"
+          className="tap-scale flex-1 rounded-full bg-accent-fill py-2 text-sm font-semibold text-white disabled:opacity-50"
         >
           {pending ? "Saving…" : "Save"}
         </button>

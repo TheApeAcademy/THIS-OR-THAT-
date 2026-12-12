@@ -211,7 +211,7 @@ function Chip({ option, mine = false }: { option?: FeedOptionData; mine?: boolea
     <span
       className={clsx(
         "inline-flex max-w-[140px] items-center gap-1 truncate rounded-full px-2 py-0.5 text-[12px] font-semibold",
-        mine ? "bg-accent text-white" : "bg-surface-2 text-text-primary"
+        mine ? "bg-accent-fill text-white" : "bg-surface-2 text-text-primary"
       )}
     >
       {option.imageUrl && (

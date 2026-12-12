@@ -109,7 +109,7 @@ export function SavedBoard({
           <button
             type="button"
             onClick={handleCreateCollection}
-            className="tap-scale shrink-0 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-accent-contrast"
+            className="tap-scale shrink-0 rounded-full bg-accent-fill px-4 py-2 text-sm font-semibold text-accent-contrast"
           >
             Create
           </button>

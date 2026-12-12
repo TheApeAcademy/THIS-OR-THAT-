@@ -56,7 +56,7 @@ export function ScalePoll({
                   className={clsx(
                     "tap-scale flex shrink-0 items-center justify-center rounded-full border-2 font-mono text-[15px] font-medium transition-colors",
                     votedOptionId === o.id
-                      ? "border-accent bg-accent text-white"
+                      ? "border-accent bg-accent-fill text-white"
                       : i === 2
                         ? "border-border-strong bg-surface-raised text-text-secondary hover:border-accent"
                         : "border-border-strong bg-surface-raised text-text-primary hover:border-accent"

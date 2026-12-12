@@ -136,7 +136,7 @@ export function CreateBracketForm({ categories }: { categories: Category[] }) {
           <button
             type="button"
             onClick={() => setShuffle((v) => !v)}
-            className={clsx("rounded-full px-3 py-1 text-[12px] font-semibold", shuffle ? "bg-accent text-white" : "bg-surface-raised text-text-secondary")}
+            className={clsx("rounded-full px-3 py-1 text-[12px] font-semibold", shuffle ? "bg-accent-fill text-white" : "bg-surface-raised text-text-secondary")}
           >
             {shuffle ? "Random seeding" : "Seed as listed"}
           </button>
@@ -204,7 +204,7 @@ export function CreateBracketForm({ categories }: { categories: Category[] }) {
         type="button"
         onClick={submit}
         disabled={!ready || busy}
-        className="tap-scale flex h-12 w-full items-center justify-center rounded-full bg-accent text-[15px] font-semibold text-white disabled:opacity-40"
+        className="tap-scale flex h-12 w-full items-center justify-center rounded-full bg-accent-fill text-[15px] font-semibold text-white disabled:opacity-40"
       >
         {busy ? "Starting…" : "Start the bracket"}
       </button>

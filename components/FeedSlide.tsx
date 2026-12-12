@@ -510,7 +510,7 @@ function AuthorRow({
   if (creator.isSeedAccount) {
     return (
       <div className="flex shrink-0 items-center gap-2.5">
-        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-white">
+        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent-fill text-white">
           <SparkleIcon size={14} />
         </div>
         <span className="min-w-0 truncate text-sm font-semibold text-text-primary">This or That</span>

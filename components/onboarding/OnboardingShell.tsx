@@ -53,4 +53,4 @@ export function OnboardingShell({
 export const primaryCta =
   "flex h-[52px] w-full items-center justify-center rounded-full bg-this text-[15px] font-semibold text-this-contrast transition-opacity disabled:bg-surface-2 disabled:text-text-muted";
 export const accentCta =
-  "flex h-[52px] w-full items-center justify-center rounded-full bg-accent text-[15px] font-semibold text-white transition-opacity disabled:opacity-50";
+  "flex h-[52px] w-full items-center justify-center rounded-full bg-accent-fill text-[15px] font-semibold text-white transition-opacity disabled:opacity-50";

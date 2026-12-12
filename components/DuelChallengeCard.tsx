@@ -125,7 +125,7 @@ export function DuelChallengeCard({
                 <button
                   onClick={accept}
                   disabled={isPending}
-                  className="tap-scale h-10 flex-1 rounded-full bg-accent text-[13px] font-semibold text-white disabled:opacity-60"
+                  className="tap-scale h-10 flex-1 rounded-full bg-accent-fill text-[13px] font-semibold text-white disabled:opacity-60"
                 >
                   {isPending ? "Starting…" : "Post my side"}
                 </button>
@@ -193,7 +193,7 @@ export function DuelChallengeCard({
         <button
           onClick={expanded ? accept : () => setExpanded(true)}
           disabled={isPending}
-          className="tap-scale h-11 flex-1 rounded-full bg-accent text-[14px] font-semibold text-white disabled:opacity-60"
+          className="tap-scale h-11 flex-1 rounded-full bg-accent-fill text-[14px] font-semibold text-white disabled:opacity-60"
         >
           {isPending ? "Starting…" : expanded ? "Accept and post duel" : "Accept"}
         </button>

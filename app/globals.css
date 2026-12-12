@@ -10,7 +10,7 @@
   --border-strong: #d6d6dc;
   --text-primary: #0b0b0d;
   --text-secondary: #5b5b66;
-  --text-muted: #8a8a94;
+  --text-muted: #6b6b76;
   --accent: #0066ff;
   --accent-2: #2f7bff;
   --accent-contrast: #ffffff;
@@ -18,10 +18,14 @@
   --this: #0b0b0d;
   --this-contrast: #ffffff;
   --success: #16a34a;
-  --danger: #e11d48;
+  --danger: #be123c;
+  --danger-fill: #be123c;
+  --success-text: #15803d;
+  --border-input: #8e8e98;
+  --accent-fill: #0066ff;
   --chart-3: #7c3aed;
   --chart-4: #059669;
-  --chart-5: #d97706;
+  --chart-5: #b45309;
   --chart-6: #db2777;
   --icon-muted: #8a8a94;
 
@@ -62,7 +66,7 @@
   --border-strong: #3a3a42;
   --text-primary: #f4f4f6;
   --text-secondary: #9a9aa6;
-  --text-muted: #6b6b75;
+  --text-muted: #888893;
   --accent: #2f7bff;
   --accent-2: #6aa5ff;
   --accent-contrast: #ffffff;
@@ -71,6 +75,10 @@
   --this-contrast: #0b0b0d;
   --success: #34d399;
   --danger: #ff5470;
+  --danger-fill: #e11d48;
+  --success-text: #34d399;
+  --border-input: #62626c;
+  --accent-fill: #2a6ff0;
   --chart-3: #a78bfa;
   --chart-4: #34d399;
   --chart-5: #fbbf24;
@@ -105,6 +113,10 @@
   --color-this-contrast: var(--this-contrast);
   --color-success: var(--success);
   --color-danger: var(--danger);
+  --color-danger-fill: var(--danger-fill);
+  --color-success-text: var(--success-text);
+  --color-border-input: var(--border-input);
+  --color-accent-fill: var(--accent-fill);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);

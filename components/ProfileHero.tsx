@@ -185,7 +185,7 @@ export function ProfileHero({
       )}
 
       <div className="grid grid-cols-2 gap-2">
-        <Link href="/card" className="tap-scale flex h-12 items-center justify-center rounded-full bg-accent text-[15px] font-semibold text-white">
+        <Link href="/card" className="tap-scale flex h-12 items-center justify-center rounded-full bg-accent-fill text-[15px] font-semibold text-white">
           Share card
         </Link>
         <Link

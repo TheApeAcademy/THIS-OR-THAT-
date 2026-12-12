@@ -134,7 +134,7 @@ export function CardPage(p: CardPageProps) {
     <div className="flex flex-wrap gap-2">
       {p.isOwner ? (
         <>
-          <button type="button" onClick={() => setShareOpen(true)} className="tap-scale h-11 flex-1 rounded-full bg-accent px-6 text-[15px] font-semibold text-white sm:flex-none">
+          <button type="button" onClick={() => setShareOpen(true)} className="tap-scale h-11 flex-1 rounded-full bg-accent-fill px-6 text-[15px] font-semibold text-white sm:flex-none">
             Share card
           </button>
           <Link href="/profile/settings" className="tap-scale flex h-11 items-center rounded-full border border-border-strong px-5 text-[15px] font-semibold text-text-primary">

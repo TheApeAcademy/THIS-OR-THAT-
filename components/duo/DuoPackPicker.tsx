@@ -118,7 +118,7 @@ export function DuoPackPicker({ popular }: { popular: { id: string; prompt: stri
                   aria-hidden="true"
                   className={clsx(
                     "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[11px]",
-                    on ? "border-accent bg-accent text-white" : "border-border-strong"
+                    on ? "border-accent bg-accent-fill text-white" : "border-border-strong"
                   )}
                 >
                   {on ? "✓" : ""}

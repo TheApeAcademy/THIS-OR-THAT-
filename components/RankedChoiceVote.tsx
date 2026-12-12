@@ -66,7 +66,7 @@ export function RankedChoiceVote({
       <button
         onClick={submit}
         disabled={isPending}
-        className="tap-scale h-12 w-full rounded-full bg-accent text-[15px] font-semibold text-white disabled:opacity-50"
+        className="tap-scale h-12 w-full rounded-full bg-accent-fill text-[15px] font-semibold text-white disabled:opacity-50"
       >
         {isPending ? "Submitting…" : "Submit ranking"}
       </button>

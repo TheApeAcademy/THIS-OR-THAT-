@@ -59,7 +59,7 @@ function TopBarButton({
       className={clsx(
         "tap-scale flex h-10 items-center justify-center gap-1.5 rounded-full text-sm font-semibold backdrop-blur-sm",
         square ? "w-10" : "px-3.5",
-        filled ? "bg-accent text-white" : "bg-surface-2 text-text-primary"
+        filled ? "bg-accent-fill text-white" : "bg-surface-2 text-text-primary"
       )}
     >
       {children}
@@ -181,7 +181,7 @@ export function AvatarStudio({
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="tap-scale h-12 w-full max-w-sm rounded-full bg-accent text-[15px] font-semibold text-white"
+            className="tap-scale h-12 w-full max-w-sm rounded-full bg-accent-fill text-[15px] font-semibold text-white"
           >
             Build my 3D avatar
           </button>

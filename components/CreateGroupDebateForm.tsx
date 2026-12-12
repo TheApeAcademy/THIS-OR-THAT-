@@ -37,7 +37,7 @@ export function CreateGroupDebateForm({ groupId, categories }: { groupId: string
           <span className="block font-mono text-[9px] uppercase tracking-[0.12em] text-accent">Group debate</span>
           <span className="block text-[14px] font-semibold text-text-primary">Challenge another group</span>
         </span>
-        <span className="rounded-full bg-accent px-3.5 py-1.5 text-[12px] font-semibold text-white">Start</span>
+        <span className="rounded-full bg-accent-fill px-3.5 py-1.5 text-[12px] font-semibold text-white">Start</span>
       </button>
     );
   }

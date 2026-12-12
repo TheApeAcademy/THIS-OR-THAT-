@@ -36,7 +36,7 @@ export function FeaturedTile({ c }: { c: ComparisonCardData }) {
         </div>
       )}
       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-      <span className="absolute left-4 top-4 rounded-full bg-accent px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-white">
+      <span className="absolute left-4 top-4 rounded-full bg-accent-fill px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-white">
         Today&apos;s featured
       </span>
       <div className="relative">
@@ -112,7 +112,7 @@ export function TrendTile({ c, hrefBase = "/comparison" }: { c: ComparisonCardDa
           <div
             key={o.id}
             className={`relative flex flex-1 items-end overflow-hidden px-2 pb-1.5 ${
-              i === 0 ? "rounded-[12px_4px_4px_12px] bg-this text-this-contrast" : "rounded-[4px_12px_12px_4px] bg-accent text-white"
+              i === 0 ? "rounded-[12px_4px_4px_12px] bg-this text-this-contrast" : "rounded-[4px_12px_12px_4px] bg-accent-fill text-white"
             } ${i === 1 ? "justify-end" : ""}`}
           >
             {o.imageUrl && (

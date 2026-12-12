@@ -536,7 +536,7 @@ export function CreateForm({
                 {[0, 1].map((i) => (
                   <div
                     key={i}
-                    className={clsx("flex flex-col justify-end p-4", i === 0 ? "bg-this text-this-contrast" : "bg-accent text-white")}
+                    className={clsx("flex flex-col justify-end p-4", i === 0 ? "bg-this text-this-contrast" : "bg-accent-fill text-white")}
                   >
                     <span className="label-mono opacity-70">{i === 0 ? "Swipe →" : "← Swipe"}</span>
                     {renameAnswers && !haveYouEver ? (
@@ -873,7 +873,7 @@ export function CreateForm({
                           onClick={() => setCorrectIndex(i)}
                           className={clsx(
                             "tap-scale h-9 rounded-full border px-3.5 text-[13px] font-medium",
-                            correctIndex === i ? "border-transparent bg-accent text-white" : "border-border text-text-secondary"
+                            correctIndex === i ? "border-transparent bg-accent-fill text-white" : "border-border text-text-secondary"
                           )}
                         >
                           {o.label.trim() || `Option ${i + 1}`}
@@ -1236,7 +1236,7 @@ function TypeChoice({
         className={clsx(
           "flex shrink-0 items-center justify-center rounded-full font-semibold",
           big ? "h-10 w-10 text-[18px]" : "h-8 w-8 text-[15px]",
-          active ? "bg-accent text-white" : "bg-surface-2 text-text-primary"
+          active ? "bg-accent-fill text-white" : "bg-surface-2 text-text-primary"
         )}
       >
         {t.glyph}

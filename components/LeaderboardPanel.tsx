@@ -51,7 +51,7 @@ export function LeaderboardPanel({
   const podiumOrder = [podium[1], podium[0], podium[2]].filter(Boolean) as LeaderboardRow[];
   const podiumStyle = (rank: number) =>
     rank === 0
-      ? "h-[236px] bg-accent text-white"
+      ? "h-[236px] bg-accent-fill text-white"
       : rank === 1
         ? "h-[176px] bg-surface text-text-primary"
         : "h-[146px] bg-this text-this-contrast";

@@ -57,7 +57,7 @@ export default async function PredictionsPage() {
         <div className="rounded-[22px] bg-surface-raised p-5">
           <p className="text-[17px] font-semibold text-text-primary">No predictions settled yet</p>
           <p className="mt-1 text-[14px] text-text-secondary">Be first on the board.</p>
-          <Link href="/create" className="tap-scale mt-3 flex h-11 items-center justify-center rounded-full bg-accent text-[15px] font-semibold text-white">
+          <Link href="/create" className="tap-scale mt-3 flex h-11 items-center justify-center rounded-full bg-accent-fill text-[15px] font-semibold text-white">
             Post a prediction
           </Link>
         </div>

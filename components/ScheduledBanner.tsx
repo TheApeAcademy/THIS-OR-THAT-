@@ -101,7 +101,7 @@ export function ScheduledBanner({
                   }
                 )
               }
-              className="tap-scale h-10 flex-1 rounded-full bg-accent text-[14px] font-semibold text-white disabled:opacity-40"
+              className="tap-scale h-10 flex-1 rounded-full bg-accent-fill text-[14px] font-semibold text-white disabled:opacity-40"
             >
               Save time
             </button>
@@ -119,7 +119,7 @@ export function ScheduledBanner({
               type="button"
               disabled={pending}
               onClick={() => run(() => postScheduledNowAction(comparisonId), () => router.refresh())}
-              className="tap-scale h-10 flex-1 rounded-full bg-accent text-[14px] font-semibold text-white disabled:opacity-40"
+              className="tap-scale h-10 flex-1 rounded-full bg-accent-fill text-[14px] font-semibold text-white disabled:opacity-40"
             >
               Post now
             </button>

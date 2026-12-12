@@ -75,7 +75,7 @@ export default async function GroupsPage() {
                 className={`flex min-w-0 flex-1 flex-col justify-between p-3.5 ${
                   i === 0
                     ? "rounded-[24px_8px_8px_24px] bg-this text-this-contrast"
-                    : "items-end rounded-[8px_24px_24px_8px] bg-accent text-right text-white"
+                    : "items-end rounded-[8px_24px_24px_8px] bg-accent-fill text-right text-white"
                 }`}
               >
                 <span className="font-mono text-[9px] uppercase tracking-[0.1em] opacity-60">

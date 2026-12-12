@@ -46,7 +46,7 @@ export function PredictionStatus({
   if (!locked) {
     return (
       <div className={clsx("flex items-center gap-2.5", className)}>
-        <span className={clsx(kicker, "rounded-full bg-accent px-2.5 py-1 text-white")}>
+        <span className={clsx(kicker, "rounded-full bg-accent-fill px-2.5 py-1 text-white")}>
           Locks in {(expiresAt && formatTimeLeft(expiresAt)?.replace(/ left$/, "")) || "soon"}
         </span>
         <span className="text-[13px] text-text-secondary">
@@ -153,7 +153,7 @@ export function PredictionStatus({
             onClick={() => setChoice(o.id)}
             className={clsx(
               "tap-scale truncate rounded-full border px-3 py-2.5 text-[14px] font-semibold",
-              choice === o.id ? "border-accent bg-accent text-white" : "border-border text-text-primary"
+              choice === o.id ? "border-accent bg-accent-fill text-white" : "border-border text-text-primary"
             )}
           >
             {o.label}

@@ -75,7 +75,7 @@ export function CategoryPicker({
               aria-pressed={active}
               className={clsx(
                 "tap-scale h-10 rounded-full border px-4 text-[14px] font-medium transition-colors",
-                active ? "border-accent bg-accent text-white" : "border-border bg-transparent text-text-primary"
+                active ? "border-accent bg-accent-fill text-white" : "border-border bg-transparent text-text-primary"
               )}
             >
               {c.label}

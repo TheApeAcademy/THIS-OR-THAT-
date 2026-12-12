@@ -69,7 +69,7 @@ export default async function RootPage() {
   const weeklyVotes = polls.reduce((s, c) => s + c.options.reduce((t, o) => t + o.voteCount, 0), 0);
 
   const primary =
-    "tap-scale inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 text-[15px] font-semibold text-white";
+    "tap-scale inline-flex h-12 items-center justify-center rounded-full bg-accent-fill px-6 text-[15px] font-semibold text-white";
   const secondary =
     "tap-scale inline-flex h-12 items-center justify-center rounded-full border border-border-strong px-6 text-[15px] font-medium text-text-primary";
   const kicker = "font-mono text-[10px] uppercase tracking-[0.14em]";
@@ -130,7 +130,7 @@ export default async function RootPage() {
                   className={`relative flex min-w-0 flex-col justify-between overflow-hidden p-4 ${
                     i === 0
                       ? "rounded-[28px_8px_8px_28px] bg-this text-this-contrast"
-                      : "items-end rounded-[8px_28px_28px_8px] bg-accent text-right text-white"
+                      : "items-end rounded-[8px_28px_28px_8px] bg-accent-fill text-right text-white"
                   }`}
                 >
                   <span className={`${kicker} opacity-50`}>{i === 0 ? "This" : "That"}</span>
