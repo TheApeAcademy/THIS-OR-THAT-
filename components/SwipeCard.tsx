@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useEffect, useRef } from "react";
 import { motion, useMotionValue, useTransform, animate, type MotionValue, type PanInfo } from "framer-motion";
 import { gradientForLabel, letterForLabel } from "@/lib/tileArt";
 import { buzz } from "@/lib/haptics";
@@ -30,6 +31,23 @@ export function SwipeCard({ optionA, optionB, onVote, active }: SwipeCardProps) 
   const leftScale = useTransform(x, [-160, 0], [1.06, 1]);
   const rightScale = useTransform(x, [0, 160], [1, 1.06]);
 
+  // Subtle "swipe me" nudge: while the top card sits untouched, it leans
+  // left then right every few seconds. Stops for good once it's touched.
+  const touched = useRef(false);
+  useEffect(() => {
+    if (!active) return;
+    const nudge = () => {
+      if (touched.current) return;
+      animate(x, [0, -34, 0, 34, 0], { duration: 1.4, ease: "easeInOut" });
+    };
+    const first = window.setTimeout(nudge, 1200);
+    const loop = window.setInterval(nudge, 4500);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(loop);
+    };
+  }, [active, x]);
+
   const commit = (direction: "left" | "right") => {
     buzz(18);
     animate(x, direction === "left" ? -EXIT_DISTANCE : EXIT_DISTANCE, {
@@ -55,6 +73,13 @@ export function SwipeCard({ optionA, optionB, onVote, active }: SwipeCardProps) 
       dragConstraints={{ left: 0, right: 0 }}
       dragElastic={0.85}
       style={{ x, rotate }}
+      onDragStart={() => {
+        touched.current = true;
+        x.stop();
+      }}
+      onPointerDown={() => {
+        touched.current = true;
+      }}
       onDragEnd={handleDragEnd}
       className="absolute inset-0 flex gap-1.5 overflow-hidden rounded-[32px] shadow-lg"
     >
