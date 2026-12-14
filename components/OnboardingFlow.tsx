@@ -199,7 +199,7 @@ export function OnboardingFlow({
           <span className="label-mono">
             {index + 1} / {deck.length}
           </span>
-          <button type="button" onClick={goReview} className="tap-scale text-[13px] font-medium text-text-secondary">
+          <button type="button" onClick={() => (index + 1 >= deck.length ? goReview() : setIndex((i) => i + 1))} className="tap-scale text-[13px] font-medium text-text-secondary">
             Skip
           </button>
         </div>
