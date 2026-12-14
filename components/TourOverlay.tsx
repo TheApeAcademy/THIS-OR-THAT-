@@ -56,7 +56,7 @@ export function TourOverlay({
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={SPRING_SNAPPY}
-        className="fixed inset-x-5 mx-auto max-w-md"
+        className="fixed inset-x-5 mx-auto max-w-md rounded-[24px] border border-white/10 bg-[#141416] p-5 shadow-2xl"
         style={
           targetRect && targetRect.top < window.innerHeight / 2
             ? { bottom: "calc(var(--safe-bottom) + 120px)" }

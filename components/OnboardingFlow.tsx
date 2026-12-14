@@ -192,12 +192,17 @@ export function OnboardingFlow({
         ))}
       </div>
       <div className="flex items-baseline justify-between">
-        <h1 className="text-[30px] font-semibold leading-none tracking-[-0.035em] text-text-primary">
-          This <span className="font-serif font-normal italic text-text-secondary">or</span> that?
+        <h1 className="text-[24px] font-semibold leading-[1.1] tracking-[-0.03em] text-text-primary">
+          {current.prompt || <>This <span className="font-serif font-normal italic text-text-secondary">or</span> that?</>}
         </h1>
-        <span className="label-mono">
-          {index + 1} / {deck.length}
-        </span>
+        <div className="flex shrink-0 items-baseline gap-3 pl-3">
+          <span className="label-mono">
+            {index + 1} / {deck.length}
+          </span>
+          <button type="button" onClick={goReview} className="tap-scale text-[13px] font-medium text-text-secondary">
+            Skip
+          </button>
+        </div>
       </div>
       <SwipeDeck queue={deckItems} index={index} onVote={handleVote} />
       {currentOptionA && currentOptionB && (
