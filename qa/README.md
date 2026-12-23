@@ -15,4 +15,6 @@ In Claude Code, `/qa` puts `qa-lead` in charge, with `qa-attacker` and `qa-explo
 
 Needs Node 22, a local Postgres you can create databases in, and `npx playwright install chromium`. PostgREST downloads itself on Linux; on a Mac, `brew install postgrest` and set `POSTGREST_BIN`.
 
+The local run uses stand-in photos, so it can't see hosting problems. After every deploy, open a live poll and check its photos load.
+
 Not covered: real Gemini moderation, Flutterwave payments, passkeys, push and Avaturn, which need live services.

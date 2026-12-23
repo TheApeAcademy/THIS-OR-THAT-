@@ -21,6 +21,10 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
+    // Straight from Supabase's CDN. Vercel's free image optimisation ran out in
+    // December and answered 402 for every photo it hadn't already cached, which
+    // left polls blank. Uploads are capped at 8 MiB and stock photos are small.
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",
