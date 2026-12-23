@@ -47,11 +47,12 @@ export default async function SettingsPage() {
     loginHistory,
     mutedWords,
     cardVersions,
+    { data: birthdate },
   ] = await Promise.all([
     supabase
       .from("profiles")
       .select(
-        "username, profile_photo_url, avatar_url, is_admin, bio, social_links, ai_bio, birthdate, show_play_score, show_streak, show_dna, show_avatar_3d, show_zodiac, show_bio, card_requires_follow, muted_notification_types, discoverable_by_email, discoverable_by_phone, suggest_to_others, hide_sensitive_content, deactivated_at, data_consent, is_pro, pro_expires_at, anonymous_mode"
+        "username, profile_photo_url, avatar_url, is_admin, bio, social_links, ai_bio, show_play_score, show_streak, show_dna, show_avatar_3d, show_zodiac, show_bio, card_requires_follow, muted_notification_types, discoverable_by_email, discoverable_by_phone, suggest_to_others, hide_sensitive_content, deactivated_at, data_consent, is_pro, pro_expires_at, anonymous_mode"
       )
       .eq("id", user.id)
       .single(),
@@ -68,6 +69,7 @@ export default async function SettingsPage() {
     getLoginHistoryAction(),
     getMutedWordsAction(),
     getCardVersionsAction(),
+    supabase.rpc("get_my_birthdate"),
   ]);
 
   const has2fa = (mfaFactors?.totp ?? []).some((f) => f.status === "verified");
@@ -96,7 +98,7 @@ export default async function SettingsPage() {
             <EditCardForm
               initialBio={profile?.bio ?? ""}
               initialSocialLinks={(profile?.social_links as SocialLinks) ?? {}}
-              initialBirthdate={profile?.birthdate ?? ""}
+              initialBirthdate={birthdate ?? ""}
               initialTheme={card?.theme ?? "blue"}
               initialStyle={card?.style ?? "split"}
               versions={cardVersions}

@@ -2,6 +2,8 @@
 // try/catch'd entry point instead of re-implementing the same guard.
 export function buzz(pattern: number | number[]) {
   try {
+    // Chrome blocks (and logs) vibration before the first tap.
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
     navigator.vibrate?.(pattern);
   } catch {
     // unsupported - ignore

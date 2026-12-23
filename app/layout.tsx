@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Sans, Instrument_Serif, Geist_Mono, Bricolage_Grotesque } from "next/font/google";
+import localFont from "next/font/local";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 import { ClientErrorReporter } from "@/components/ClientErrorReporter";
@@ -8,10 +8,18 @@ import { SplashScreen } from "@/components/SplashScreen";
 import "./globals.css";
 import { SITE_URL } from "@/lib/siteUrl";
 
-const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument-sans", display: "swap" });
-const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-instrument-serif", display: "swap" });
-const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
-const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", display: "swap" });
+// Self-hosted, so a build never depends on Google Fonts being reachable.
+const sans = localFont({ src: "../assets/fonts/web/instrument-sans-latin-wght-normal.woff2", weight: "400 700", variable: "--font-instrument-sans", display: "swap" });
+const serif = localFont({
+  src: [
+    { path: "../assets/fonts/web/instrument-serif-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../assets/fonts/web/instrument-serif-latin-400-italic.woff2", weight: "400", style: "italic" },
+  ],
+  variable: "--font-instrument-serif",
+  display: "swap",
+});
+const mono = localFont({ src: "../assets/fonts/web/geist-mono-latin-wght-normal.woff2", weight: "100 900", variable: "--font-geist-mono", display: "swap" });
+const display = localFont({ src: "../assets/fonts/web/bricolage-grotesque-latin-wght-normal.woff2", weight: "200 800", variable: "--font-bricolage", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -33,7 +41,6 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
   viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#f7f7f8" },

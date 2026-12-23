@@ -42,7 +42,7 @@ export function FeaturedTile({ c }: { c: ComparisonCardData }) {
       <div className="relative">
         <PollTitle text={title} size={pollTitleSize(title, 26)} className="!text-white [&_.serif-or]:!text-white/60" />
         <p className="mt-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-white/70">
-          {total.toLocaleString()} {total === 1 ? "vote" : "votes"} · Tap to vote
+          {total.toLocaleString("en")} {total === 1 ? "vote" : "votes"} · Tap to vote
         </p>
       </div>
     </Link>

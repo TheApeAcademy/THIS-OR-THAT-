@@ -2,7 +2,7 @@
 // it loses the badge after 8 cold weeks (see 0107_topic_heat.sql).
 export function VerifiedDebateBadge({ className = "", since }: { className?: string; since?: string | null }) {
   const sinceLabel = since
-    ? new Date(since).toLocaleDateString(undefined, { month: "short", year: "numeric" })
+    ? new Date(since).toLocaleDateString("en", { month: "short", year: "numeric", timeZone: "UTC" })
     : null;
   return (
     <span

@@ -63,7 +63,7 @@ export function ProfileHero({
   currentStreak,
   longestStreak,
   streakFreezes = 0,
-  birthdate = null,
+  zodiacSign = null,
   debateWinStreak = 0,
   verificationType = "none",
 }: {
@@ -83,7 +83,7 @@ export function ProfileHero({
   currentStreak: number;
   longestStreak: number;
   streakFreezes?: number;
-  birthdate?: string | null;
+  zodiacSign?: string | null;
   /** Consecutive resolved (expired) debates this user backed the winning side of. */
   debateWinStreak?: number;
   verificationType?: "none" | "identity" | "social";
@@ -152,7 +152,7 @@ export function ProfileHero({
           </p>
           <div className="flex items-center gap-1.5">
             <p className="text-sm text-text-muted">@{username}</p>
-            <ZodiacChip birthdate={birthdate} />
+            <ZodiacChip name={zodiacSign} />
           </div>
         </div>
         <button

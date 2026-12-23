@@ -194,7 +194,7 @@ export default async function AdminPage() {
               <div key={e.id} className="rounded-xl border border-border bg-surface-raised p-3 text-xs">
                 <div className="flex justify-between text-text-secondary">
                   <span className="font-semibold uppercase">{e.source}</span>
-                  <span>{new Date(e.created_at).toLocaleString()}</span>
+                  <span>{new Date(e.created_at).toLocaleString("en")}</span>
                 </div>
                 <p className="mt-1 break-words font-mono text-text-primary">{e.message}</p>
                 {e.path && <p className="mt-1 text-text-secondary">{e.path}</p>}

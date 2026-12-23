@@ -110,7 +110,7 @@ export function LeaderboardPanel({
                     <span className="font-mono text-[12px] font-medium">#{rank + 1}</span>
                     <span className="min-w-0">
                       <span className="block truncate text-[14px] font-semibold">{row.username}</span>
-                      <span className="block font-mono text-[11px] opacity-70">{row.correct.toLocaleString()}</span>
+                      <span className="block font-mono text-[11px] opacity-70">{row.correct.toLocaleString("en")}</span>
                     </span>
                   </div>
                 );
@@ -146,7 +146,7 @@ function Row({ rank, row, isMe }: { rank: number; row: LeaderboardRow; isMe: boo
         {isMe ? <>you · {row.username}</> : row.username}
       </span>
       <span className="shrink-0 text-right font-mono text-[12px] text-text-secondary">
-        {row.correct.toLocaleString()} <span className="text-text-muted">· {pct}%</span>
+        {row.correct.toLocaleString("en")} <span className="text-text-muted">· {pct}%</span>
       </span>
     </div>
   );
@@ -213,7 +213,7 @@ function DeskBoard({
                   <Link href={`/u/${r.username}`} className="max-w-full truncate text-[15px] font-bold text-text-primary hover:underline">
                     @{r.username}
                   </Link>
-                  <span className="font-mono text-[12px] text-text-secondary">{r.correct.toLocaleString()} right</span>
+                  <span className="font-mono text-[12px] text-text-secondary">{r.correct.toLocaleString("en")} right</span>
                 </>
               ) : (
                 <>
@@ -257,7 +257,7 @@ function DeskBoard({
                 {me ? `You · @${r.username}` : `@${r.username}`}
               </Link>
             </span>
-            <span className="font-mono text-[13px] text-text-primary">{r.correct.toLocaleString()}</span>
+            <span className="font-mono text-[13px] text-text-primary">{r.correct.toLocaleString("en")}</span>
             <span className="font-mono text-[13px] text-text-secondary">{acc(r)}%</span>
           </div>
         );

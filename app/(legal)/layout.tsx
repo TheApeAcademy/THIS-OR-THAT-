@@ -9,7 +9,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
     <div className="min-h-[100dvh]" style={{ paddingTop: "var(--safe-top)" }}>
       <header className="sticky top-0 z-10 border-b border-border bg-background/85 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 md:px-10">
-          <Link href="/" className="flex items-center gap-2">
+          <Link href="/" aria-label="This or That" className="flex items-center gap-2">
             <LogoMark size={22} />
             <Wordmark size={16} className="hidden sm:inline" />
           </Link>

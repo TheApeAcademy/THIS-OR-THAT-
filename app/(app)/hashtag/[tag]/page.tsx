@@ -70,7 +70,7 @@ export default async function HashtagPage({ params }: { params: Promise<{ tag: s
           {hashtag.tag}
         </h1>
         <p className="mt-2 text-[13px] text-text-secondary">
-          <span className="font-semibold text-text-primary">{hashtag.use_count.toLocaleString()}</span> polls
+          <span className="font-semibold text-text-primary">{hashtag.use_count.toLocaleString("en")}</span> polls
         </p>
       </div>
 

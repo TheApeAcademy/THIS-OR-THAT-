@@ -5,6 +5,21 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/d/**": ["./assets/fonts/**"],
   },
+  // Baseline hardening. No CSP yet: the 3D avatar SDK and Flutterwave load
+  // third-party frames, so that one needs its own pass.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "geolocation=(), payment=(self), camera=(self \"https://*.avaturn.me\"), microphone=(self)" },
+        ],
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       {

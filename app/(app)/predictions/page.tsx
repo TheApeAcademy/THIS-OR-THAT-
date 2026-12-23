@@ -41,7 +41,7 @@ export default async function PredictionsPage() {
 
       <div className="mt-5 grid grid-cols-3 gap-2">
         {[
-          { k: "Your points", v: (me?.predict_points ?? 0).toLocaleString() },
+          { k: "Your points", v: (me?.predict_points ?? 0).toLocaleString("en") },
           { k: "Accuracy", v: accuracy === null ? "–" : `${accuracy}%` },
           { k: "Streak", v: `${me?.predict_streak ?? 0}${(me?.predict_streak ?? 0) > 1 ? "🔥" : ""}` },
         ].map((t) => (
@@ -75,7 +75,7 @@ export default async function PredictionsPage() {
                   {r.accuracy}% · {r.total} called{r.streak > 1 ? ` · ${r.streak}🔥` : ""}
                 </span>
               </div>
-              <span className="font-mono text-[15px] font-medium text-text-primary">{r.points.toLocaleString()}</span>
+              <span className="font-mono text-[15px] font-medium text-text-primary">{r.points.toLocaleString("en")}</span>
             </li>
           ))}
         </ol>

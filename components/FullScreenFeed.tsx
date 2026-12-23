@@ -244,7 +244,7 @@ export function FullScreenFeed({
         {loadMore && (
           <div className="flex snap-start flex-col items-center gap-3 px-6 py-10 text-center">
             {loadingMore || !exhausted ? (
-              <span className="h-5 w-5 animate-spin rounded-full border-2 border-accent border-t-transparent" aria-label="Loading more" />
+              <span className="h-5 w-5 animate-spin rounded-full border-2 border-accent border-t-transparent" role="status" aria-label="Loading more" />
             ) : (
               <>
                 <p className="text-[15px] font-semibold text-text-primary">You&apos;re all caught up.</p>

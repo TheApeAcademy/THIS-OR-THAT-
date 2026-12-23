@@ -72,7 +72,7 @@ export default async function TopicPage({ params }: { params: Promise<{ slug: st
           <p className="label-mono">Topic</p>
           <h1 className="mt-1 text-[34px] font-semibold leading-none tracking-[-0.04em] text-text-primary">{topic.label}</h1>
           <p className="mt-2 text-[13px] text-text-secondary">
-            <span className="font-semibold text-text-primary">{topic.follower_count.toLocaleString()}</span> followers ·{" "}
+            <span className="font-semibold text-text-primary">{topic.follower_count.toLocaleString("en")}</span> followers ·{" "}
             <span className="font-semibold text-text-primary">{cards.length}</span> debates
           </p>
         </div>

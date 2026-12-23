@@ -125,7 +125,7 @@ export function SearchPanel({
                     href={`/topic/${t.slug}`}
                     className="tap-scale rounded-full border border-border px-3 py-1.5 text-sm font-medium text-text-secondary"
                   >
-                    {t.label} <span className="opacity-70">· {t.followerCount}</span>
+                    {t.label} <span>· {t.followerCount}</span>
                   </Link>
                 ))}
               </div>
@@ -187,7 +187,7 @@ export function SearchPanel({
                   href={`/topic/${t.slug}`}
                   className="tap-scale rounded-full border border-border px-3 py-1.5 text-sm font-medium text-text-secondary"
                 >
-                  {t.label} <span className="opacity-70">· {t.followerCount}</span>
+                  {t.label} <span>· {t.followerCount}</span>
                 </Link>
               ))}
             </div>

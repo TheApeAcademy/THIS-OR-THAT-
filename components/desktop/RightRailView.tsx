@@ -91,9 +91,9 @@ export function RightRailView({ signedIn, viewerId, trend, bracket, people, dna,
           <Head title="This week" />
           <div className="flex gap-2">
             {[
-              { k: "Votes", v: week.votes.toLocaleString(), c: "text-text-primary" },
+              { k: "Votes", v: week.votes.toLocaleString("en"), c: "text-text-primary" },
               { k: "Streak", v: String(week.streak), c: "text-success-text" },
-              { k: "Trivia", v: week.trivia ? `#${week.trivia.toLocaleString()}` : "–", c: "text-accent" },
+              { k: "Trivia", v: week.trivia ? `#${week.trivia.toLocaleString("en")}` : "–", c: "text-accent" },
             ].map((t) => (
               <div key={t.k} className="flex-1 rounded-[14px] bg-surface-raised p-3">
                 <p className={`text-[22px] font-semibold tracking-[-0.02em] ${t.c}`}>{t.v}</p>

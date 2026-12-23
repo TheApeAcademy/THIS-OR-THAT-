@@ -2,7 +2,7 @@
 import { ImageResponse } from "next/og";
 import { createClient } from "@/lib/supabase/server";
 import { getArchetype } from "@/lib/archetype";
-import { getZodiacSign } from "@/lib/zodiac";
+import { getZodiacByName } from "@/lib/zodiac";
 import { shareCardFonts } from "@/lib/shareCard";
 import { toOgDataUrl } from "@/lib/ogImage";
 import { generateQrDataUrl } from "@/lib/qr";
@@ -40,7 +40,7 @@ interface Row {
     profile_photo_url: string | null;
     bio: string | null;
     ai_bio: string | null;
-    birthdate: string | null;
+    zodiac_sign: string | null;
     current_streak: number | null;
     show_dna: boolean | null;
     show_play_score: boolean | null;
@@ -56,7 +56,7 @@ export async function loadCardImage(slug: string, host: string, format: CardImag
   const { data: card } = await supabase
     .from("cards")
     .select(
-      "user_id, ai_summary, snapshot, theme, style, share_dna, profiles!cards_user_id_fkey(username, display_name, avatar_url, profile_photo_url, bio, ai_bio, birthdate, current_streak, show_dna, show_play_score, show_streak, show_zodiac, show_bio, card_requires_follow)"
+      "user_id, ai_summary, snapshot, theme, style, share_dna, profiles!cards_user_id_fkey(username, display_name, avatar_url, profile_photo_url, bio, ai_bio, zodiac_sign, current_streak, show_dna, show_play_score, show_streak, show_zodiac, show_bio, card_requires_follow)"
     )
     .eq("share_slug", slug)
     .maybeSingle<Row>();
@@ -88,7 +88,7 @@ export async function loadCardImage(slug: string, host: string, format: CardImag
     .sort((a, b) => b.pct - a.pct);
   const play = (playStats ?? []).reduce((a, s) => ({ correct: a.correct + s.correct, total: a.total + s.total }), { correct: 0, total: 0 });
   const rank = (rankRows as { rank_position: number }[] | null)?.[0]?.rank_position;
-  const sign = p?.show_zodiac !== false ? getZodiacSign(p?.birthdate ?? null) : null;
+  const sign = p?.show_zodiac !== false ? getZodiacByName(p?.zodiac_sign) : null;
   const showBio = p?.show_bio !== false;
 
   const shareUrl = `https://${host}/card/${slug}`;

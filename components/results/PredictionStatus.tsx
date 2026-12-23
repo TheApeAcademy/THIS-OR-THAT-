@@ -143,7 +143,7 @@ export function PredictionStatus({
       <p className={clsx(kicker, "text-accent")}>Settle it</p>
       <p className="mt-1 text-[17px] font-semibold tracking-[-0.02em] text-text-primary">What actually happened?</p>
       <p className="mt-0.5 text-[13px] text-text-secondary">
-        {total.toLocaleString()} {total === 1 ? "person" : "people"} picked. The result is public and pickers can flag it for 48 hours.
+        {total.toLocaleString("en")} {total === 1 ? "person" : "people"} picked. The result is public and pickers can flag it for 48 hours.
       </p>
       <div className="mt-3 grid grid-cols-2 gap-2">
         {options.map((o) => (

@@ -86,9 +86,9 @@ function SignupForm() {
       </Button>
       <p className="text-xs leading-relaxed text-text-muted">
         By signing up you agree to our{" "}
-        <Link href="/terms" className="text-text-secondary underline-offset-2 hover:underline">Terms</Link>,{" "}
-        <Link href="/privacy" className="text-text-secondary underline-offset-2 hover:underline">Privacy Policy</Link> and{" "}
-        <Link href="/guidelines" className="text-text-secondary underline-offset-2 hover:underline">Guidelines</Link>. You must be 13 or older.
+        <Link href="/terms" className="text-text-secondary underline underline-offset-2">Terms</Link>,{" "}
+        <Link href="/privacy" className="text-text-secondary underline underline-offset-2">Privacy Policy</Link> and{" "}
+        <Link href="/guidelines" className="text-text-secondary underline underline-offset-2">Guidelines</Link>. You must be 13 or older.
       </p>
       <p className="mt-auto pt-10 text-center text-sm text-text-secondary">
         Already have an account?{" "}

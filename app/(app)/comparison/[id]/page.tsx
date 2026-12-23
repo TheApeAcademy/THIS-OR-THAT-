@@ -21,7 +21,6 @@ interface RawComparisonDetailRow extends RawComparisonWithOptions {
   trending_since: string | null;
   angle: string | null;
   parent_id: string | null;
-  parent: { id: string; prompt: string | null } | null;
   fun_fact: string | null;
   comment_count: number;
   repost_count: number;
@@ -49,7 +48,7 @@ export default async function ComparisonPage({ params }: { params: Promise<{ id:
     supabase
       .from("comparisons")
       .select(
-        "id, prompt, creator_id, created_at, is_anonymous, verified_at, trending_since, angle, parent_id, parent:comparisons!comparisons_parent_id_fkey(id, prompt), fun_fact, view_count, comment_count, repost_count, ai_opinion, post_type, type_meta, settled_at, result_void, correct_side, match:sports_matches(league, status, home_score, away_score, kickoff_at), expires_at, status, opens_at, is_sponsored, sponsor_label, poll_layout, category:categories(label), comparison_hashtags(hashtags(tag)), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, image_credit, media_url, media_type, media_removed_at, vote_count, claimed_by, statement, claimant:profiles!comparison_options_claimed_by_fkey(username, avatar_url, profile_photo_url))"
+        "id, prompt, creator_id, created_at, is_anonymous, verified_at, trending_since, angle, parent_id, fun_fact, view_count, comment_count, repost_count, ai_opinion, post_type, type_meta, settled_at, result_void, correct_side, match:sports_matches(league, status, home_score, away_score, kickoff_at), expires_at, status, opens_at, is_sponsored, sponsor_label, poll_layout, category:categories(label), comparison_hashtags(hashtags(tag)), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, image_credit, media_url, media_type, media_removed_at, vote_count, claimed_by, statement, claimant:profiles!comparison_options_claimed_by_fkey(username, avatar_url, profile_photo_url))"
       )
       .eq("id", id)
       .single<RawComparisonDetailRow>(),
@@ -101,6 +100,11 @@ export default async function ComparisonPage({ params }: { params: Promise<{ id:
     (comparison.is_anonymous && !!(await supabase.rpc("owns_comparison", { p_comparison_id: id })).data);
 
   // Angles people have added on this topic, hottest first.
+  // A separate query: PostgREST can't embed a table into itself by constraint
+  // name, and the failed embed turned the whole page into a 404.
+  const { data: parentTopic } = comparison.parent_id
+    ? await supabase.from("comparisons").select("id, prompt").eq("id", comparison.parent_id).maybeSingle()
+    : { data: null };
   const { data: angleRows } = comparison.parent_id
     ? { data: [] }
     : await supabase
@@ -199,7 +203,7 @@ export default async function ComparisonPage({ params }: { params: Promise<{ id:
         verifiedSince={comparison.verified_at}
         trending={!!comparison.trending_since}
         angle={comparison.angle}
-        parentTopic={comparison.parent}
+        parentTopic={parentTopic}
         angles={(angleRows ?? []).map((a) => ({ id: a.id, angle: a.angle ?? "", votes: a.vote_count }))}
         funFact={comparison.fun_fact}
         isSponsored={comparison.is_sponsored ?? false}

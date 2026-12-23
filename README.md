@@ -29,7 +29,7 @@ A preference app for Gen Z. You vote between two (or more) options, and every vo
 | Payments | Flutterwave |
 | Hosting | Vercel |
 
-The schema lives in `supabase/migrations/` (93 migrations). RLS is on for every table. Abuse limits are restrictive RLS policies, so they can only narrow access, never widen it. Locks such as "comments locked" are enforced server-side, not just in the UI.
+The schema lives in `supabase/migrations/` (134 migrations). RLS is on for every table. Abuse limits are restrictive RLS policies, so they can only narrow access, never widen it. Locks such as "comments locked" are enforced server-side, not just in the UI.
 
 ## Run locally
 
@@ -61,9 +61,14 @@ Edge Function secrets (set with `supabase secrets set`): `GEMINI_API_KEY`, `PEXE
 supabase/tests/run_tests.sh
 ```
 
+## QA
+
+`npm run test:db` runs the database tests. `npm run qa` sends the QA team through a throwaway copy of the whole app: attacks on the API, vote races, security checks and every main page at three screen sizes. See `qa/README.md`.
+
 ## Before launch
 
-- NSFW filtering on uploaded images.
-- A full QA pass: vote integrity under concurrent requests, rate-limit behaviour, moderation flows, payments, passkey and MFA flows, load and PWA testing. Only the database has automated tests so far (see above).
+- Deploy `moderate-text` and `moderate-image`, then apply migrations 0130 to 0134. 0132 must go out together with the app.
+- Test against live services: Flutterwave payment, a passkey sign-in, a push notification, an Avaturn avatar, and one image that should be blocked.
+- Add a Content-Security-Policy.
 
 Built by Banks · Zebraish Studio

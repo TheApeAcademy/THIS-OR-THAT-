@@ -21,7 +21,7 @@ export function AchievementBadges({ earned, reputation }: { earned: string[]; re
           <span className="font-semibold text-accent">{reputation}</span> rep · {have.size}/{BADGES.length}
         </span>
       </div>
-      <ul className="flex gap-2 overflow-x-auto pb-1">
+      <ul tabIndex={0} aria-label="Badges" className="flex gap-2 overflow-x-auto pb-1">
         {BADGES.map((b) => {
           const got = have.has(b.type);
           return (
@@ -30,7 +30,7 @@ export function AchievementBadges({ earned, reputation }: { earned: string[]; re
               title={got ? b.label : `Locked - ${b.how}`}
               className={
                 "flex w-20 shrink-0 flex-col items-center gap-1 rounded-xl p-2 text-center " +
-                (got ? "bg-accent/10" : "bg-surface opacity-45 grayscale")
+                (got ? "bg-accent/10" : "bg-surface opacity-80 grayscale")
               }
             >
               <span className="text-2xl" aria-hidden>

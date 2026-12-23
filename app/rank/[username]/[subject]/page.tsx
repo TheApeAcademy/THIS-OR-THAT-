@@ -118,7 +118,7 @@ export default async function RankPage({
               #{data.result.rank_position}
             </p>
             <p className="text-[14px] text-text-secondary">
-              {data.result.correct.toLocaleString()} / {data.result.total.toLocaleString()} correct
+              {data.result.correct.toLocaleString("en")} / {data.result.total.toLocaleString("en")} correct
             </p>
           </>
         ) : (

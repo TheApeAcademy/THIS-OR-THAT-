@@ -103,7 +103,7 @@ export default async function GroupsPage() {
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[15px] font-semibold text-text-primary">{g.name}</p>
                 <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-text-muted">
-                  {g.member_count.toLocaleString()} member{g.member_count === 1 ? "" : "s"}
+                  {g.member_count.toLocaleString("en")} member{g.member_count === 1 ? "" : "s"}
                   {g.debate_wins + g.debate_losses > 0 ? ` · ${g.debate_wins}-${g.debate_losses} in debates` : ""}
                 </p>
               </div>

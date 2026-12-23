@@ -79,7 +79,7 @@ export function TierListPoll({
     return (
       <div className="rounded-[28px] bg-surface-2 p-3">
         <p className="mb-2 px-1 font-mono text-[11px] uppercase tracking-[0.12em] text-text-muted">
-          Crowd tier list · {lists.toLocaleString()} {lists === 1 ? "list" : "lists"} combined
+          Crowd tier list · {lists.toLocaleString("en")} {lists === 1 ? "list" : "lists"} combined
         </p>
         <div className="space-y-1">
           {tiers.map((t, ti) => {

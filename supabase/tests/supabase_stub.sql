@@ -27,9 +27,11 @@ create table if not exists auth.users (
   created_at timestamptz default now()
 );
 create or replace function auth.uid() returns uuid language sql stable as $$
-  select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+  select coalesce(nullif(current_setting('request.jwt.claim.sub', true), ''),
+    nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid $$;
 create or replace function auth.role() returns text language sql stable as $$
-  select nullif(current_setting('request.jwt.claim.role', true), '') $$;
+  select coalesce(nullif(current_setting('request.jwt.claim.role', true), ''),
+    nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role') $$;
 create or replace function auth.jwt() returns jsonb language sql stable as $$
   select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
 grant usage on schema auth to anon, authenticated, service_role;
@@ -49,3 +51,15 @@ do $$ begin
   if not exists (select 1 from pg_publication where pubname='supabase_realtime') then
     create publication supabase_realtime; end if;
 end $$;
+
+-- pg_cron stand-in: records jobs so migrations that schedule work apply, but
+-- never runs them.
+create schema if not exists cron;
+create table if not exists cron.job (jobid bigserial primary key, jobname text unique, schedule text, command text, active boolean default true);
+create or replace function cron.schedule(p_name text, p_schedule text, p_command text) returns bigint language sql as $$
+  insert into cron.job (jobname, schedule, command) values (p_name, p_schedule, p_command)
+  on conflict (jobname) do update set schedule = excluded.schedule, command = excluded.command returning jobid $$;
+create or replace function cron.unschedule(p_name text) returns boolean language sql as $$
+  with d as (delete from cron.job where jobname = p_name returning 1) select exists (select 1 from d) $$;
+create or replace function cron.unschedule(p_id bigint) returns boolean language sql as $$
+  with d as (delete from cron.job where jobid = p_id returning 1) select exists (select 1 from d) $$;

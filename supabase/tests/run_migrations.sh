@@ -7,7 +7,7 @@ DIR="$(cd "$(dirname "$0")/.." && pwd)"
 PSQL="psql -X -q -v ON_ERROR_STOP=1"
 # Each migration runs in one transaction, as `supabase db push` does.
 MIG="$PSQL --single-transaction"
-dropdb --if-exists "$DB" >/dev/null 2>&1 || true
+dropdb --if-exists --force "$DB" >/dev/null 2>&1 || true
 createdb "$DB"
 $PSQL -d "$DB" -f "$DIR/tests/supabase_stub.sql" >/dev/null
 for f in "$DIR"/migrations/*.sql; do

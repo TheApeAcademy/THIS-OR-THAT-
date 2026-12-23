@@ -3,8 +3,9 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 // Screens user-written text. Two callers:
 //  1. Debate creation (sync): the app sends {texts} with the user's JWT and
 //     waits for the verdict before posting.
-//  2. Comments (async): a DB trigger sends {table, id} with the internal
-//     secret after the comment is already live; if it breaks the rules we
+//  2. Comments and debates (async): a DB trigger sends {table, id} with the internal
+//     secret after it's already live (debates get their images checked
+//     too, so posting through the API can't skip it); if it breaks the rules we
 //     pull it (moderation_removed_at) and tell the author.
 // Fails open everywhere: reports + moderators are the backstop.
 
@@ -86,6 +87,41 @@ async function classify(texts: string[], key: string, timeoutMs: number): Promis
   return { allowed: true, skipped: issues.join(" | ") };
 }
 
+// The images on a debate, for the async path. Only files in our own bucket:
+// stock photos come from providers that already screen them.
+const IMAGE_PROMPT = `You are the image safety filter for a social debate app used by people aged 13 and up.
+Block the image if it contains ANY of: nudity or partial nudity, sexual or sexually suggestive content; graphic violence, gore, injury or dead bodies; hate symbols or extremist imagery; self-harm; illegal drugs being used, or weapons pointed at the viewer.
+Ordinary photos of people, food, places, products, memes, art, sports and animals are fine.
+Reply with JSON only: {"allowed": boolean}`;
+
+function toBase64(buf: ArrayBuffer): string {
+  const bytes = new Uint8Array(buf);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+async function imageAllowed(file: Blob, key: string): Promise<boolean> {
+  const body = JSON.stringify({
+    contents: [{ parts: [{ text: IMAGE_PROMPT }, { inline_data: { mime_type: file.type || "image/jpeg", data: toBase64(await file.arrayBuffer()) } }] }],
+    generationConfig: { responseMimeType: "application/json", temperature: 0 },
+  });
+  for (const model of MODELS) {
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(20000), body,
+      });
+      if (!res.ok) continue;
+      const out = await res.json();
+      if (out?.promptFeedback?.blockReason || out?.candidates?.[0]?.finishReason === "SAFETY") return false;
+      return JSON.parse(out?.candidates?.[0]?.content?.parts?.[0]?.text ?? "{}").allowed !== false;
+    } catch {
+      /* try the next model */
+    }
+  }
+  return true; // fail open
+}
+
 Deno.serve(async (req: Request) => {
   const key = Deno.env.get("GEMINI_API_KEY");
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -101,6 +137,35 @@ Deno.serve(async (req: Request) => {
     const { data: cfgRows } = await admin.rpc("get_push_config");
     const secret = (cfgRows as { secret: string }[] | null)?.[0]?.secret;
     if (!secret || req.headers.get("x-push-secret") !== secret) return json({ error: "Forbidden" }, 403);
+    if (payload.table === "comparisons" && payload.id) {
+      if (!key) return json({ skipped: "no-key" });
+      const { data: post } = await admin
+        .from("comparisons")
+        .select("id, prompt, fun_fact, angle, status, creator_id, options:comparison_options(label, statement, image_url)")
+        .eq("id", payload.id)
+        .maybeSingle<{ id: string; prompt: string | null; fun_fact: string | null; angle: string | null; status: string; creator_id: string | null;
+          options: { label: string; statement: string | null; image_url: string | null }[] }>();
+      if (!post || !["active", "scheduled"].includes(post.status)) return json({ skipped: "gone" });
+
+      const words = [post.prompt, post.fun_fact, post.angle, ...post.options.flatMap((o) => [o.label, o.statement])].filter((t): t is string => !!t?.trim());
+      const verdict = await classify(words, key, 15000);
+      const prefix = `${Deno.env.get("SUPABASE_URL")}/storage/v1/object/public/comparison-images/`;
+      const paths = post.options.flatMap((o) => (o.image_url?.startsWith(prefix) ? [decodeURIComponent(o.image_url.slice(prefix.length).split("?")[0])] : []));
+      const bad: string[] = [];
+      await Promise.all(paths.map(async (path) => {
+        const { data: file } = await admin.storage.from("comparison-images").download(path);
+        if (file && !(await imageAllowed(file, key))) bad.push(path);
+      }));
+      if (verdict.allowed && bad.length === 0) return json(verdict);
+
+      await admin.from("comparisons").update({ moderation_removed_at: new Date().toISOString() }).eq("id", post.id);
+      if (bad.length) await admin.storage.from("comparison-images").remove(bad);
+      if (post.creator_id) {
+        await admin.from("notifications").insert({ recipient_id: post.creator_id, type: "content_removed", entity_type: "comparison", entity_id: post.id });
+      }
+      return json({ removed: true, category: bad.length ? "image" : verdict.category });
+    }
+
     const table = payload.table === "card_comments" ? "card_comments" : payload.table === "comments" ? "comments" : null;
     if (!table || !payload.id) return json({ error: "Bad request" }, 400);
     if (!key) return json({ skipped: "no-key" });

@@ -98,7 +98,9 @@ begin
 end $$;
 reset role;
 
--- The onboarding deck picks two-option debates per chosen category.
+-- The onboarding deck picks two-option debates per chosen category, and only
+-- ones where both sides have a real photo (0129).
+update public.comparison_options set image_url = 'https://example.test/' || id || '.jpg' where image_url is null;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a1', false);
 set role authenticated;
 do $$

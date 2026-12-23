@@ -28,7 +28,7 @@ begin
   -- Under 13: false, nothing stored.
   ok := public.confirm_age((current_date - interval '10 years')::date);
   assert ok = false, 'under-13 accepted';
-  select birthdate, age_verified_at into r from public.profiles where id = '00000000-0000-0000-0000-0000000000b2';
+  select public.get_my_birthdate() as birthdate, age_verified_at into r from public.profiles where id = '00000000-0000-0000-0000-0000000000b2';
   assert r.birthdate is null and r.age_verified_at is null, 'under-13 data stored';
 
   -- Exactly 13 today is allowed; a later edit to an under-13 date is not.
@@ -47,7 +47,7 @@ declare ok boolean; r record;
 begin
   ok := public.confirm_age((current_date - interval '13 years')::date);
   assert ok, '13-year-old refused';
-  select birthdate, age_verified_at, terms_accepted_at into r from public.profiles where id = '00000000-0000-0000-0000-0000000000b1';
+  select public.get_my_birthdate() as birthdate, age_verified_at, terms_accepted_at into r from public.profiles where id = '00000000-0000-0000-0000-0000000000b1';
   assert r.age_verified_at is not null and r.terms_accepted_at is not null, 'stamps not set';
 
   update public.profiles set onboarding_completed_at = now() where id = '00000000-0000-0000-0000-0000000000b1';

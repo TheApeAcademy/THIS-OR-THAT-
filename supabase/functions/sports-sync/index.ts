@@ -57,6 +57,7 @@ function json(body: unknown, status = 200) {
 }
 
 // deno-lint-ignore no-explicit-any
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
 function score(v: Any): number | null {

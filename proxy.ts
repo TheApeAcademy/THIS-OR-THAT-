@@ -41,6 +41,8 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith("/card/") ||
     pathname.startsWith("/u/") ||
     pathname.startsWith("/compare/") ||
+    // Shared rank cards: they have their own link preview, so they must open signed out.
+    pathname.startsWith("/rank/") ||
     pathname.startsWith("/topic/") ||
     pathname.startsWith("/hashtag/") ||
     pathname.startsWith("/auth/") ||
@@ -93,5 +95,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icons|landing|sw.js|manifest.webmanifest).*)"],
+  matcher: ["/((?!_next/static|_next/image|_vercel|favicon.ico|icons|landing|sw.js|manifest.webmanifest).*)"],
 };

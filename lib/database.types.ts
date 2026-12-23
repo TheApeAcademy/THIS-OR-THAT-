@@ -2579,6 +2579,7 @@ export type Database = {
           show_play_score: boolean
           show_streak: boolean
           show_zodiac: boolean
+          zodiac_sign: string | null
           social_links: NonNullable<Json>
           social_links_visibility: string
           streak_freezes: number
@@ -3648,6 +3649,7 @@ export type Database = {
           comparison_id: string
         }[]
       }
+      get_my_birthdate: { Args: never; Returns: string }
       get_my_anonymous_comparison_ids: {
         Args: Record<PropertyKey, never>
         Returns: string[]

@@ -54,7 +54,7 @@ export default async function RootPage() {
     ? {
         href: `/d/${hero.id}`,
         title: hero.prompt || `${hero.options[0].label} or ${hero.options[1].label}?`,
-        meta: `${heroTotal.toLocaleString()} ${heroTotal === 1 ? "vote" : "votes"} · live`,
+        meta: `${heroTotal.toLocaleString("en")} ${heroTotal === 1 ? "vote" : "votes"} · live`,
         sides: hero.options.map((o) => ({ id: o.id, label: o.label, pct: heroPct(o.voteCount) })),
       }
     : {
@@ -78,7 +78,7 @@ export default async function RootPage() {
     <div className="min-h-[100dvh] bg-background" style={{ paddingTop: "var(--safe-top)" }}>
       <div className="mx-auto max-w-6xl px-5 md:px-10">
         <header className="flex h-16 items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
+          <Link href="/" aria-label="This or That" className="flex items-center gap-2">
             <LogoMark size={24} />
             <Wordmark size={17} className="hidden sm:inline" />
           </Link>
@@ -97,7 +97,7 @@ export default async function RootPage() {
 
         <section className="grid items-center gap-10 pb-14 pt-8 md:grid-cols-[1.1fr_1fr] md:pt-16">
           <div>
-            {weeklyVotes > 0 && <p className={`${kicker} text-text-muted`}>{weeklyVotes.toLocaleString()} {weeklyVotes === 1 ? "vote" : "votes"} cast and counting</p>}
+            {weeklyVotes > 0 && <p className={`${kicker} text-text-muted`}>{weeklyVotes.toLocaleString("en")} {weeklyVotes === 1 ? "vote" : "votes"} cast and counting</p>}
             <h1 className="mt-4 text-[48px] font-semibold leading-[0.95] tracking-[-0.045em] text-text-primary md:text-[76px]">
               Every choice
               <br />
@@ -130,7 +130,7 @@ export default async function RootPage() {
                     i === 0 ? "bg-this text-this-contrast" : "items-end bg-accent-fill text-right text-white"
                   }`}
                 >
-                  <span className={`${kicker} opacity-50`}>{i === 0 ? "This" : "That"}</span>
+                  <span className={`${kicker} opacity-90`}>{i === 0 ? "This" : "That"}</span>
                   <span>
                     <span className="font-display-tight block text-[48px] font-semibold leading-none md:text-[60px]">
                       {o.pct}
@@ -155,7 +155,7 @@ export default async function RootPage() {
                 See all polls →
               </Link>
             </div>
-            <div className="grid gap-2.5 sm:grid-cols-2 md:grid-cols-3">
+            <div className="grid gap-2.5 [&>*]:min-w-0 sm:grid-cols-2 md:grid-cols-3">
               {live.map((c) => (
                 <TrendTile key={c.id} c={c} hrefBase="/d" />
               ))}

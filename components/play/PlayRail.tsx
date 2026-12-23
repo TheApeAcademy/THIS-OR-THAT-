@@ -86,7 +86,7 @@ function YourGame({ score, rank, dayStreak }: { score: PlayRailProps["score"]; r
             )
           )}
           <span>
-            {rank ? <b className="text-accent">#{rank.toLocaleString()}</b> : <b className="text-text-muted">–</b>}{" "}
+            {rank ? <b className="text-accent">#{rank.toLocaleString("en")}</b> : <b className="text-text-muted">–</b>}{" "}
             <span className="text-text-secondary">in Trivia</span>
           </span>
         </div>
@@ -133,7 +133,7 @@ export function PlayRail({ viewerId, score, dayStreak, rank, leaders, subjects, 
                 <span className={clsx("w-4 font-mono text-[12px]", i < 3 ? "text-[#f2a23a]" : "text-text-muted")}>{i + 1}</span>
                 <Avatar src={l.avatarUrl} name={l.username} size={26} />
                 <span className={clsx("min-w-0 flex-1 truncate text-[13.5px] text-text-primary", me ? "font-bold" : "font-medium")}>@{l.username}</span>
-                <span className="font-mono text-[12px] text-text-secondary">{l.correct.toLocaleString()}</span>
+                <span className="font-mono text-[12px] text-text-secondary">{l.correct.toLocaleString("en")}</span>
               </div>
             );
           })}
@@ -141,7 +141,7 @@ export function PlayRail({ viewerId, score, dayStreak, rank, leaders, subjects, 
       )}
       {variant === "play" && subjects.length > 0 && (
         <section className={box}>
-          <Head title="Subjects" right={`${left.toLocaleString()} QUESTIONS`} />
+          <Head title="Subjects" right={`${left.toLocaleString("en")} QUESTIONS`} />
           {subjects.map((s) => (
             <Link
               key={s.slug}
@@ -149,7 +149,7 @@ export function PlayRail({ viewerId, score, dayStreak, rank, leaders, subjects, 
               className="flex justify-between border-t border-border py-2 text-[13.5px] text-text-primary first-of-type:border-t-0 hover:text-accent"
             >
               <span>{s.label}</span>
-              <span className="font-mono text-[12px] text-text-muted">{s.count.toLocaleString()}</span>
+              <span className="font-mono text-[12px] text-text-muted">{s.count.toLocaleString("en")}</span>
             </Link>
           ))}
         </section>

@@ -222,7 +222,7 @@ export function SquircleTile({
         )}
         style={{ color: ink }}
       >
-        <span className="label-mono" style={{ opacity: kicker && !(topBar && showPct) ? 0.8 : 0 }}>
+        <span className="label-mono" style={{ opacity: kicker && !(topBar && showPct) ? 1 : 0 }}>
           {kicker ?? "\u00a0"}
         </span>
         <div className="min-w-0 max-w-full">

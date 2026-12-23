@@ -472,7 +472,7 @@ export function CreateForm({
                   {duplicate.prompt || "Same matchup"}
                   {duplicate.angle ? ` · ${duplicate.angle}` : ""}. One debate per topic keeps the votes in one place.
                 </p>
-                <p className="label-mono mt-1.5 text-text-muted">{duplicate.votes.toLocaleString()} {duplicate.votes === 1 ? "vote" : "votes"}</p>
+                <p className="label-mono mt-1.5 text-text-muted">{duplicate.votes.toLocaleString("en")} {duplicate.votes === 1 ? "vote" : "votes"}</p>
               </div>
               <a
                 href={`/comparison/${duplicate.id}`}
@@ -811,6 +811,7 @@ export function CreateForm({
                   <span className="text-[15px] text-text-primary">Category</span>
                   <span className="relative flex items-center gap-1 text-[15px] text-text-secondary">
                     <select
+                      aria-label="Category"
                       value={categoryId}
                       onChange={(e) => setCategoryId(e.target.value)}
                       className="cursor-pointer appearance-none bg-transparent pr-4 text-right text-text-secondary outline-none"
@@ -841,6 +842,7 @@ export function CreateForm({
             </SettingRow>
             <SettingRow title="Who can see this" body="Followers-only debates skip Discover and search." dim={isAnonymous}>
               <select
+                aria-label="Who can see this"
                 value={isAnonymous ? "public" : visibility}
                 onChange={(e) => setVisibility(e.target.value as ComparisonVisibility)}
                 className="shrink-0 cursor-pointer bg-transparent text-right text-sm text-text-secondary outline-none"
@@ -890,6 +892,7 @@ export function CreateForm({
                     className="w-full resize-none rounded-[14px] border border-border bg-surface px-3.5 py-3 text-sm text-text-primary outline-none placeholder:text-text-muted focus:border-accent"
                   />
                   <select
+                    aria-label="Subject"
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     className="h-11 w-full rounded-[14px] border border-border bg-surface px-3 text-sm text-text-primary outline-none focus:border-accent"

@@ -13,7 +13,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 // GEMINI_MODEL function secret to pin one.
 const GEMINI_MODEL = Deno.env.get("GEMINI_MODEL") ?? "gemini-flash-latest";
 const BUCKETS = ["comparison-images", "profile-photos", "avatars"];
-const MAX_BYTES = 6_000_000;
+// At or above the buckets' own 8 MiB cap, so no accepted upload is too big to check.
+const MAX_BYTES = 8_388_608;
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
