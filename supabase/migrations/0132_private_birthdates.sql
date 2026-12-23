@@ -1,8 +1,8 @@
 -- PRIVACY: profiles are publicly readable, and that included birthdate, for an
 -- app used from age 13. The app only ever needed the star sign on other
--- people's cards, so publish that (and only while the owner shows it) and take
--- birthdate away from the API. Deploy together with the app code that reads
--- zodiac_sign; the older build selects birthdate and would error.
+-- people's cards, so publish that (and only while the owner shows it) and give
+-- people their own birthdate through a function. 0135 then takes the column
+-- away from the API, once the app no longer selects it.
 create or replace function public.zodiac_name(p_birthdate date)
 returns text language sql immutable set search_path = '' as $$
   select case
@@ -24,19 +24,6 @@ $$;
 
 alter table public.profiles add column if not exists zodiac_sign text
   generated always as (case when show_zodiac then public.zodiac_name(birthdate) end) stored;
-
--- Column grants replace the table-wide one. A new profiles column is therefore
--- private until a migration grants it.
-do $$
-declare
-  v_cols text;
-begin
-  select string_agg(quote_ident(column_name), ', ' order by ordinal_position) into v_cols
-  from information_schema.columns
-  where table_schema = 'public' and table_name = 'profiles' and column_name <> 'birthdate';
-  revoke select on public.profiles from anon, authenticated;
-  execute format('grant select (%s) on public.profiles to anon, authenticated', v_cols);
-end $$;
 
 create or replace function public.get_my_birthdate()
 returns date language sql stable security definer set search_path = '' as $$

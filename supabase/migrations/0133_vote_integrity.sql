@@ -172,3 +172,42 @@ begin
   values (v_user_id, p_comparison_id, v_existing_option_id, p_option_id, nullif(btrim(p_reason), ''));
 end;
 $function$;
+
+-- A Duo answer must still count when its poll closes halfway through the test.
+CREATE OR REPLACE FUNCTION public.duo_answer(p_test uuid, p_comparison uuid, p_option uuid)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare
+  t record;
+  v_mine int;
+  v_theirs int;
+  v_other uuid;
+begin
+  select * into t from public.duo_tests where id = p_test;
+  if t.id is null or auth.uid() not in (t.creator_id, coalesce(t.partner_id, t.creator_id)) then raise exception 'Not your Duo test'; end if;
+  if not (p_comparison = any(t.comparison_ids)) then raise exception 'That debate isn''t in this test'; end if;
+  if not exists (select 1 from public.comparison_options where id = p_option and comparison_id = p_comparison) then
+    raise exception 'That option isn''t on this debate';
+  end if;
+  insert into public.duo_answers (test_id, user_id, comparison_id, option_id) values (p_test, auth.uid(), p_comparison, p_option)
+  on conflict (test_id, user_id, comparison_id) do update set option_id = excluded.option_id, created_at = now();
+  -- If the poll is still open, it's a real vote too (first pick only, like the feed).
+  insert into public.votes (user_id, comparison_id, option_id)
+  select auth.uid(), p_comparison, p_option where private.poll_is_open(p_comparison)
+  on conflict (user_id, comparison_id) do nothing;
+
+  -- Both done: tell both.
+  v_other := case when auth.uid() = t.creator_id then t.partner_id else t.creator_id end;
+  if v_other is null then return; end if;
+  select count(*) into v_mine from public.duo_answers where test_id = p_test and user_id = auth.uid();
+  select count(*) into v_theirs from public.duo_answers where test_id = p_test and user_id = v_other;
+  if v_mine = 10 and v_theirs = 10 and not exists (
+    select 1 from public.notifications where type = 'duo_ready' and entity_id = p_test) then
+    insert into public.notifications (recipient_id, actor_id, type, entity_type, entity_id)
+    values (v_other, auth.uid(), 'duo_ready', 'duo', p_test), (auth.uid(), v_other, 'duo_ready', 'duo', p_test);
+  end if;
+end;
+$function$;
