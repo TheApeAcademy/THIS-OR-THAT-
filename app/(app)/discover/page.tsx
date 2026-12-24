@@ -59,7 +59,8 @@ export default async function DiscoverPage({
     trendingQuery = trendingQuery.eq("category_id", activeCategory.id);
   }
 
-  const { data: trending } = await trendingQuery.returns<RawComparisonWithOptions[]>();
+  const { data: trending, error } = await trendingQuery.returns<RawComparisonWithOptions[]>();
+  if (error) throw new Error(`Discover failed to load: ${error.message}`);
 
   const trendingIds = (trending ?? []).map((c) => c.id);
   const { data: myVotes } = user

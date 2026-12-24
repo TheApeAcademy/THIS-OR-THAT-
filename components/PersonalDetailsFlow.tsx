@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { createClient } from "@/lib/supabase/client";
+import { invokeEdgeFunction } from "@/lib/edgeFunctions";
 import { Button } from "@/components/ui/Button";
 import { saveProfileAnswersAction } from "@/lib/actions/profileAnswers";
 import { PERSONAL_QUESTIONS } from "@/lib/personalQuestions";
@@ -44,8 +44,7 @@ export function PersonalDetailsFlow({
     setGenerating(true);
     setNote(null);
     try {
-      const supabase = createClient();
-      const { data, error } = await supabase.functions.invoke<AiBioResult>("summarize-profile-answers");
+      const { data, error } = await invokeEdgeFunction<AiBioResult>("summarize-profile-answers");
       if (error) {
         setNote("Something went wrong generating your bio.");
       } else if (data?.needsMoreAnswers) {

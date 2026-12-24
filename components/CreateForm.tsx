@@ -8,6 +8,7 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { clsx } from "clsx";
 import { createClient } from "@/lib/supabase/client";
+import { invokeEdgeFunction } from "@/lib/edgeFunctions";
 import { MAX_CLIP_BYTES, MAX_CLIP_SECONDS, clipDuration, clipKind, uploadClip } from "@/lib/clipUpload";
 import {
   createComparisonAction,
@@ -199,11 +200,7 @@ export function CreateForm({
     setAiError(null);
     setAiSuggestion(null);
     try {
-      const supabase = createClient();
-      const { data, error } = await supabase.functions.invoke<{ suggestion?: string; error?: string }>(
-        "improve-question",
-        { body: { prompt: prompt.trim(), options: trimmedLabels.filter(Boolean) } }
-      );
+      const { data, error } = await invokeEdgeFunction<{ suggestion?: string; error?: string }>("improve-question", { prompt: prompt.trim(), options: trimmedLabels.filter(Boolean) });
       if (error || data?.error) {
         setAiError("Couldn't get a suggestion right now.");
       } else if (data?.suggestion) {

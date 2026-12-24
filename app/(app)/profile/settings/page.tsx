@@ -13,6 +13,7 @@ import { ThemeSettings } from "@/components/ThemeSettings";
 import { NotificationSettings } from "@/components/NotificationSettings";
 import { ProfileActionRow } from "@/components/ProfileActionRow";
 import { TwoFactorSettings } from "@/components/TwoFactorSettings";
+import { ReportProblem } from "@/components/ReportProblem";
 import { PasskeySettings } from "@/components/PasskeySettings";
 import { LoginHistory } from "@/components/LoginHistory";
 import { DiscoverabilitySettings } from "@/components/DiscoverabilitySettings";
@@ -203,6 +204,7 @@ export default async function SettingsPage() {
           label="Data & personalisation"
           content={<DataConsentSettings initialTier={(profile?.data_consent as DataConsentTier) ?? "personalized"} />}
         />
+        <ProfileActionRow label="Report a problem" content={<ReportProblem />} />
         <ProfileActionRow
           label="Account"
           content={

@@ -1,30 +1,7 @@
 "use server";
 
-import { createHash } from "node:crypto";
-import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { deviceLabelFromUserAgent } from "@/lib/deviceLabel";
-
-/** Best-effort login-history entry — never blocks the sign-in it's logging. */
-export async function recordLoginAction(userId: string) {
-  try {
-    const supabase = await createClient();
-    const hdrs = await headers();
-    const userAgent = hdrs.get("user-agent");
-    const forwardedFor = hdrs.get("x-forwarded-for");
-    const ip = forwardedFor?.split(",")[0]?.trim();
-
-    await supabase.from("user_sessions").insert({
-      user_id: userId,
-      device_label: deviceLabelFromUserAgent(userAgent),
-      user_agent: userAgent,
-      ip_hash: ip ? createHash("sha256").update(ip).digest("hex") : null,
-    });
-  } catch {
-    // ignore — login history is a nice-to-have, not a login gate
-  }
-}
 
 export interface LoginHistoryRow {
   id: string;

@@ -46,6 +46,9 @@ export async function proxy(request: NextRequest) {
     pathname.startsWith("/topic/") ||
     pathname.startsWith("/hashtag/") ||
     pathname.startsWith("/auth/") ||
+    // Checks the session itself, answers in JSON rather than redirects, and
+    // has to be reachable mid-2FA so a backup code can be redeemed.
+    pathname.startsWith("/api/fn/") ||
     pathname.startsWith("/d/") ||
     pathname.startsWith("/explore") ||
     // Duo invite links: the page itself shows a signed-out visitor the invite.

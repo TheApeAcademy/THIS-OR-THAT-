@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { signInAction, type AuthActionState } from "@/lib/actions/auth";
 import { Button } from "@/components/ui/Button";
+import { PasskeySignInButton } from "@/components/PasskeySignInButton";
 import { FormField } from "@/components/ui/FormField";
 import { MailIcon, LockIcon, AlertIcon } from "@/components/ui/icons";
 
@@ -60,6 +61,7 @@ function LoginForm() {
       <Button type="submit" disabled={isPending}>
         {isPending ? "Signing in…" : "Sign in"}
       </Button>
+      <PasskeySignInButton next={next} />
       <p className="mt-auto pt-10 text-center text-sm text-text-secondary">
         New here?{" "}
         <Link href={signupHref} className="font-semibold text-text-primary">

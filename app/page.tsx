@@ -130,7 +130,7 @@ export default async function RootPage() {
                     i === 0 ? "bg-this text-this-contrast" : "items-end bg-accent-fill text-right text-white"
                   }`}
                 >
-                  <span className={`${kicker} opacity-90`}>{i === 0 ? "This" : "That"}</span>
+                  <span className={`${kicker}`}>{i === 0 ? "This" : "That"}</span>
                   <span>
                     <span className="font-display-tight block text-[48px] font-semibold leading-none md:text-[60px]">
                       {o.pct}
@@ -194,7 +194,7 @@ export default async function RootPage() {
                 <p className="mt-1 text-[12px] font-semibold">Movies</p>
               </div>
               <div className="bg-accent-fill p-3 text-right text-white">
-                <span className={`${kicker} opacity-80`}>That</span>
+                <span className={`${kicker}`}>That</span>
                 <p className="mt-1 font-display text-[28px] font-extrabold leading-none tracking-[-0.04em]">
                   14<span className="text-[14px]">%</span>
                 </p>

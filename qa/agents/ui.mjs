@@ -4,7 +4,7 @@ import { chromium } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync } from "node:fs";
 import { APP, reporter } from "../lib.mjs";
-import { URL_, PASSWORD, sql } from "../stack.mjs";
+import { PASSWORD, USERS, calls, sql, state } from "../stack.mjs";
 const SIZES = { phone: [390, 844], tablet: [820, 1180], laptop: [1440, 900] };
 const POLL = "20000000-0000-4000-8000-000000000001";
 const PUBLIC = { landing: "/", login: "/login", signup: "/signup", explore: "/explore", poll: `/d/${POLL}`, topic: "/topic/afrobeats", rank: "/rank/ada_qa/all", terms: "/terms", privacy: "/privacy" };
@@ -13,6 +13,12 @@ export async function run({ out = "qa/report" } = {}) {
   const r = reporter("ui"), a = reporter("accessibility"); mkdirSync(`${out}/shots`, { recursive: true });
   const b = await chromium.launch(process.env.QA_CHROME ? { executablePath: process.env.QA_CHROME } : {});
   const violations = new Map();
+  // Something still fading in reads as low contrast, so only what's there on a second look counts.
+  async function audit(p) {
+    const scan = async () => (await new AxeBuilder({ page: p }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations;
+    const first = await scan(); if (!first.length) return first;
+    await p.waitForTimeout(1500); return scan();
+  }
   async function login(ctx, who) {
     const p = await ctx.newPage(); await p.goto(`${APP}/login`, { waitUntil: "networkidle" });
     await p.locator('input[type="email"], input[name="email"]').first().fill(`${who}@qa.test`); await p.locator('input[type="password"]').first().fill(PASSWORD);
@@ -38,7 +44,7 @@ export async function run({ out = "qa/report" } = {}) {
         if (m.over > 1) bad.push(`scrolls sideways by ${m.over}px (${m.wide.join(", ")})`);
         if (m.broken) bad.push(`${m.broken} broken image(s)`); if (m.empty) bad.push("page is blank"); if (m.crash) bad.push("shows an error screen");
         await p.screenshot({ path: `${out}/shots/${size}-${name}.png` });
-        if (size === "phone") for (const v of (await new AxeBuilder({ page: p }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations) if (["serious", "critical"].includes(v.impact)) { const k = violations.get(v.id) ?? { impact: v.impact, help: v.help, pages: [], ex: v.nodes[0]?.html.slice(0, 160) }; k.pages.push(`${name} (${v.nodes.length})`); violations.set(v.id, k); }
+        if (size === "phone") for (const v of await audit(p)) if (["serious", "critical"].includes(v.impact)) { const k = violations.get(v.id) ?? { impact: v.impact, help: v.help, pages: [], ex: v.nodes[0]?.html.slice(0, 160) }; k.pages.push(`${name} (${v.nodes.length})`); violations.set(v.id, k); }
         await p.close(); return [...bad, ...new Set(errs)].join("; ");
       });
     }
@@ -49,6 +55,38 @@ export async function run({ out = "qa/report" } = {}) {
       const n = sql(`select count(*) from public.votes where comparison_id='${POLL}' and user_id='10000000-0000-4000-8000-000000000001'`);
       return n !== "1" ? "the tap didn't store a vote" : !/%/.test(seen) && "no percentage shown after voting";
     });
+    if (size === "laptop" && signedIn) {
+      await r.check("Signing in is written to login history", "high", async () => sql(`select count(*) from public.user_sessions where user_id='${USERS.ada}'`) === "0" && "nothing recorded");
+      await r.check("A passkey can be added, then used to sign in", "high", async () => {
+        const ctx = await b.newContext(base); await login(ctx, "bayo"); const p = await ctx.newPage();
+        const cdp = await ctx.newCDPSession(p); await cdp.send("WebAuthn.enable");
+        await cdp.send("WebAuthn.addVirtualAuthenticator", { options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
+        await p.goto(`${APP}/profile/settings`, { waitUntil: "networkidle" }); await p.getByRole("button", { name: "Security" }).click(); await p.getByRole("button", { name: "Add a passkey" }).click(); await p.getByText("QA device").waitFor({ timeout: 10000 });
+        const logins = () => Number(sql(`select count(*) from public.user_sessions where user_id='${USERS.bayo}'`)), before = logins();
+        await ctx.clearCookies(); await p.goto(`${APP}/login?next=/saved`, { waitUntil: "networkidle" }); await p.getByRole("button", { name: "Sign in with a passkey" }).click();
+        await p.waitForURL((u) => u.pathname === "/saved", { timeout: 15000 }); await ctx.close();
+        return logins() !== before + 1 && `login history went from ${before} to ${logins()}`;
+      });
+      await r.check("AI and photo features reach their edge function", "high", async () => {
+        const p = await user.newPage(); await p.goto(`${APP}/profile`, { waitUntil: "networkidle" }); await p.getByRole("button", { name: "Ask my AI" }).click(); await p.waitForTimeout(1500); await p.close();
+        return !calls.some((c) => c.fn === "tell-me-about-me") && "the call never arrived";
+      });
+      await r.check("Report a problem reaches the report queue", "high", async () => {
+        const p = await user.newPage(); await p.goto(`${APP}/profile/settings`, { waitUntil: "networkidle" }); await p.getByRole("button", { name: "Report a problem" }).click();
+        await p.getByLabel("What went wrong?").fill("QA: the button is stuck"); await p.getByRole("button", { name: "Send", exact: true }).click(); await p.getByText("Got it, thanks.").waitFor({ timeout: 10000 }); await p.close();
+        return sql("select count(*) from public.reports where target_type='app' and details='QA: the button is stuck'") !== "1" && "not stored";
+      });
+      await r.check("An outage says so instead of looking empty", "high", async () => {
+        const p = await anon.newPage(), bad = []; state.down = true;
+        try {
+          await p.goto(`${APP}/explore`, { timeout: 60000 }); if (!/Couldn't load debates/.test(await p.locator("body").innerText())) bad.push("explore looks empty");
+          const res = await p.goto(`${APP}/d/${POLL}`, { timeout: 60000 }); if (res.status() === 404 || !/didn't load|Couldn't load/i.test(await p.locator("body").innerText())) bad.push("a live debate claims not to exist");
+          await p.goto(`${APP}/login`); await p.locator('input[name="email"]').fill("ada@qa.test"); await p.locator('input[name="password"]').fill(PASSWORD); await p.keyboard.press("Enter");
+          await p.getByText("can't reach our servers").waitFor({ timeout: 30000 }).catch(() => bad.push("sign-in doesn't explain"));
+        } finally { state.down = false; await p.close(); }
+        return bad.join("; ");
+      });
+    }
     await anon.close(); await user.close();
   }
   await b.close();

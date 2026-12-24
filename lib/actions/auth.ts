@@ -3,6 +3,8 @@
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { recordLogin } from "@/lib/loginHistory";
+import { safeNextPath } from "@/lib/safeNext";
 
 export interface AuthActionState {
   error?: string;
@@ -14,14 +16,10 @@ export interface ResetActionState {
   sent?: boolean;
 }
 
-// Only ever redirect to a path already inside this app - formData is
-// visitor-controlled, so a bare "/foo" is fine but "//evil.com" or
-// "https://evil.com" (browsers treat a leading "//" as protocol-relative)
-// must never be honored.
-function safeNextPath(value: FormDataEntryValue | null): string | null {
-  const path = typeof value === "string" ? value : null;
-  if (!path || !/^\/(?![/\\])/.test(path)) return null;
-  return path;
+// An outage otherwise reads as "fetch failed" or "{}".
+function authErrorMessage(error: { name: string; message: string; status?: number }): string {
+  const down = error.name === "AuthRetryableFetchError" || error.name === "AuthUnknownError" || (error.status ?? 0) >= 500;
+  return down ? "We can't reach our servers right now. Try again in a few minutes." : error.message;
 }
 
 async function getOrigin() {
@@ -40,8 +38,9 @@ export async function signInAction(
   const next = safeNextPath(formData.get("next"));
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return { error: error.message };
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) return { error: authErrorMessage(error) };
+  await recordLogin(supabase, data.user.id);
 
   redirect(next ?? "/home");
 }
@@ -68,7 +67,7 @@ export async function signUpAction(
     password,
     options: { data: { username }, emailRedirectTo: `${await getOrigin()}/auth/callback?next=${encodeURIComponent(after)}` },
   });
-  if (error) return { error: error.message };
+  if (error) return { error: authErrorMessage(error) };
 
   // Supabase returns a "success" response with no error and an empty identities
   // array when the email is already registered (to avoid leaking which emails
@@ -78,7 +77,8 @@ export async function signUpAction(
     return { error: "An account with this email already exists. Try signing in instead." };
   }
 
-  if (!data.session) return { needsConfirmation: true };
+  if (!data.session || !data.user) return { needsConfirmation: true };
+  await recordLogin(supabase, data.user.id);
 
   redirect(next ? `/onboarding?next=${encodeURIComponent(next)}` : "/onboarding");
 }
@@ -100,7 +100,7 @@ export async function requestPasswordResetAction(
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${origin}/auth/callback?next=/reset-password`,
   });
-  if (error) return { error: error.message };
+  if (error) return { error: authErrorMessage(error) };
 
   return { sent: true };
 }

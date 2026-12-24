@@ -30,10 +30,10 @@ export function AchievementBadges({ earned, reputation }: { earned: string[]; re
               title={got ? b.label : `Locked - ${b.how}`}
               className={
                 "flex w-20 shrink-0 flex-col items-center gap-1 rounded-xl p-2 text-center " +
-                (got ? "bg-accent/10" : "bg-surface opacity-80 grayscale")
+                (got ? "bg-accent/10" : "bg-surface grayscale")
               }
             >
-              <span className="text-2xl" aria-hidden>
+              <span className={got ? "text-2xl" : "text-2xl opacity-60"} aria-hidden>
                 {b.emoji}
               </span>
               <span className="text-[11px] font-semibold leading-tight text-text-primary">{b.label}</span>

@@ -34,14 +34,17 @@ interface PublicComparisonRow {
 
 const getComparison = cache(async (id: string) => {
   const supabase = await createClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("comparisons")
     .select(
       "id, prompt, view_count, comment_count, comments_locked, verified_at, created_at, creator_id, comparison_hashtags(hashtags(tag)), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, media_url, media_type, media_removed_at, vote_count), profiles!comparisons_creator_id_fkey(username, avatar_url, profile_photo_url, verification_type)"
     )
     .eq("id", id)
     .eq("status", "active")
-    .single<PublicComparisonRow>();
+    .maybeSingle<PublicComparisonRow>();
+  // 22P02 is a malformed id, so genuinely not found. Anything else is an
+  // outage, and a 404 would tell people (and Google) the debate is gone.
+  if (error && error.code !== "22P02") throw new Error(`Debate failed to load: ${error.message}`);
   return data;
 });
 

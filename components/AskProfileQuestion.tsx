@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { invokeEdgeFunction } from "@/lib/edgeFunctions";
 import { Button } from "@/components/ui/Button";
 
 interface FunctionResult {
@@ -24,10 +24,7 @@ export function AskProfileQuestion() {
     setNote(null);
     setAnswer(null);
     try {
-      const supabase = createClient();
-      const { data, error } = await supabase.functions.invoke<FunctionResult>("ask-profile-question", {
-        body: { question: trimmed },
-      });
+      const { data, error } = await invokeEdgeFunction<FunctionResult>("ask-profile-question", { question: trimmed });
       if (error) {
         setNote("Something went wrong answering that.");
       } else if (data?.needsMoreVotes) {

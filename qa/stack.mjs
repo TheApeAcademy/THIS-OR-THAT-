@@ -63,6 +63,7 @@ const session = (id, mail) => {
   return { access_token, token_type: "bearer", expires_in: 86400, expires_at: Math.floor(Date.now() / 1000) + 86400, refresh_token: id, user: userJson(id) };
 };
 export const calls = []; // edge-function traffic, for assertions
+export const state = { down: false }; // true = every request fails, as in an outage
 
 export async function start({ quiet } = {}) {
   execFileSync("bash", ["supabase/tests/run_migrations.sh", DB], { stdio: quiet ? "ignore" : "inherit" });
@@ -74,9 +75,12 @@ export async function start({ quiet } = {}) {
     for await (const c of req) chunks.push(c);
     const body = Buffer.concat(chunks);
     const cors = { "access-control-allow-origin": req.headers.origin ?? "*", "access-control-allow-headers": req.headers["access-control-request-headers"] ?? "*", "access-control-allow-methods": "*", "access-control-allow-credentials": "true", "access-control-expose-headers": "*" };
-    const send = (code, o, h = {}) => { res.writeHead(code, { "content-type": "application/json", ...cors, ...h }); res.end(typeof o === "string" || Buffer.isBuffer(o) ? o : JSON.stringify(o)); };
+    // The real edge functions send no CORS headers, so neither does this.
+    const isFn = u.pathname.startsWith("/functions/v1/");
+    const send = (code, o, h = {}) => { res.writeHead(code, { "content-type": "application/json", ...(isFn ? {} : cors), ...h }); res.end(typeof o === "string" || Buffer.isBuffer(o) ? o : JSON.stringify(o)); };
     try {
       if (req.method === "OPTIONS") return send(200, {});
+      if (state.down) return send(503, { message: "outage" });
       if (u.pathname.startsWith("/rest/v1")) {
         const headers = Object.fromEntries(Object.entries(req.headers).filter(([k]) => !["host", "connection", "content-length", "apikey"].includes(k)));
         if (headers.authorization === `Bearer ${ANON}`) delete headers.authorization;
@@ -93,8 +97,18 @@ export async function start({ quiet } = {}) {
         return id && j.password === PASSWORD ? send(200, session(id, j.email)) : send(400, { code: 400, error_code: "invalid_credentials", msg: "Invalid login credentials" });
       }
       if (u.pathname === "/auth/v1/user") { const me = claims.sub && userJson(claims.sub); return me ? send(200, me) : send(401, { code: 401, msg: "no session" }); }
+      if (u.pathname === "/auth/v1/verify") { const id = JSON.parse(body || "{}").token_hash; const me = Object.values(USERS).includes(id) && userJson(id); return me ? send(200, session(id, me.email)) : send(403, { code: 403, error_code: "otp_expired", msg: "expired" }); }
       if (u.pathname.startsWith("/auth/v1/")) return send(200, {});
-      if (u.pathname.startsWith("/functions/v1/")) { calls.push({ fn: u.pathname.split("/")[3], body: String(body) }); return send(200, { allowed: true, ok: true, blocked: [], results: [] }); }
+      if (isFn) {
+        const fn = u.pathname.split("/")[3], j = JSON.parse(body.length ? body : "{}"); calls.push({ fn, body: String(body) });
+        // Passkeys: the browser's half is real (a virtual authenticator); the signature check itself lives in the edge function and isn't run here.
+        const challenge = randomUUID().replace(/-/g, "");
+        if (fn === "webauthn-register-options") return send(200, { options: { challenge, rp: { id: "localhost", name: "QA" }, user: { id: b64(claims.sub), name: "qa", displayName: "qa" }, pubKeyCredParams: [{ type: "public-key", alg: -7 }], authenticatorSelection: { residentKey: "required", userVerification: "preferred" } } });
+        if (fn === "webauthn-register-verify") { sql(`insert into public.passkey_credentials(user_id,credential_id,public_key,device_label) values ('${claims.sub}','${j.response.id.replace(/[^\w-]/g, "")}','qa','QA device')`); return send(200, { success: true }); }
+        if (fn === "webauthn-auth-options") return send(200, { options: { challenge, rpId: "localhost", allowCredentials: [], userVerification: "required" }, challengeRowId: randomUUID() });
+        if (fn === "webauthn-auth-verify") { const id = sql(`select user_id from public.passkey_credentials where credential_id='${j.response.id.replace(/[^\w-]/g, "")}'`); return id ? send(200, { tokenHash: id }) : send(400, { error: "Passkey not recognized" }); }
+        return send(200, { allowed: true, ok: true, blocked: [], results: [] });
+      }
       if (u.pathname.startsWith("/storage/v1/object/public/")) {
         const hue = [...u.pathname].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
         return send(200, `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="hsl(${hue},55%,52%)"/><stop offset="1" stop-color="hsl(${(hue + 50) % 360},60%,28%)"/></linearGradient></defs><rect width="800" height="1000" fill="url(#g)"/></svg>`, { "content-type": "image/svg+xml" });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { invokeEdgeFunction } from "@/lib/edgeFunctions";
 import { setFeatureFlagPctAction, type FeatureFlagRow } from "@/lib/actions/admin";
 
 interface BackfillResult {
@@ -19,8 +19,7 @@ function StockPhotoBackfill() {
     setRunning(true);
     setResult(null);
     try {
-      const supabase = createClient();
-      const { data, error } = await supabase.functions.invoke<BackfillResult>("backfill-stock-images");
+      const { data, error } = await invokeEdgeFunction<BackfillResult>("backfill-stock-images");
       setResult(error || data?.error ? { updated: 0, skipped: 0, remaining: 0, error: "Backfill failed - check that UNSPLASH_ACCESS_KEY/PEXELS_API_KEY are set." } : data!);
     } catch {
       setResult({ updated: 0, skipped: 0, remaining: 0, error: "Backfill failed to run." });

@@ -47,7 +47,9 @@ export default async function ExplorePage({
     .order("vote_count", { ascending: false })
     .limit(24);
   if (activeCategory) trendingQuery = trendingQuery.eq("category_id", activeCategory.id);
-  const { data: trending } = await trendingQuery.returns<RawComparisonWithOptions[]>();
+  const { data: trending, error } = await trendingQuery.returns<RawComparisonWithOptions[]>();
+  // An outage must not read as "Nothing trending here yet".
+  if (error) throw new Error(`Explore failed to load: ${error.message}`);
   const cards = (trending ?? []).map((c) => toComparisonCardData(c, null)).filter((c) => c !== null);
 
   const { data: divisiveRows } = await supabase.rpc("get_most_divisive_comparisons", { p_limit: 12 });

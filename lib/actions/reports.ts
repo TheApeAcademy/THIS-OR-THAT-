@@ -45,3 +45,19 @@ export async function reportClipCopyrightAction(optionId: string, reason: string
   });
   return error ? { error: "Couldn't send the report. Try again." } : {};
 }
+
+/** Settings > Report a problem: about the app itself, not someone's content (0136). */
+export async function reportProblemAction(text: string): Promise<{ error?: string }> {
+  const details = text.trim().slice(0, 500);
+  if (!details) return { error: "Tell us what went wrong first." };
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Sign in to report a problem." };
+  // target_id can't be null, and there's no content to point at.
+  const { error } = await supabase
+    .from("reports")
+    .insert({ reporter_id: user.id, target_type: "app", target_id: user.id, reason: "other", details });
+  return error ? { error: "Couldn't send that. Try again." } : {};
+}

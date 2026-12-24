@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { createClient } from "@/lib/supabase/client";
+import { invokeEdgeFunction } from "@/lib/edgeFunctions";
 
 interface BackupCodesResult {
   codes?: string[];
@@ -56,7 +57,7 @@ export function TwoFactorSettings({ initialEnabled }: { initialEnabled: boolean 
       if (verifyError) throw verifyError;
 
       const { data: codesData, error: codesError } =
-        await supabase.functions.invoke<BackupCodesResult>("generate-backup-codes");
+        await invokeEdgeFunction<BackupCodesResult>("generate-backup-codes");
       if (codesError || !codesData?.codes) {
         // 2FA itself is on even if backup codes failed — surface separately.
         setStep("enabled");
@@ -94,9 +95,8 @@ export function TwoFactorSettings({ initialEnabled }: { initialEnabled: boolean 
     setBusy(true);
     setError(null);
     try {
-      const supabase = createClient();
       const { data, error: codesError } =
-        await supabase.functions.invoke<BackupCodesResult>("generate-backup-codes");
+        await invokeEdgeFunction<BackupCodesResult>("generate-backup-codes");
       if (codesError || !data?.codes) throw new Error(data?.error ?? codesError?.message);
       setCodes(data.codes);
       setStep("codes");

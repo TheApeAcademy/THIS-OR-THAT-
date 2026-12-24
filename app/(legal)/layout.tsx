@@ -32,7 +32,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
                 </a>
               </>
             ) : (
-              <>Questions? Use Report a problem in the app.</>
+              <>Questions? Use Report a problem in Settings.</>
             )}
           </footer>
         </div>

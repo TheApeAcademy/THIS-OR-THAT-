@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { invokeEdgeFunction } from "@/lib/edgeFunctions";
 import { Button } from "@/components/ui/Button";
 
 interface FunctionResult {
@@ -26,10 +26,7 @@ export function DebateAiOpinion({
     setLoading(true);
     setNote(null);
     try {
-      const supabase = createClient();
-      const { data, error } = await supabase.functions.invoke<FunctionResult>("debate-ai-opinion", {
-        body: { comparisonId, regenerate },
-      });
+      const { data, error } = await invokeEdgeFunction<FunctionResult>("debate-ai-opinion", { comparisonId, regenerate });
       if (error) {
         setNote("Something went wrong generating a take.");
       } else if (data?.needsMoreActivity) {

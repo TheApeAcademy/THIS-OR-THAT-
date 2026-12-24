@@ -44,17 +44,19 @@ export default async function ComparisonPage({ params }: { params: Promise<{ id:
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const [{ data: comparison }, { data: me }] = await Promise.all([
+  const [{ data: comparison, error }, { data: me }] = await Promise.all([
     supabase
       .from("comparisons")
       .select(
         "id, prompt, creator_id, created_at, is_anonymous, verified_at, trending_since, angle, parent_id, fun_fact, view_count, comment_count, repost_count, ai_opinion, post_type, type_meta, settled_at, result_void, correct_side, match:sports_matches(league, status, home_score, away_score, kickoff_at), expires_at, status, opens_at, is_sponsored, sponsor_label, poll_layout, category:categories(label), comparison_hashtags(hashtags(tag)), comparison_options!comparison_options_comparison_id_fkey(id, side, label, image_url, image_credit, media_url, media_type, media_removed_at, vote_count, claimed_by, statement, claimant:profiles!comparison_options_claimed_by_fkey(username, avatar_url, profile_photo_url))"
       )
       .eq("id", id)
-      .single<RawComparisonDetailRow>(),
+      .maybeSingle<RawComparisonDetailRow>(),
     supabase.from("profiles").select("is_admin, anonymous_mode").eq("id", user.id).single(),
   ]);
 
+  // 22P02 is a malformed id, so genuinely not found. Anything else is an outage.
+  if (error && error.code !== "22P02") throw new Error(`Debate failed to load: ${error.message}`);
   if (!comparison) notFound();
   const isAdmin = me?.is_admin ?? false;
   const anonymousMode = me?.anonymous_mode ?? false;

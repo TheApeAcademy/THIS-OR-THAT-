@@ -29,7 +29,7 @@ A preference app for Gen Z. You vote between two (or more) options, and every vo
 | Payments | Flutterwave |
 | Hosting | Vercel |
 
-The schema lives in `supabase/migrations/` (135 migrations). RLS is on for every table. Abuse limits are restrictive RLS policies, so they can only narrow access, never widen it. Locks such as "comments locked" are enforced server-side, not just in the UI.
+The schema lives in `supabase/migrations/` (136 migrations). RLS is on for every table. Abuse limits are restrictive RLS policies, so they can only narrow access, never widen it. Locks such as "comments locked" are enforced server-side, not just in the UI.
 
 ## Run locally
 
@@ -68,6 +68,6 @@ supabase/tests/run_tests.sh
 ## Before launch
 
 - Test against live services: Flutterwave payment, a passkey sign-in, a push notification, an Avaturn avatar, and one image that should be blocked.
-- Add a Content-Security-Policy.
+- With the Flutterwave and Avaturn keys set, check neither is blocked by the Content-Security-Policy in `next.config.ts`.
 
 Built by Banks · Zebraish Studio

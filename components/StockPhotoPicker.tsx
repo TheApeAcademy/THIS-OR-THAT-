@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { createClient } from "@/lib/supabase/client";
+import { invokeEdgeFunction } from "@/lib/edgeFunctions";
 import { saveStockImageAction } from "@/lib/actions/stockImages";
 import { Sheet } from "@/components/ui/Sheet";
 import { Button } from "@/components/ui/Button";
@@ -36,11 +36,7 @@ export function StockPhotoPicker({
     setSearching(true);
     setError(null);
     try {
-      const supabase = createClient();
-      const { data, error: invokeError } = await supabase.functions.invoke<{ results: Candidate[]; error?: string }>(
-        "search-stock-images",
-        { body: { query: trimmed } }
-      );
+      const { data, error: invokeError } = await invokeEdgeFunction<{ results: Candidate[]; error?: string }>("search-stock-images", { query: trimmed });
       if (invokeError || data?.error) {
         setError("Couldn't search for photos right now.");
       } else {

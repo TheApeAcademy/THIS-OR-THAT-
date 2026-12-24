@@ -4,11 +4,8 @@ import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/Button";
 import { Toggle } from "@/components/ui/Toggle";
 import { PushToggle } from "@/components/PushToggle";
-import {
-  NOTIFICATION_CATEGORIES,
-  updateNotificationPrefsAction,
-  type NotificationCategoryKey,
-} from "@/lib/actions/notificationPrefs";
+import { updateNotificationPrefsAction } from "@/lib/actions/notificationPrefs";
+import { NOTIFICATION_CATEGORIES, type NotificationCategoryKey } from "@/lib/notificationCategories";
 
 export function NotificationSettings({
   initialMutedTypes,

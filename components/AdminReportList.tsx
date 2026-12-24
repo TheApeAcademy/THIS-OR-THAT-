@@ -13,7 +13,7 @@ import {
 
 export interface AdminReportRow {
   id: string;
-  targetType: "comment" | "comparison" | "profile" | "option";
+  targetType: "comment" | "comparison" | "profile" | "option" | "app";
   /** Reported clip (copyright reports). */
   mediaUrl?: string | null;
   targetId: string;

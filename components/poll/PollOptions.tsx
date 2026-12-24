@@ -311,6 +311,8 @@ function BarsPoll(p: Props) {
         const chosen = p.votedOptionId === o.id;
         const leading = p.hasVoted && pct === leaderPct && pct > 0;
         const tint = p.resultTint?.(o.id);
+        // The blue bar only reaches the figures at the right edge when it's nearly full.
+        const endText = p.hasVoted && (leading || chosen) && pct > 85 ? "text-white" : "text-text-primary";
         return (
           <motion.button
             key={o.id}
@@ -328,7 +330,7 @@ function BarsPoll(p: Props) {
               initial={false}
               animate={{ width: p.hasVoted ? `${pct}%` : "0%" }}
               transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
-              style={{ background: leading || chosen ? "var(--accent)" : "var(--surface-2)", opacity: leading || chosen ? 0.9 : 1 }}
+              style={{ background: leading || chosen ? "var(--accent-fill)" : "var(--surface-2)" }}
             />
             {o.imageUrl && (
               <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-[10px]">
@@ -343,9 +345,9 @@ function BarsPoll(p: Props) {
             >
               {o.label}
             </span>
-            {chosen && <span className="label-mono relative text-text-primary">✓</span>}
+            {chosen && <span className={clsx("relative font-mono text-[11px]", endText)}>✓</span>}
             {p.hasVoted && (
-              <span className="relative font-mono text-sm font-semibold text-text-primary">
+              <span className={clsx("relative font-mono text-sm font-semibold", endText)}>
                 <AnimatedNumber value={pct} />%
               </span>
             )}

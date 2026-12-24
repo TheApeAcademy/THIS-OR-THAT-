@@ -23,9 +23,16 @@ Deno.serve(async () => {
 
     const options = await generateAuthenticationOptions({
       rpID: RP_ID,
-      userVerification: "preferred",
+      // The verify step insists on it, so ask for it up front.
+      userVerification: "required",
       allowCredentials: [],
     });
+
+    // Nobody is signed in here, so abandoned attempts have to be swept up.
+    await adminClient
+      .from("webauthn_challenges")
+      .delete()
+      .lt("created_at", new Date(Date.now() - 5 * 60_000).toISOString());
 
     const { data: row, error } = await adminClient
       .from("webauthn_challenges")

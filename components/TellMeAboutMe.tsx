@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { invokeEdgeFunction } from "@/lib/edgeFunctions";
 import { Button } from "@/components/ui/Button";
 
 interface FunctionResult {
@@ -20,8 +20,7 @@ export function TellMeAboutMe({ initialSummary }: { initialSummary: string | nul
     setLoading(true);
     setNote(null);
     try {
-      const supabase = createClient();
-      const { data, error } = await supabase.functions.invoke<FunctionResult>("tell-me-about-me");
+      const { data, error } = await invokeEdgeFunction<FunctionResult>("tell-me-about-me");
 
       if (error) {
         setNote("Something went wrong generating your summary.");

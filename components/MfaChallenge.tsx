@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { createClient } from "@/lib/supabase/client";
+import { invokeEdgeFunction } from "@/lib/edgeFunctions";
 
 interface BackupCodeResult {
   success?: boolean;
@@ -55,11 +56,7 @@ export function MfaChallenge() {
     setSubmitting(true);
     setError(null);
     try {
-      const supabase = createClient();
-      const { data, error: invokeError } = await supabase.functions.invoke<BackupCodeResult>(
-        "verify-backup-code",
-        { body: { code: code.trim() } }
-      );
+      const { data, error: invokeError } = await invokeEdgeFunction<BackupCodeResult>("verify-backup-code", { code: code.trim() });
       if (invokeError || !data?.success) {
         throw new Error(data?.error ?? invokeError?.message ?? "That backup code didn't work.");
       }

@@ -21,7 +21,7 @@ export async function getFeedOrderIds(
   if (!error) return (data ?? []).map((r) => r.comparison_id);
 
   console.error("get_feed_order failed, using newest polls instead", error.message);
-  const [{ data: recent }, { data: voted }] = await Promise.all([
+  const [{ data: recent, error: recentError }, { data: voted }] = await Promise.all([
     supabase
       .from("comparisons")
       .select("id, expires_at")
@@ -32,6 +32,8 @@ export async function getFeedOrderIds(
       ? supabase.from("votes").select("comparison_id").eq("user_id", userId).limit(5000)
       : Promise.resolve({ data: [] as { comparison_id: string }[] }),
   ]);
+  // Both failed: that's an outage, not an empty feed.
+  if (recentError) throw new Error(`Feed failed to load: ${recentError.message}`);
   const skip = new Set([...exclude, ...(voted ?? []).map((v) => v.comparison_id)]);
   const now = new Date().toISOString();
   return (recent ?? [])

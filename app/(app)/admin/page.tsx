@@ -145,6 +145,18 @@ export default async function AdminPage() {
       };
     }
 
+    if (r.target_type === "app") {
+      return {
+        ...base,
+        targetType: "app" as const,
+        targetId: r.target_id,
+        preview: "Problem with the app",
+        authorUsername: null,
+        authorId: null,
+        alreadyRemoved: false,
+      };
+    }
+
     const p = profileMap.get(r.target_id);
     return {
       ...base,

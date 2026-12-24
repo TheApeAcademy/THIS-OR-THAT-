@@ -30,10 +30,16 @@ Deno.serve(async (req: Request) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
+    // Deleting it as it's read makes each challenge single-use, even for two
+    // requests at once. Five minutes old at most, and never one that was
+    // issued for adding a passkey (those carry a user_id).
     const { data: challengeRow } = await adminClient
       .from("webauthn_challenges")
-      .select("id, challenge")
+      .delete()
       .eq("id", challengeRowId)
+      .is("user_id", null)
+      .gt("created_at", new Date(Date.now() - 5 * 60_000).toISOString())
+      .select("challenge")
       .maybeSingle();
     if (!challengeRow) return json({ error: "Sign-in expired — try again" }, 400);
 
@@ -67,7 +73,6 @@ Deno.serve(async (req: Request) => {
         last_used_at: new Date().toISOString(),
       })
       .eq("id", credential.id);
-    await adminClient.from("webauthn_challenges").delete().eq("id", challengeRow.id);
 
     const { data: userData, error: userError } = await adminClient.auth.admin.getUserById(
       credential.user_id

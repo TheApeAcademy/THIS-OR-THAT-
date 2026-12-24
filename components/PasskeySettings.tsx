@@ -3,8 +3,8 @@
 import { useState, useTransition } from "react";
 import { startRegistration } from "@simplewebauthn/browser";
 import { Button } from "@/components/ui/Button";
-import { createClient } from "@/lib/supabase/client";
-import { removePasskeyAction, type PasskeyRow } from "@/lib/actions/passkeys";
+import { invokeEdgeFunction } from "@/lib/edgeFunctions";
+import { getPasskeysAction, removePasskeyAction, type PasskeyRow } from "@/lib/actions/passkeys";
 import { deviceLabelFromUserAgent } from "@/lib/deviceLabel";
 
 interface RegisterOptionsResult {
@@ -27,9 +27,8 @@ export function PasskeySettings({ initialPasskeys }: { initialPasskeys: PasskeyR
     setRegistering(true);
     setError(null);
     try {
-      const supabase = createClient();
       const { data: optionsData, error: optionsError } =
-        await supabase.functions.invoke<RegisterOptionsResult>("webauthn-register-options");
+        await invokeEdgeFunction<RegisterOptionsResult>("webauthn-register-options");
       if (optionsError || !optionsData?.options) {
         throw new Error(optionsData?.error ?? optionsError?.message ?? "Couldn't start passkey setup.");
       }
@@ -38,17 +37,13 @@ export function PasskeySettings({ initialPasskeys }: { initialPasskeys: PasskeyR
       const deviceLabel = deviceLabelFromUserAgent(navigator.userAgent);
 
       const { data: verifyData, error: verifyError } =
-        await supabase.functions.invoke<RegisterVerifyResult>("webauthn-register-verify", {
-          body: { response, deviceLabel },
-        });
+        await invokeEdgeFunction<RegisterVerifyResult>("webauthn-register-verify", { response, deviceLabel });
       if (verifyError || !verifyData?.success) {
         throw new Error(verifyData?.error ?? verifyError?.message ?? "Couldn't save passkey.");
       }
 
-      setPasskeys((prev) => [
-        { id: crypto.randomUUID(), deviceLabel, createdAt: new Date().toISOString(), lastUsedAt: null },
-        ...prev,
-      ]);
+      // Re-read rather than guess the row: removing it needs its real id.
+      setPasskeys(await getPasskeysAction());
     } catch (e) {
       const name = e instanceof Error ? e.name : "";
       if (name !== "NotAllowedError") {
