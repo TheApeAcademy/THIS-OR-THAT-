@@ -7,6 +7,8 @@ import { useRouter } from "next/navigation";
 import { clsx } from "clsx";
 import { Avatar } from "@/components/ui/Avatar";
 import { MentionText } from "@/components/MentionText";
+import { TranslateButton } from "@/components/TranslateButton";
+import { useTranslation } from "@/lib/useTranslation";
 import { HeartIcon } from "@/components/ui/icons";
 import { ReportButton } from "@/components/ReportButton";
 import {
@@ -346,6 +348,8 @@ function CommentItem({
   const [pendingDelete, setPendingDelete] = useState(false);
   const [, startTransition] = useTransition();
 
+  const translation = useTranslation("comment", comment.id, body);
+
   const isMine = comment.isMine;
   const author = comment.author;
   const displayName = author?.username ?? comment.mask ?? "Masked";
@@ -489,9 +493,10 @@ function CommentItem({
           </span>
         ) : (
           <p className={clsx("mt-0.5 text-text-primary", isReply ? "text-[14px] leading-snug" : "text-[16px] leading-snug")}>
-            <MentionText text={body} />
+            <MentionText text={translation.texts?.body ?? body} />
           </p>
         )}
+        {!editing && <TranslateButton translation={translation} className="mt-1" />}
         <div className="mt-1.5 flex flex-wrap items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-text-muted">
           {editedAt && <span>Edited</span>}
           <button onClick={toggleLike} className="tap-scale flex items-center gap-1">

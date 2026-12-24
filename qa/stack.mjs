@@ -107,6 +107,15 @@ export async function start({ quiet } = {}) {
         if (fn === "webauthn-register-verify") { sql(`insert into public.passkey_credentials(user_id,credential_id,public_key,device_label) values ('${claims.sub}','${j.response.id.replace(/[^\w-]/g, "")}','qa','QA device')`); return send(200, { success: true }); }
         if (fn === "webauthn-auth-options") return send(200, { options: { challenge, rpId: "localhost", allowCredentials: [], userVerification: "required" }, challengeRowId: randomUUID() });
         if (fn === "webauthn-auth-verify") { const id = sql(`select user_id from public.passkey_credentials where credential_id='${j.response.id.replace(/[^\w-]/g, "")}'`); return id ? send(200, { tokenHash: id }) : send(400, { error: "Passkey not recognized" }); }
+        // Stands in for the AI: marks every string so the page can be checked for it.
+        if (fn === "translate-content") {
+          if (!claims.sub) return send(401, { error: "Not authenticated" });
+          const id = String(j.id).replace(/[^0-9a-f-]/gi, "");
+          const texts = j.kind === "debate"
+            ? JSON.parse(sql(`select jsonb_build_object('prompt','[${j.lang}] '||c.prompt)||(select jsonb_object_agg(o.id,'[${j.lang}] '||o.label) from public.comparison_options o where o.comparison_id=c.id) from public.comparisons c where c.id='${id}'`))
+            : { body: `[${j.lang}] ` + sql(`select body from public.comments where id='${id}'`) };
+          return send(200, { source: j.kind === "debate" ? "en" : "fr", texts });
+        }
         return send(200, { allowed: true, ok: true, blocked: [], results: [] });
       }
       if (u.pathname.startsWith("/storage/v1/object/public/")) {

@@ -28,6 +28,9 @@ import { BracketStrip } from "@/components/bracket/BracketStrip";
 import { PostOptionsMenu } from "@/components/PostOptionsMenu";
 import type { VerdictState } from "@/components/VerdictBadge";
 import { SPRING_SNAPPY } from "@/lib/motion";
+import { TranslateButton } from "@/components/TranslateButton";
+import { useTranslation } from "@/lib/useTranslation";
+import { debateText, translateDebate } from "@/lib/translateDebate";
 import { buzz, HAPTIC } from "@/lib/haptics";
 import { computeVerdict } from "@/lib/verdict";
 import { formatCount } from "@/lib/formatCount";
@@ -39,7 +42,7 @@ const VOTE_DISTANCE_THRESHOLD = 110;
 const VOTE_VELOCITY_THRESHOLD = 450;
 
 export function FeedSlide({
-  comparison,
+  comparison: original,
   onVote,
   viewerId = null,
 }: {
@@ -48,6 +51,8 @@ export function FeedSlide({
   viewerId?: string | null;
 }) {
   const router = useRouter();
+  const translation = useTranslation("debate", original.id, debateText(original), !!viewerId);
+  const comparison = translateDebate(original, translation.texts);
   const { options, votedOptionId } = comparison;
   const hasVoted = !!votedOptionId;
   // Swipe-to-vote only where the poll actually renders as the split.
@@ -315,8 +320,9 @@ export function FeedSlide({
           text={heading}
           size={pollTitleSize(heading)}
           onClick={openDetail}
-          className="mx-5 mb-[18px] mt-4 shrink-0"
+          className={clsx("mx-5 mt-4 shrink-0", translation.offered ? "mb-2" : "mb-[18px]")}
         />
+        <TranslateButton translation={translation} className="mx-5 mb-4 shrink-0 self-start" />
 
         <div className="relative shrink-0 px-3">
           <PollOptions

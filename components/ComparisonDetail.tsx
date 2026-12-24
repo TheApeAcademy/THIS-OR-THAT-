@@ -3,8 +3,12 @@
 import { PredictionStatus } from "@/components/results/PredictionStatus";
 import { BracketStrip } from "@/components/bracket/BracketStrip";
 import { useRouter } from "next/navigation";
+import { TranslateButton } from "@/components/TranslateButton";
+import { useTranslation } from "@/lib/useTranslation";
+import { debateText, translateDebate } from "@/lib/translateDebate";
 import { useEffect, useState, useTransition } from "react";
 import { ComparisonCard, type ComparisonCardData } from "@/components/ComparisonCard";
+import { PollTitle, pollTitleSize } from "@/components/poll/PollTitle";
 import { PrivatePickToggle } from "@/components/PrivatePickToggle";
 import { AngleChip, TrendingBadge, VerifiedDebateBadge } from "@/components/VerifiedDebateBadge";
 import { isExpired } from "@/lib/countdown";
@@ -73,8 +77,8 @@ interface ComparisonDetailProps {
 
 export function ComparisonDetail({
   comparisonId,
-  cardData,
-  sides,
+  cardData: originalCard,
+  sides: originalSides,
   viewerId,
   anonymousMode = false,
   votePrivate = false,
@@ -90,7 +94,7 @@ export function ComparisonDetail({
   angle = null,
   parentTopic = null,
   angles = [],
-  funFact = null,
+  funFact: originalFunFact = null,
   sponsorLabel = null,
   initialAiOpinion = null,
   globalPulse = [],
@@ -105,8 +109,13 @@ export function ComparisonDetail({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [shareOpen, setShareOpen] = useState(false);
-  const liveOptions = useLiveVoteCounts(comparisonId, cardData.options);
-  const liveCardData = liveOptions === cardData.options ? cardData : { ...cardData, options: liveOptions };
+  const translation = useTranslation("debate", comparisonId, debateText(originalCard));
+  const cardData = translateDebate(originalCard, translation.texts);
+  const funFact = (originalFunFact && translation.texts?.fun_fact) || originalFunFact;
+  const sides = originalSides?.map((s) => ({ ...s, label: translation.texts?.[s.optionId] ?? s.label })) ?? null;
+  const liveOptions = useLiveVoteCounts(comparisonId, originalCard.options);
+  const liveCardData =
+    liveOptions === originalCard.options ? cardData : translateDebate({ ...originalCard, options: liveOptions }, translation.texts);
   const shareHeading = cardData.prompt || cardData.options.map((o) => o.label).join(" or ") + "?";
 
   useEffect(() => {
@@ -218,8 +227,8 @@ export function ComparisonDetail({
         <EditDebateWindow
           comparisonId={comparisonId}
           deadline={editDeadline}
-          prompt={cardData.prompt ?? ""}
-          options={cardData.options.map((o) => ({ id: o.id, label: o.label }))}
+          prompt={originalCard.prompt ?? ""}
+          options={originalCard.options.map((o) => ({ id: o.id, label: o.label }))}
         />
       )}
 
@@ -239,13 +248,17 @@ export function ComparisonDetail({
       )}
 
       {isRankedChoice && !hasRanked ? (
-        <RankedChoiceVote
-          comparisonId={comparisonId}
-          options={cardData.options.map((o) => ({ id: o.id, label: o.label, imageUrl: o.imageUrl ?? null }))}
-          onSubmitted={() => router.refresh()}
-        />
+        <>
+          {cardData.prompt && <PollTitle text={cardData.prompt} size={pollTitleSize(cardData.prompt, 30)} className="mt-2 px-1" />}
+          <TranslateButton translation={translation} className="px-1" />
+          <RankedChoiceVote
+            comparisonId={comparisonId}
+            options={cardData.options.map((o) => ({ id: o.id, label: o.label, imageUrl: o.imageUrl ?? null }))}
+            onSubmitted={() => router.refresh()}
+          />
+        </>
       ) : (
-        <ComparisonCard comparison={liveCardData} onVote={handleVote} variant="detail" />
+        <ComparisonCard comparison={liveCardData} onVote={handleVote} variant="detail" afterTitle={<TranslateButton translation={translation} className="-mt-2 mb-4 px-1" />} />
       )}
 
       {isRankedChoice && hasRanked && (

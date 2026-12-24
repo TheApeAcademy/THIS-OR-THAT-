@@ -16,6 +16,7 @@ const ALLOWED = new Set([
   "search-stock-images",
   "summarize-profile-answers",
   "tell-me-about-me",
+  "translate-content",
   "verify-backup-code",
   "webauthn-register-options",
   "webauthn-register-verify",

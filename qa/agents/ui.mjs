@@ -71,6 +71,24 @@ export async function run({ out = "qa/report" } = {}) {
         const p = await user.newPage(); await p.goto(`${APP}/profile`, { waitUntil: "networkidle" }); await p.getByRole("button", { name: "Ask my AI" }).click(); await p.waitForTimeout(1500); await p.close();
         return !calls.some((c) => c.fn === "tell-me-about-me") && "the call never arrived";
       });
+      await r.check("Debates and comments translate into the reader's language, and back", "high", async () => {
+        const comment = "La cuisine nigériane est la meilleure et c'est pas un débat";
+        sql(`insert into public.votes(user_id,comparison_id,option_id) values('${USERS.bayo}','${POLL}','21000000-0000-4000-8000-00000000000a') on conflict do nothing;
+          insert into public.comments(comparison_id,option_id,user_id,body) values ('${POLL}','21000000-0000-4000-8000-00000000000a','${USERS.bayo}','${comment.replace(/'/g, "''")}')`);
+        const bad = [], ctx = await b.newContext({ ...base, locale: "es-ES", storageState: await user.storageState() }), p = await ctx.newPage(), title = "Jollof: Nigerian or Ghanaian?";
+        await p.goto(`${APP}/comparison/${POLL}`, { waitUntil: "networkidle" });
+        await p.getByRole("button", { name: "Translate", exact: true }).first().click();
+        await p.getByText("Translated from English · Show original").waitFor({ timeout: 10000 });
+        if (!(await p.locator("body").innerText()).includes(`[es] ${title}`)) bad.push("the question didn't change");
+        await p.getByText("Translated from English · Show original").click();
+        if ((await p.locator("body").innerText()).includes(`[es] ${title}`)) bad.push("the original didn't come back");
+        await ctx.close();
+        // An English reader is offered the French comment, not the English debate.
+        const en = await b.newContext({ ...base, locale: "en-GB", storageState: await user.storageState() }), q = await en.newPage(); await q.goto(`${APP}/comparison/${POLL}`, { waitUntil: "networkidle" });
+        const n = await q.getByRole("button", { name: "Translate", exact: true }).count(); if (n !== 1) bad.push(`an English reader saw ${n} Translate buttons, expected 1: ${(await q.getByRole("button", { name: "Translate", exact: true }).evaluateAll((els) => els.map((e) => e.parentElement.innerText.slice(0, 80)))).join(" | ")}`);
+        else { await q.getByRole("button", { name: "Translate", exact: true }).click(); await q.getByText("[en] La cuisine").waitFor({ timeout: 10000 }).catch(() => bad.push("the comment didn't change")); }
+        await en.close(); return bad.join("; ");
+      });
       await r.check("Report a problem reaches the report queue", "high", async () => {
         const p = await user.newPage(); await p.goto(`${APP}/profile/settings`, { waitUntil: "networkidle" }); await p.getByRole("button", { name: "Report a problem" }).click();
         await p.getByLabel("What went wrong?").fill("QA: the button is stuck"); await p.getByRole("button", { name: "Send", exact: true }).click(); await p.getByText("Got it, thanks.").waitFor({ timeout: 10000 }); await p.close();

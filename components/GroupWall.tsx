@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
+import { TranslateButton } from "@/components/TranslateButton";
+import { useTranslation } from "@/lib/useTranslation";
 import { createGroupPostAction, createGroupPostCommentAction, toggleGroupPostLikeAction } from "@/lib/actions/groups";
 import { formatRelativeTime } from "@/lib/relativeTime";
 import { buzz } from "@/lib/haptics";
@@ -103,6 +105,19 @@ export function GroupWall({
   );
 }
 
+function GroupWallCommentRow({ comment }: { comment: GroupWallComment }) {
+  const translation = useTranslation("group_comment", comment.id, comment.body);
+  return (
+    <div>
+      <p className="text-sm text-text-primary">
+        <span className="font-semibold">@{comment.author.username}</span>{" "}
+        <span className="text-text-secondary">{translation.texts?.body ?? comment.body}</span>
+      </p>
+      <TranslateButton translation={translation} />
+    </div>
+  );
+}
+
 function GroupWallPostCard({ post }: { post: GroupWallPost }) {
   const [liked, setLiked] = useState(post.likedByMe);
   const [likeCount, setLikeCount] = useState(post.likeCount);
@@ -110,6 +125,7 @@ function GroupWallPostCard({ post }: { post: GroupWallPost }) {
   const [commentDraft, setCommentDraft] = useState("");
   const [showComposer, setShowComposer] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const translation = useTranslation("group_post", post.id, post.body);
 
   const toggleLike = () => {
     const next = !liked;
@@ -149,7 +165,8 @@ function GroupWallPostCard({ post }: { post: GroupWallPost }) {
           </p>
         </div>
       </div>
-      <p className="pl-[42px] text-[14px] leading-relaxed text-text-primary">{post.body}</p>
+      <p className="pl-[42px] text-[14px] leading-relaxed text-text-primary">{translation.texts?.body ?? post.body}</p>
+      <TranslateButton translation={translation} className="pl-[42px]" />
       <div className="flex items-center gap-4 pl-[42px] pt-0.5 font-mono text-[11px] uppercase tracking-[0.08em] text-text-muted">
         <button type="button" onClick={toggleLike} className={liked ? "text-accent" : ""}>
           ❤️ {likeCount > 0 ? likeCount : "Like"}
@@ -162,10 +179,7 @@ function GroupWallPostCard({ post }: { post: GroupWallPost }) {
       {comments.length > 0 && (
         <div className="space-y-1.5 border-t border-border pt-2">
           {comments.map((c) => (
-            <p key={c.id} className="text-sm text-text-primary">
-              <span className="font-semibold">@{c.author.username}</span>{" "}
-              <span className="text-text-secondary">{c.body}</span>
-            </p>
+            <GroupWallCommentRow key={c.id} comment={c} />
           ))}
         </div>
       )}

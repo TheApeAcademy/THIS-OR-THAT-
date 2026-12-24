@@ -7,6 +7,8 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { HeartIcon } from "@/components/ui/icons";
 import { MentionText } from "@/components/MentionText";
+import { TranslateButton } from "@/components/TranslateButton";
+import { useTranslation } from "@/lib/useTranslation";
 import { toggleCardLikeAction } from "@/lib/actions/cardLikes";
 import { postCardCommentAction } from "@/lib/actions/cardComments";
 import { SPRING_BOUNCY } from "@/lib/motion";
@@ -193,6 +195,7 @@ function CardCommentItem({
 }) {
   const [replying, setReplying] = useState(false);
   const [replyDraft, setReplyDraft] = useState("");
+  const translation = useTranslation("card_comment", comment.id, comment.body, isAuthed);
 
   return (
     <div className="flex items-start gap-2.5">
@@ -201,9 +204,10 @@ function CardCommentItem({
         <p className="text-sm text-text-primary">
           <span className="font-semibold">{comment.author.username}</span>{" "}
           <span className="text-text-secondary">
-            <MentionText text={comment.body} />
+            <MentionText text={translation.texts?.body ?? comment.body} />
           </span>
         </p>
+        <TranslateButton translation={translation} className="mt-1" />
         {isAuthed && (
           <button onClick={() => setReplying((r) => !r)} className="tap-scale mt-1 text-xs text-text-secondary">
             Reply

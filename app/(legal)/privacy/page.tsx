@@ -65,7 +65,8 @@ export default function PrivacyPage() {
         <li>To keep the community safe: rate limits, blocks, reports and moderation.</li>
         <li>
           To power optional AI features (your AI bio, AI opinions on debates, question suggestions). The text those
-          features need is sent to our AI provider to generate a response.
+          features need is sent to our AI provider to generate a response. When someone taps Translate on a debate, a
+          comment or a group post, its text is sent too, and we keep the translation until the original is deleted.
         </li>
         <li>To send the emails and notifications you&apos;ve allowed.</li>
       </ul>

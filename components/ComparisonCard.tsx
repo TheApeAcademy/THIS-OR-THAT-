@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { clsx } from "clsx";
 import type { VerdictState } from "@/components/VerdictBadge";
@@ -49,9 +49,11 @@ interface ComparisonCardProps {
   onVote: (optionId: string) => void;
   /** "detail" drops the card chrome and meta line (the page's top bar shows them) and shows compact results once voted. */
   variant?: "card" | "detail";
+  /** Sits right under the question. */
+  afterTitle?: ReactNode;
 }
 
-export function ComparisonCard({ comparison, onVote, variant = "card" }: ComparisonCardProps) {
+export function ComparisonCard({ comparison, onVote, variant = "card", afterTitle }: ComparisonCardProps) {
   const { id, prompt, options, votedOptionId, expiresAt, hashtags, isSponsored, sponsorLabel } = comparison;
   const hasVoted = !!votedOptionId;
   const total = options.reduce((sum, o) => sum + o.voteCount, 0);
@@ -111,6 +113,7 @@ export function ComparisonCard({ comparison, onVote, variant = "card" }: Compari
           <PollTitle text={heading} size={pollTitleSize(heading, 26)} className="mb-4 mt-2.5 px-2" />
         </Link>
       )}
+      {afterTitle}
       <PollOptions
         options={pollOptions}
         layout={layout}

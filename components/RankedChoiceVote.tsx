@@ -56,7 +56,7 @@ export function RankedChoiceVote({
       <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-accent">Ranked choice · drag to order</p>
       <Reorder.Group axis="y" values={order} onReorder={setOrder} className="space-y-2">
         {order.map((o, i) => (
-          <RankRow key={o.id} option={o} index={i} onMove={move} />
+          <RankRow key={o.id} option={o} label={options.find((x) => x.id === o.id)?.label ?? o.label} index={i} onMove={move} />
         ))}
       </Reorder.Group>
       <p className="text-[12px] leading-relaxed text-text-muted">
@@ -75,7 +75,7 @@ export function RankedChoiceVote({
 }
 
 // Only the grip starts a drag, so the page still scrolls when you swipe over a row.
-function RankRow({ option, index, onMove }: { option: RankableOption; index: number; onMove: (i: number, d: -1 | 1) => void }) {
+function RankRow({ option, label, index, onMove }: { option: RankableOption; label: string; index: number; onMove: (i: number, d: -1 | 1) => void }) {
   const controls = useDragControls();
   return (
     <Reorder.Item
@@ -88,12 +88,12 @@ function RankRow({ option, index, onMove }: { option: RankableOption; index: num
       }`}
     >
       <span className="w-4 font-mono text-[14px] font-medium">{index + 1}</span>
-      <span className="min-w-0 flex-1 truncate text-[15px] font-medium">{option.label}</span>
+      <span className="min-w-0 flex-1 truncate text-[15px] font-medium">{label}</span>
       <span className="flex shrink-0 items-center gap-0.5 opacity-50">
-        <button type="button" aria-label={`Move ${option.label} up`} onClick={() => onMove(index, -1)} className="px-1">
+        <button type="button" aria-label={`Move ${label} up`} onClick={() => onMove(index, -1)} className="px-1">
           ↑
         </button>
-        <button type="button" aria-label={`Move ${option.label} down`} onClick={() => onMove(index, 1)} className="px-1">
+        <button type="button" aria-label={`Move ${label} down`} onClick={() => onMove(index, 1)} className="px-1">
           ↓
         </button>
         <span

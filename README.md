@@ -29,7 +29,7 @@ A preference app for Gen Z. You vote between two (or more) options, and every vo
 | Payments | Flutterwave |
 | Hosting | Vercel |
 
-The schema lives in `supabase/migrations/` (136 migrations). RLS is on for every table. Abuse limits are restrictive RLS policies, so they can only narrow access, never widen it. Locks such as "comments locked" are enforced server-side, not just in the UI.
+The schema lives in `supabase/migrations/` (138 migrations). RLS is on for every table. Abuse limits are restrictive RLS policies, so they can only narrow access, never widen it. Locks such as "comments locked" are enforced server-side, not just in the UI.
 
 ## Run locally
 

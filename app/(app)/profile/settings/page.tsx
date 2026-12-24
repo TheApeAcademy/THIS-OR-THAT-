@@ -9,6 +9,7 @@ import { SettingsToggles } from "@/components/SettingsToggles";
 import { UsernameSettings } from "@/components/UsernameSettings";
 import { PrivacySettings } from "@/components/PrivacySettings";
 import { AccountSettings } from "@/components/AccountSettings";
+import { LanguageSettings } from "@/components/LanguageSettings";
 import { ThemeSettings } from "@/components/ThemeSettings";
 import { NotificationSettings } from "@/components/NotificationSettings";
 import { ProfileActionRow } from "@/components/ProfileActionRow";
@@ -180,6 +181,7 @@ export default async function SettingsPage() {
           }
         />
         <ProfileActionRow label="Theme" content={<ThemeSettings />} />
+        <ProfileActionRow label="Translate to" content={<LanguageSettings />} />
       </div>
       <p className="section-label mb-1.5 mt-5 px-1">Privacy &amp; security</p>
       <div className="divide-y divide-border overflow-hidden rounded-[18px] bg-surface">
