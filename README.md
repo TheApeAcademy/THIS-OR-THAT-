@@ -65,9 +65,4 @@ supabase/tests/run_tests.sh
 
 `npm run test:db` runs the database tests. `npm run qa` sends the QA team through a throwaway copy of the whole app: attacks on the API, vote races, security checks and every main page at three screen sizes. See `qa/README.md`.
 
-## Before launch
-
-- Test against live services: Flutterwave payment, a passkey sign-in, a push notification, an Avaturn avatar, and one image that should be blocked.
-- With the Flutterwave and Avaturn keys set, check neither is blocked by the Content-Security-Policy in `next.config.ts`.
-
 Built by Banks · Zebraish Studio
