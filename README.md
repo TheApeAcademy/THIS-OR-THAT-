@@ -2,7 +2,7 @@
 
 A preference app for Gen Z. You vote between two (or more) options, and every vote builds your **Preference DNA**: a profile of what you actually choose, not what you say you like.
 
-**Status:** built, pre-launch. Live preview: https://this-or-that-fawn-rho.vercel.app
+**Status:** launched. Live: https://this-or-that-fawn-rho.vercel.app
 
 ## What it does
 
